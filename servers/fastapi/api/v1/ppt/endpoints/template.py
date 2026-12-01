@@ -53,6 +53,11 @@ from api.v1.auth.context import (
     set_current_owner_is_admin,
 )
 from services.export_task_service import EXPORT_TASK_SERVICE
+from services.template_presenter.models import (
+    PresenterLayoutState,
+    PresenterPhaseResult,
+)
+from services.template_presenter.pipeline import run_presenter_phase
 from utils.get_env import get_presenton_public_url
 from utils.mcp_public_urls import is_mcp_request
 from templates.preview import (
@@ -145,7 +150,20 @@ class InitTemplateRequest(BaseModel):
 
 
 class CreateTemplateRequest(InitTemplateRequest):
-    pass
+    presenter_layouts: bool = Field(
+        default=True,
+        description=(
+            "Also design presenter-avatar layouts in the template's style after "
+            "the imported slide layouts are generated"
+        ),
+    )
+    hidden: bool = Field(
+        default=False,
+        description=(
+            "Keep the template out of template lists: it belongs to one deck until "
+            "it is saved"
+        ),
+    )
 
 
 class McpEncodedUpload(BaseModel):
@@ -349,6 +367,7 @@ class UpdateTemplateMetadataRequest(BaseModel):
     theme: Optional[PresentationThemeData] = None
     fonts: Optional[dict[str, str]] = None
     icon_type: Optional[IconType] = None
+    hidden: Optional[bool] = None
 
 
 class TemplateListItem(BaseModel):
@@ -375,16 +394,35 @@ class TemplateListResponse(BaseModel):
     page_size: int
 
 
+class PresenterLayoutRef(BaseModel):
+    id: str
+    archetype: Optional[str] = None
+
+
 class TemplateResponse(TemplateListItem):
     merged_components: Optional[dict[str, Any]] = None
     layouts: Optional[dict[str, Any]] = None
     theme: Optional[PresentationThemeData] = None
     fonts: dict[str, str] = Field(default_factory=dict)
+    hidden: bool = False
+    presenter_layouts: list[PresenterLayoutRef] = Field(default_factory=list)
 
 
 class TemplateThemeResponse(BaseModel):
     template_id: str
     theme: Optional[PresentationThemeData] = None
+
+
+def _template_presenter_layouts(assets: Any) -> list[PresenterLayoutRef]:
+    """The presenter layouts the import added, with the kind of slide each one is."""
+    data = assets if isinstance(assets, dict) else {}
+    archetypes = data.get("presenter_archetypes") or []
+    return [
+        PresenterLayoutRef(
+            id=layout_id, archetype=archetypes[i] if i < len(archetypes) else None
+        )
+        for i, layout_id in enumerate(data.get("presenter_layout_ids") or [])
+    ]
 
 
 def _template_task_progress_data(
@@ -397,11 +435,13 @@ def _template_task_progress_data(
     async_task_id: str | None = None,
     template_v2_id: str | None = None,
     attempt: int = 1,
+    presenter: dict[str, Any] | None = None,
+    hidden: bool = False,
 ) -> dict[str, Any]:
     total_layouts = max(created_layouts, 0) + max(remaining_layouts, 0)
     if completed_layout_indices is None:
         completed_layout_indices = set(range(max(created_layouts, 0)))
-    return {
+    data = {
         "async_task_id": async_task_id,
         "template_v2_id": template_v2_id,
         "attempt": max(attempt, 1),
@@ -419,6 +459,40 @@ def _template_task_progress_data(
         "name": name,
         "thumbnail": thumbnail,
     }
+    if presenter is not None:
+        data["presenter"] = presenter
+    if hidden:
+        data["hidden"] = True
+    return data
+
+
+def _presenter_task_data(result: PresenterPhaseResult) -> dict[str, Any]:
+    """The presenter phase as the task reports it. Kept layouts stay out: their ids are
+    provisional until the phase returns."""
+    return {
+        "status": result.status,
+        "total": result.total,
+        "kept": result.kept,
+        "layouts": [
+            {"status": state.status, "preview_url": state.preview_url}
+            for state in result.layouts
+        ],
+    }
+
+
+def _initial_presenter_task_data(request: CreateTemplateRequest) -> dict[str, Any]:
+    return _presenter_task_data(
+        PresenterPhaseResult(
+            status="pending" if request.presenter_layouts else "skipped",
+            total=0,
+        )
+    )
+
+
+def _task_presenter_data(task: AsyncTaskModel) -> dict[str, Any] | None:
+    data = task.data if isinstance(task.data, dict) else {}
+    presenter = data.get("presenter")
+    return presenter if isinstance(presenter, dict) else None
 
 
 def _template_task_identity_data(task: AsyncTaskModel) -> dict[str, Any]:
@@ -428,6 +502,7 @@ def _template_task_identity_data(task: AsyncTaskModel) -> dict[str, Any]:
         "async_task_id": task.id,
         "template_v2_id": data.get("template_v2_id"),
         "attempt": attempt if isinstance(attempt, int) else 1,
+        "hidden": data.get("hidden") is True,
     }
 
 
@@ -639,6 +714,7 @@ async def _commit_template_task_progress(
         completed_layout_indices=completed_layout_indices,
         name=name,
         thumbnail=thumbnail,
+        presenter=_task_presenter_data(task),
         **_template_task_identity_data(task),
     )
     task.updated_at = datetime.now()
@@ -1120,7 +1196,7 @@ async def list_templates(
             continue
 
         layout_count = _count_layouts(layouts)
-        if layout_count == 0:
+        if layout_count == 0 or (isinstance(assets, dict) and assets.get("hidden")):
             continue
 
         items.append(
@@ -1309,6 +1385,7 @@ def _build_created_template(
             "fonts": available_fonts,
             "slide_image_urls": request.slide_image_urls,
             "images": _collect_image_urls_from_layouts(raw_layouts_json),
+            **({"hidden": True} if getattr(request, "hidden", False) else {}),
         },
     )
 
@@ -1354,6 +1431,131 @@ async def _create_template_sync(
         template.name,
     )
     return template
+
+
+async def _commit_task_presenter(
+    task: AsyncTaskModel,
+    sql_session: AsyncSession,
+    presenter: dict[str, Any],
+) -> None:
+    data = task.data if isinstance(task.data, dict) else {}
+    task.data = {**data, "presenter": presenter}
+    task.updated_at = datetime.now()
+    sql_session.add(task)
+    await sql_session.commit()
+
+
+async def _recover_task_session(
+    task: AsyncTaskModel,
+    sql_session: AsyncSession,
+) -> None:
+    """Roll back a failed commit so the session can still persist the template."""
+    await sql_session.rollback()
+    await sql_session.refresh(task)
+
+
+async def _ensure_task_session_usable(
+    task: AsyncTaskModel,
+    sql_session: AsyncSession,
+) -> None:
+    """A progress write cut off mid-commit can leave the transaction failed: roll it back
+    so the template can still be persisted."""
+    try:
+        if not sql_session.is_active:
+            await _recover_task_session(task, sql_session)
+    except Exception:
+        LOGGER.warning(
+            "[template.create.async] could not recover the session task_id=%s",
+            task.id,
+            exc_info=True,
+        )
+
+
+async def _run_template_presenter_phase(
+    request: CreateTemplateRequest,
+    task: AsyncTaskModel,
+    sql_session: AsyncSession,
+    *,
+    generated_layouts: SlideLayouts,
+    merged_components: MergedComponents,
+    theme: dict[str, Any] | None,
+    fonts: dict[str, str],
+) -> PresenterPhaseResult:
+    if request.presenter_layouts:
+        task.message = "Designing presenter slides"
+    try:
+        await _commit_task_presenter(
+            task, sql_session, _initial_presenter_task_data(request)
+        )
+    except Exception:
+        # A lost progress write must not fail the import.
+        LOGGER.warning(
+            "[template.create.async] presenter progress update failed task_id=%s",
+            task.id,
+            exc_info=True,
+        )
+        await _recover_task_session(task, sql_session)
+
+    async def on_progress(result: PresenterPhaseResult) -> None:
+        try:
+            await _commit_task_presenter(
+                task, sql_session, _presenter_task_data(result)
+            )
+        except Exception:
+            await _recover_task_session(task, sql_session)
+            raise  # the pipeline logs and swallows it
+
+    # Layout i must stay paired with slide image i: pass both in their original order.
+    return await run_presenter_phase(
+        layouts=generated_layouts,
+        merged_components=merged_components,
+        theme=theme,
+        fonts=fonts,
+        slide_image_urls=request.slide_image_urls,
+        enabled=request.presenter_layouts,
+        on_progress=on_progress,
+    )
+
+
+def _apply_presenter_layouts(
+    template: TemplateV2,
+    generated_layouts: SlideLayouts,
+    result: PresenterPhaseResult,
+) -> PresenterPhaseResult:
+    """Append the phase's kept layouts to the template; on any problem keep only the
+    generated layouts and report the phase as failed."""
+    try:
+        layouts = SlideLayouts(
+            layouts=[*generated_layouts.layouts, *result.kept_layouts]
+        )
+    except Exception:
+        LOGGER.exception(
+            "[template.create.async] presenter layouts could not be added "
+            "template_id=%s kept=%d",
+            template.id,
+            result.kept,
+        )
+        layouts = generated_layouts
+        result = PresenterPhaseResult(
+            status="failed",
+            total=result.total,
+            layouts=[
+                PresenterLayoutState(status="dropped") for _ in result.layouts
+            ],
+        )
+    assets = dict(template.assets) if isinstance(template.assets, dict) else {}
+    assets["layout_indexes"] = list(range(len(layouts.layouts)))
+    assets["presenter_layout_ids"] = [layout.id for layout in result.kept_layouts]
+    # Kept states are in brief order, the same order as kept_layouts.
+    assets["presenter_previews"] = [
+        state.preview_url for state in result.layouts if state.status == "kept"
+    ]
+    assets["presenter_archetypes"] = [
+        state.archetype for state in result.layouts if state.status == "kept"
+    ]
+    template.layouts = layouts.model_dump(mode="json", exclude_none=True)
+    template.assets = assets
+    return result
 
 
 async def _create_template_with_task_progress(
@@ -1413,14 +1615,34 @@ async def _create_template_with_task_progress(
         merged_components=merged_components,
         generated_theme=generated_theme,
     )
+    presenter_result = await _run_template_presenter_phase(
+        request,
+        task,
+        sql_session,
+        generated_layouts=generated_layouts,
+        merged_components=merged_components,
+        theme=template.theme,
+        fonts=available_fonts,
+    )
+    presenter_result = _apply_presenter_layouts(
+        template, generated_layouts, presenter_result
+    )
+    # Before task.data is set: recovering refreshes the task from the database.
+    await _ensure_task_session_usable(task, sql_session)
+    # The final presenter state comes from the return value only: layouts dropped at
+    # the time budget get no progress callback.
+    data = task.data if isinstance(task.data, dict) else {}
+    task.data = {**data, "presenter": _presenter_task_data(presenter_result)}
     LOGGER.info(
         "[template.create.async] persisting template task_id=%s name=%s "
-        "slides=%d images=%d",
+        "slides=%d presenter_layouts=%d images=%d",
         task.id,
         template.name,
         len(raw_layouts.layouts),
+        presenter_result.kept,
         len(template.assets.get("images", [])),
     )
+    sql_session.add(task)
     sql_session.add(template)
     await sql_session.commit()
     await sql_session.refresh(template)
@@ -1473,6 +1695,7 @@ async def _run_create_template_task(
                     remaining_layouts=len(request.slide_image_urls),
                     name=_template_request_name(request),
                     thumbnail=_template_request_thumbnail(request),
+                    presenter=_initial_presenter_task_data(request),
                     **identity,
                 )
                 task.updated_at = datetime.now()
@@ -1486,7 +1709,15 @@ async def _run_create_template_task(
                     sql_session,
                     template_id=template_id,
                 )
-                created_layouts = _count_layouts(template.layouts)
+                # Presenter layouts are extra: progress counts the imported slides only.
+                presenter_layout_ids = (
+                    template.assets.get("presenter_layout_ids", [])
+                    if isinstance(template.assets, dict)
+                    else []
+                )
+                created_layouts = _count_layouts(template.layouts) - len(
+                    presenter_layout_ids
+                )
 
                 task.status = AsyncTaskStatus.COMPLETED
                 task.message = "Template creation completed"
@@ -1495,6 +1726,7 @@ async def _run_create_template_task(
                     remaining_layouts=len(request.slide_image_urls) - created_layouts,
                     name=template.name,
                     thumbnail=_get_template_thumbnail_from_assets(template.assets),
+                    presenter=_task_presenter_data(task),
                     **_template_task_identity_data(task),
                 )
                 task.updated_at = datetime.now()
@@ -1557,6 +1789,7 @@ async def create_template(
         thumbnail=_template_request_thumbnail(request),
         async_task_id=task.id,
         template_v2_id=template_id,
+        hidden=request.hidden,
     )
     sql_session.add(task)
     await sql_session.commit()
@@ -1631,6 +1864,7 @@ async def retry_create_template(
         async_task_id=original_task.id,
         template_v2_id=template_id,
         attempt=original_identity["attempt"] + 1,
+        hidden=original_identity["hidden"],
     )
     original_task.updated_at = datetime.now()
     sql_session.add(original_task)
@@ -2027,6 +2261,15 @@ async def update_template_metadata(
         template.assets = assets
         has_updates = True
 
+    if request.hidden is not None:
+        assets = dict(template.assets) if isinstance(template.assets, dict) else {}
+        if request.hidden:
+            assets["hidden"] = True
+        else:
+            assets.pop("hidden", None)
+        template.assets = assets
+        has_updates = True
+
     if not has_updates:
         return template
 
@@ -2102,6 +2345,8 @@ async def get_template(
             else None
         ),
         fonts=_get_template_fonts(template),
+        hidden=template.hidden,
+        presenter_layouts=_template_presenter_layouts(template.assets),
     )
 
 

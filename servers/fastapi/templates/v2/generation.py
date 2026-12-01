@@ -35,6 +35,7 @@ from templates.v2.models.layouts import (
     SlideLayouts,
     slide_layout_llm_json_schema,
 )
+from templates.v2.anthropic_schema import is_anthropic_model, with_json_contract
 from templates.v2.models.elements import Image as SlideImageElement
 from templates.v2.models.elements import ImageFit
 from templates.v2.tools import PREVIEW_SLIDE_TOOL_NAME, PreviewSlideTool
@@ -853,7 +854,10 @@ def _generate_preview_candidate(
     preview_tool: PreviewSlideTool,
     validation_retries: int,
     max_tokens: int | None = None,
+    use_response_schema: bool = True,
 ) -> SlideLayout:
+    """`use_response_schema=False` sends no `response_format`; the reply is parsed as plain JSON
+    content (for providers that reject the SlideLayout schema as a grammar)."""
     attempt_messages = list(messages)
     last_error: Exception | None = None
     max_attempts = validation_retries + 1
@@ -875,12 +879,13 @@ def _generate_preview_candidate(
             generate_kwargs = {
                 "model": model,
                 "messages": attempt_messages,
-                "response_format": JSONSchemaResponse(
+            }
+            if use_response_schema:
+                generate_kwargs["response_format"] = JSONSchemaResponse(
                     name="SlideLayoutResponse",
                     strict=False,
                     json_schema=slide_layout_llm_json_schema(),
-                ),
-            }
+                )
             if max_tokens is not None:
                 generate_kwargs["max_tokens"] = max_tokens
             if preview_tool_available:
@@ -905,7 +910,11 @@ def _generate_preview_candidate(
                     None,
                 )
             if tool_call is None:
-                parsed = _parse_json_content(response.content)
+                parsed = (
+                    _parse_json_content(response.content)
+                    if use_response_schema
+                    else _parse_unfenced_json_content(response.content)
+                )
                 layout = SlideLayout.model_validate(parsed)
                 LOGGER.info(
                     "[templates.v2.llm] %s: slide layout JSON returned "
@@ -1031,7 +1040,8 @@ def _generate_preview_candidate(
                 _elapsed_ms(attempt_started_at),
                 exc,
             )
-            if attempt > validation_retries:
+            if attempt > validation_retries or is_grammar_too_large_error(exc):
+                # The provider rejects the request itself: resending it cannot succeed.
                 raise
             retry_instruction = (
                 "Call the tool again with the complete candidate SlideLayout."
@@ -1052,6 +1062,22 @@ def _generate_preview_candidate(
     if last_error is not None:
         raise last_error
     raise RuntimeError(f"LLM failed to produce a preview candidate for {label}")
+
+
+def is_grammar_too_large_error(exc: BaseException) -> bool:
+    """True when the provider refused the request because the response schema compiles to a
+    grammar that is too large (seen on Anthropic upstreams). Walks the cause/context chain."""
+    seen: set[int] = set()
+    pending: list[BaseException | None] = [exc]
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        if "grammar is too large" in str(current):
+            return True
+        pending.extend((current.__cause__, current.__context__))
+    return False
 
 
 def _preview_feedback_instruction(preview_call_count: int) -> str:
@@ -1099,6 +1125,44 @@ def _generate_with_validation_retries(
     attempt_messages = list(messages)
     last_error: Exception | None = None
     max_attempts = validation_retries + 1
+    # Claude refuses the SlideLayout schema ("compiled grammar is too large").
+    use_response_schema = not (output_model is SlideLayout and is_anthropic_model(model))
+    if not use_response_schema:
+        attempt_messages = with_json_contract(
+            attempt_messages, _llm_output_json_schema(output_model)
+        )
+
+    def request() -> Any:
+        nonlocal attempt_messages, use_response_schema
+        if use_response_schema:
+            try:
+                return client.generate(
+                    model=model,
+                    messages=attempt_messages,
+                    response_format=JSONSchemaResponse(
+                        name=response_name,
+                        strict=False,
+                        json_schema=_llm_response_schema(output_model),
+                    ),
+                    max_tokens=max_tokens,
+                )
+            except Exception as exc:
+                if not is_grammar_too_large_error(exc):
+                    raise
+                # Deterministic rejection: resend without the schema, within this attempt.
+                LOGGER.warning(
+                    "[templates.v2.llm] schema too large for provider; continuing "
+                    "without response_format label=%s model=%s",
+                    label,
+                    model,
+                )
+                use_response_schema = False
+                attempt_messages = with_json_contract(
+                    attempt_messages, _llm_output_json_schema(output_model)
+                )
+        return client.generate(
+            model=model, messages=attempt_messages, max_tokens=max_tokens
+        )
 
     for attempt in range(1, max_attempts + 1):
         attempt_started_at = perf_counter()
@@ -1114,16 +1178,7 @@ def _generate_with_validation_retries(
             len(attempt_messages),
         )
         try:
-            response = client.generate(
-                model=model,
-                messages=attempt_messages,
-                response_format=JSONSchemaResponse(
-                    name=response_name,
-                    strict=False,
-                    json_schema=_llm_response_schema(output_model),
-                ),
-                max_tokens=max_tokens,
-            )
+            response = request()
         except Exception as exc:
             last_error = exc
             LOGGER.warning(
@@ -1146,7 +1201,11 @@ def _generate_with_validation_retries(
             continue
 
         try:
-            parsed = _parse_json_content(response.content)
+            parsed = (
+                _parse_json_content(response.content)
+                if use_response_schema
+                else _parse_unfenced_json_content(response.content)
+            )
             validated = _validate_output_model(
                 parsed,
                 output_model,
@@ -1209,6 +1268,27 @@ def _parse_json_content(content: Any) -> dict[str, Any]:
     if not isinstance(parsed, dict):
         raise ValueError("LLM response must be a JSON object")
     return parsed
+
+
+_CODE_FENCE_RE = re.compile(r"^\s*```[A-Za-z0-9_-]*[ \t]*\n?(.*?)\n?[ \t]*```\s*$", re.DOTALL)
+
+
+def _parse_unfenced_json_content(content: Any) -> dict[str, Any]:
+    """Like `_parse_json_content`, for replies made without a response schema: strips one
+    surrounding Markdown code fence, and falls back to the text from the first "{" to the last
+    "}" when the object is wrapped in prose."""
+    text_content = _text_from_content(content)
+    if text_content is None:
+        return _parse_json_content(content)
+    fenced = _CODE_FENCE_RE.match(text_content)
+    text = fenced.group(1) if fenced else text_content
+    try:
+        return _parse_json_content(text)
+    except (JSONDecodeError, ValueError):
+        start, end = text.find("{"), text.rfind("}")
+        if start == -1 or end <= start:
+            raise
+        return _parse_json_content(text[start : end + 1])
 
 
 def _text_from_content(content: Any) -> str | None:

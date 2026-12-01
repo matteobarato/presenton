@@ -16,6 +16,7 @@ from templates.v2.certified_generation import (
     CLUSTER_SIMILAR_COMPONENTS_SYSTEM_PROMPT,
     GENERATE_SLIDE_LAYOUT_SYSTEM_PROMPT,
 )
+from templates.v2 import generation as public_generation
 from templates.v2.generation import (
     _generate_preview_candidate,
     _messages_for_json_repair_retry,
@@ -772,3 +773,147 @@ def test_validation_retry_rebuilds_messages_without_provider_response_items():
     assert retry_messages[2].content == ['{\n  "title": "bad"\n}']
     assert isinstance(retry_messages[3], UserMessage)
     assert "required_json_schema:" in retry_messages[3].content
+
+
+def _preview_messages():
+    return [
+        SystemMessage(content=GENERATE_SLIDE_LAYOUT_SYSTEM_PROMPT),
+        UserMessage(content="{}"),
+    ]
+
+
+def test_generate_preview_candidate_without_response_schema_parses_json_content():
+    client = _FakeClient(content=json.dumps(_generated_layout()))
+
+    result = _generate_preview_candidate(
+        client=client,
+        model="test-model",
+        messages=_preview_messages(),
+        label="slide layout",
+        preview_tool=PreviewSlideTool(),
+        validation_retries=0,
+        use_response_schema=False,
+    )
+
+    assert result == SlideLayout.model_validate(_generated_layout())
+    assert len(client.calls) == 1
+    assert "response_format" not in client.calls[0]
+    assert [tool.name for tool in client.calls[0]["tools"]] == ["previewSlide"]
+
+
+def test_generate_preview_candidate_sends_response_schema_by_default():
+    client = _FakeClient(content=json.dumps(_generated_layout()))
+
+    _generate_preview_candidate(
+        client=client,
+        model="test-model",
+        messages=_preview_messages(),
+        label="slide layout",
+        preview_tool=PreviewSlideTool(),
+        validation_retries=0,
+    )
+
+    assert (
+        client.calls[0]["response_format"].json_schema
+        == slide_layout_llm_json_schema()
+    )
+
+
+def test_generate_preview_candidate_does_not_retry_a_grammar_too_large_error():
+    class _GrammarClient:
+        def __init__(self):
+            self.calls = []
+
+        def generate(self, **kwargs):
+            self.calls.append(kwargs)
+            raise RuntimeError(
+                "400 invalid_request_error: The compiled grammar is too large, "
+                "which would cause performance issues."
+            )
+
+    client = _GrammarClient()
+
+    with pytest.raises(RuntimeError, match="grammar is too large"):
+        _generate_preview_candidate(
+            client=client,
+            model="test-model",
+            messages=_preview_messages(),
+            label="slide layout",
+            preview_tool=PreviewSlideTool(),
+            validation_retries=5,
+        )
+
+    assert len(client.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "wrap",
+    [
+        lambda body: f"```json\n{body}\n```",
+        lambda body: f"  ```\n{body}\n```  \n",
+        lambda body: f"Here is the layout:\n{body}\nHope this helps.",
+    ],
+    ids=["json-fence", "bare-fence", "prose"],
+)
+def test_generate_preview_candidate_without_response_schema_accepts_wrapped_json(wrap):
+    client = _FakeClient(content=wrap(json.dumps(_generated_layout(), indent=2)))
+
+    result = _generate_preview_candidate(
+        client=client,
+        model="test-model",
+        messages=_preview_messages(),
+        label="slide layout",
+        preview_tool=PreviewSlideTool(),
+        validation_retries=5,
+        use_response_schema=False,
+    )
+
+    assert result == SlideLayout.model_validate(_generated_layout())
+    assert len(client.calls) == 1
+
+
+def test_prompted_layout_on_anthropic_sends_no_response_format_and_parses_fenced_json(
+    monkeypatch,
+):
+    body = json.dumps({**_generated_layout(), "id": "fresh_prompted_layout"})
+    client = _FakeClient(content=f"```json\n{body}\n```")
+    monkeypatch.setattr(public_generation, "get_client", lambda **_: client)
+    monkeypatch.setattr(public_generation, "get_llm_config", lambda: None)
+    monkeypatch.setattr(
+        public_generation, "get_model", lambda: "anthropic/claude-haiku-5.5"
+    )
+
+    layout = public_generation.generate_prompted_slide_layout(
+        "a title slide",
+        SlideLayouts(layouts=[SlideLayout.model_validate(_generated_layout())])
+    )
+
+    assert layout.id == "fresh_prompted_layout"
+    assert len(client.calls) == 1
+    assert "response_format" not in client.calls[0]
+    assert "JSON Schema" in client.calls[0]["messages"][0].content
+
+
+def test_validation_retries_drop_the_schema_after_a_grammar_too_large_error():
+    class _Client(_FakeClient):
+        def generate(self, **kwargs):
+            if "response_format" in kwargs:
+                self.calls.append(kwargs)
+                raise RuntimeError("400: The compiled grammar is too large")
+            return super().generate(**kwargs)
+
+    client = _Client(content='```json\n{"title": "long enough"}\n```')
+
+    result = public_generation._generate_with_validation_retries(
+        client=client,
+        model="test-model",
+        messages=[SystemMessage(content="Return JSON.")],
+        label="retry test",
+        output_model=_RetrySchema,
+        response_name="RetrySchema",
+        validation_retries=0,
+    )
+
+    assert result == {"title": "long enough"}
+    assert ["response_format" in call for call in client.calls] == [True, False]
+    assert "JSON Schema" in client.calls[1]["messages"][0].content
