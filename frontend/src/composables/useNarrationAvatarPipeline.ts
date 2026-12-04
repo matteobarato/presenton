@@ -154,7 +154,10 @@ export function useNarrationAvatarPipeline(
     return Boolean(lang) && !(list?.length && !list.some((l) => l.code === lang))
   })
   const blocker = computed<string | null>(() => {
-    if (!languageOk.value) return i18n.global.t('editor.pipeline.chooseLanguage')
+    if (!languageOk.value)
+      return narration.languageUnsupported?.value
+        ? i18n.global.t('editor.pipeline.languageUnsupported', { language: presentation.value.language ?? '' })
+        : i18n.global.t('editor.pipeline.chooseLanguage')
     // Until the videos answer, neither the portrait nor whether HeyGen is configured is known.
     if (avatars.placeholderSlides.value.length && !avatars.videos.value) return i18n.global.t('editor.pipeline.checkingPresenter')
     if (plan.value.avatars > 0 && !avatars.videos.value?.portrait) return i18n.global.t('editor.pipeline.addPortrait')
@@ -230,7 +233,12 @@ export function useNarrationAvatarPipeline(
       qc.refetchQueries({ queryKey: ttsKeys.status(id.value, narration.language.value) }),
       qc.refetchQueries({ queryKey: videoKeys.all(id.value) }),
     ]).catch(() => undefined)
-    if (mine === run && phase.value === 'voice') enter('avatars')
+    if (mine !== run || phase.value !== 'voice') return
+    // The task completes when some slides could not be read: that is not "done". Retry asks again
+    // for the missing slides only (no `regenerate`), so the ones already recorded aren't paid twice.
+    const failed = narration.lastFailed.value.length
+    if (failed) return fail('voice', i18n.global.t('editor.pipeline.voiceSlidesFailed', { count: failed }, failed))
+    enter('avatars')
   }
 
   watch(
