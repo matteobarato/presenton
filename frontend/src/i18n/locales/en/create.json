@@ -109,15 +109,7 @@
     "unsupported": "Some files are not supported. Use Word, PowerPoint, spreadsheets, PDF, TXT or images.",
     "tooMany": "You can attach up to {max} files.",
     "dropToAttach": "Drop to attach",
-    "words": "{count} word | {count} words",
-    "forNext": "for next: Presenter",
-    "startingPoint": "Need a starting point?",
-    "starters": {
-      "qbr": "Quarterly business review for the leadership team: results, risks and next quarter’s plan",
-      "pitch": "Pitch deck for a seed round: problem, product, market, traction and the ask",
-      "onboarding": "Onboarding guide for new hires: our mission, how we work and the first 30 days",
-      "lecture": "Lecture on renewable energy for high school students, with simple examples"
-    }
+    "words": "{count} word | {count} words"
   },
   "presenter": {
     "title": "Presenter",
@@ -131,12 +123,56 @@
     "pickerUsed": "This photo is used on the presenter slides.",
     "pickerAdd": "Add a photo to continue with a presenter, or choose voice only."
   },
+  "voice": {
+    "title": "Voice",
+    "hint": "Who reads the narration. Press play to hear a sample (in Italian).",
+    "filter": "Filter voices",
+    "search": "Search by name, style or gender",
+    "noneFound": "No voice matches your search.",
+    "placeholder": "Choose a voice",
+    "filters": {
+      "all": "All",
+      "female": "Female",
+      "male": "Male"
+    },
+    "genders": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "play": "Play a sample of {voice}",
+    "stop": "Stop the sample of {voice}",
+    "sampleFailed": "The sample couldn’t be played. Try again in a moment.",
+    "styles": {
+      "bright": "Bright",
+      "upbeat": "Upbeat",
+      "informative": "Informative",
+      "firm": "Firm",
+      "excitable": "Excitable",
+      "youthful": "Youthful",
+      "breezy": "Breezy",
+      "easyGoing": "Easy-going",
+      "breathy": "Breathy",
+      "clear": "Clear",
+      "smooth": "Smooth",
+      "gravelly": "Gravelly",
+      "soft": "Soft",
+      "even": "Even",
+      "mature": "Mature",
+      "forward": "Forward",
+      "friendly": "Friendly",
+      "casual": "Casual",
+      "gentle": "Gentle",
+      "lively": "Lively",
+      "knowledgeable": "Knowledgeable",
+      "warm": "Warm"
+    },
+    "locked": "The voice is fixed once the narration is recorded.",
+    "saveFailed": "The voice couldn’t be saved. Try again."
+  },
   "presenterStep": {
-    "languageHint": "Chosen on the Topic step: the slides, notes and voice all use it",
     "yourPresenter": "Your presenter for this deck",
     "addPhoto": "Add a photo of your presenter",
-    "voiceOnlyReason": "This deck has no presenter slides, so it is narrated with a voice only. Presenter videos are rendered at the Narration step, for the slides that have one.",
-    "languageUnsupported": "The voice doesn’t speak {language}, so this deck can’t be narrated. The slides and notes stay in {language}."
+    "voiceOnlyReason": "This deck has no presenter slides, so it is narrated with a voice only. Presenter videos are rendered at the Narration step, for the slides that have one."
   },
   "templates": {
     "aria": "Template",
@@ -252,6 +288,7 @@
       "pickerLabel": "Pick a template",
       "pickerHint": "This deck has no template yet. Pick one to generate its slides.",
       "noTemplateName": "No template",
+      "ownTemplateName": "Your template from PowerPoint",
       "regenerate": "Regenerate slides from outline…",
       "continueToPreview": "Continue to Preview",
       "generate": "Generate slides",
@@ -306,8 +343,6 @@
     "voiceDone": "{count} slide narrated in {language} | {count} slides narrated in {language}",
     "voicePartial": "{done} of {count} slide narrated in {language} | {done} of {count} slides narrated in {language}",
     "voicePending": "Narration in {language}",
-    "videosSkippedVoiceOnly": "Voice only: presenter videos can’t be rendered on this server",
-    "videosSkippedNoSlides": "No presenter slides in this deck",
     "videosRunning": "Rendering {count} presenter video | Rendering {count} presenter videos",
     "videosDone": "{count} presenter video ready | {count} presenter videos ready",
     "videosPartial": "{done} of {count} presenter video ready | {done} of {count} presenter videos ready",
@@ -346,7 +381,14 @@
     "fineTune": "Fine-tune in the editor",
     "setupPresenter": "Set up the presenter",
     "retryPhase": "Retry {phase}",
-    "continueToExport": "Continue to Export"
+    "continueToExport": "Continue to Export",
+    "regenerate": {
+      "button": "Regenerate all narration…",
+      "title": "Regenerate all narration?",
+      "description": "Regenerating replaces the speaker notes and the voice of {count} slide. Notes you edited will be lost. | Regenerating replaces the speaker notes and the voice of all {count} slides. Notes you edited will be lost.",
+      "videos": "The {count} presenter video is rendered again, which uses credits. | The {count} presenter videos are rendered again, which uses credits.",
+      "confirm": "Regenerate narration"
+    }
   },
   "stream": {
     "imagesWarning": "Some images could not be generated",

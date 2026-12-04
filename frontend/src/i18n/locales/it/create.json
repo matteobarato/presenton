@@ -109,15 +109,7 @@
     "unsupported": "Alcuni file non sono supportati. Usa Word, PowerPoint, fogli di calcolo, PDF, TXT o immagini.",
     "tooMany": "Puoi allegare fino a {max} file.",
     "dropToAttach": "Rilascia per allegare",
-    "words": "{count} parola | {count} parole",
-    "forNext": "per il prossimo: Relatore",
-    "startingPoint": "Serve uno spunto?",
-    "starters": {
-      "qbr": "Revisione trimestrale per la direzione: risultati, rischi e piano del prossimo trimestre",
-      "pitch": "Presentazione per un round seed: problema, prodotto, mercato, trazione e richiesta",
-      "onboarding": "Guida di benvenuto per i nuovi assunti: la nostra missione, come lavoriamo e i primi 30 giorni",
-      "lecture": "Lezione sulle energie rinnovabili per studenti delle superiori, con esempi semplici"
-    }
+    "words": "{count} parola | {count} parole"
   },
   "presenter": {
     "title": "Relatore",
@@ -131,12 +123,56 @@
     "pickerUsed": "Questa foto viene usata nelle diapositive con il relatore.",
     "pickerAdd": "Aggiungi una foto per continuare con un relatore, oppure scegli solo voce."
   },
+  "voice": {
+    "title": "Voce",
+    "hint": "Chi legge la narrazione. Premi play per ascoltare un’anteprima.",
+    "filter": "Filtra le voci",
+    "search": "Cerca per nome, stile o genere",
+    "noneFound": "Nessuna voce corrisponde alla ricerca.",
+    "placeholder": "Scegli una voce",
+    "filters": {
+      "all": "Tutte",
+      "female": "Femminili",
+      "male": "Maschili"
+    },
+    "genders": {
+      "female": "Femminile",
+      "male": "Maschile"
+    },
+    "play": "Ascolta un’anteprima di {voice}",
+    "stop": "Ferma l’anteprima di {voice}",
+    "sampleFailed": "Non è stato possibile riprodurre l’anteprima. Riprova tra poco.",
+    "styles": {
+      "bright": "Brillante",
+      "upbeat": "Vivace",
+      "informative": "Informativa",
+      "firm": "Decisa",
+      "excitable": "Energica",
+      "youthful": "Giovanile",
+      "breezy": "Fresca",
+      "easyGoing": "Rilassata",
+      "breathy": "Soffiata",
+      "clear": "Chiara",
+      "smooth": "Morbida",
+      "gravelly": "Roca",
+      "soft": "Dolce",
+      "even": "Equilibrata",
+      "mature": "Matura",
+      "forward": "Diretta",
+      "friendly": "Cordiale",
+      "casual": "Informale",
+      "gentle": "Gentile",
+      "lively": "Allegra",
+      "knowledgeable": "Autorevole",
+      "warm": "Calda"
+    },
+    "locked": "La voce non si può cambiare dopo che la narrazione è stata registrata.",
+    "saveFailed": "Non è stato possibile salvare la voce. Riprova."
+  },
   "presenterStep": {
-    "languageHint": "Scelta nel passaggio Argomento: diapositive, note e voce la usano tutte",
     "yourPresenter": "Il tuo relatore per questa presentazione",
     "addPhoto": "Aggiungi una foto del tuo relatore",
-    "voiceOnlyReason": "Questa presentazione non ha diapositive con il relatore, quindi è narrata solo con una voce. I video del relatore vengono generati nel passaggio Narrazione, per le diapositive che ne hanno uno.",
-    "languageUnsupported": "La voce non parla {language}, quindi questa presentazione non può essere narrata. Diapositive e note restano in {language}."
+    "voiceOnlyReason": "Questa presentazione non ha diapositive con il relatore, quindi è narrata solo con una voce. I video del relatore vengono generati nel passaggio Narrazione, per le diapositive che ne hanno uno."
   },
   "templates": {
     "aria": "Modello",
@@ -252,6 +288,7 @@
       "pickerLabel": "Scegli un modello",
       "pickerHint": "Questa presentazione non ha ancora un modello. Sceglilo per generare le diapositive.",
       "noTemplateName": "Nessun modello",
+      "ownTemplateName": "Il tuo template da PowerPoint",
       "regenerate": "Rigenera le diapositive dalla scaletta…",
       "continueToPreview": "Continua con l’anteprima",
       "generate": "Genera diapositive",
@@ -306,8 +343,6 @@
     "voiceDone": "{count} diapositiva narrata in {language} | {count} diapositive narrate in {language}",
     "voicePartial": "{done} di {count} diapositiva narrata in {language} | {done} di {count} diapositive narrate in {language}",
     "voicePending": "Narrazione in {language}",
-    "videosSkippedVoiceOnly": "Solo voce: i video del relatore non possono essere generati su questo server",
-    "videosSkippedNoSlides": "Nessuna diapositiva con relatore in questa presentazione",
     "videosRunning": "Generazione di {count} video del relatore | Generazione di {count} video del relatore",
     "videosDone": "{count} video del relatore pronto | {count} video del relatore pronti",
     "videosPartial": "{done} di {count} video del relatore pronto | {done} di {count} video del relatore pronti",
@@ -346,7 +381,14 @@
     "fineTune": "Rifinisci nell’editor",
     "setupPresenter": "Imposta il relatore",
     "retryPhase": "Riprova: {phase}",
-    "continueToExport": "Continua con l’esportazione"
+    "continueToExport": "Continua con l’esportazione",
+    "regenerate": {
+      "button": "Rigenera tutta la narrazione…",
+      "title": "Rigenerare tutta la narrazione?",
+      "description": "La rigenerazione sostituisce le note del relatore e la voce di {count} slide. Le note che hai modificato andranno perse. | La rigenerazione sostituisce le note del relatore e la voce di tutte le {count} slide. Le note che hai modificato andranno perse.",
+      "videos": "Anche il video del presentatore viene rigenerato, usando crediti. | Anche i {count} video del presentatore vengono rigenerati, usando crediti.",
+      "confirm": "Rigenera narrazione"
+    }
   },
   "stream": {
     "imagesWarning": "Non è stato possibile generare alcune immagini",

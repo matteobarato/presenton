@@ -11,14 +11,10 @@ const prompt = defineModel<string>('prompt', { required: true })
 const files = defineModel<File[]>('files', { required: true })
 const emit = defineEmits<{ submit: [] }>()
 
-const STARTER_KEYS = ['qbr', 'pitch', 'onboarding', 'lecture'] as const
-const starters = computed(() => STARTER_KEYS.map((key) => t(`create.topic.starters.${key}`)))
-
 const notice = ref('')
 const dragging = ref(false)
 const accept = ALLOWED_EXTENSIONS.join(',')
 const textarea = ref<HTMLTextAreaElement | null>(null)
-const modKey = typeof navigator !== 'undefined' && /Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘' : 'Ctrl'
 const words = computed(() => (prompt.value.trim() ? prompt.value.trim().split(/\s+/).length : 0))
 
 function isAllowed(file: File): boolean {
@@ -48,10 +44,6 @@ function onDrop(event: DragEvent) {
 function remove(index: number) {
   files.value = files.value.filter((_, i) => i !== index)
   notice.value = ''
-}
-function useStarter(text: string) {
-  prompt.value = text
-  textarea.value?.focus()
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -102,18 +94,15 @@ defineExpose({ focus: () => textarea.value?.focus() })
           </button>
         </li>
       </ul>
-      <div class="flex items-center justify-between gap-3 px-3 pt-1 pb-3">
+      <div class="flex items-center gap-3 px-3 pt-1 pb-3">
+        <span v-if="words" class="text-[12px] text-tx-9aabb4 tabular-nums" aria-hidden="true">{{ t('create.topic.words', { count: words }, words) }}</span>
         <label
-          class="inline-flex h-[30px] max-[559px]:h-11 cursor-pointer items-center gap-2 rounded-button px-2.5 text-[12px] text-tx-a9b8c0 transition-colors hover:bg-ov/[0.05] hover:text-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+          class="ml-auto inline-flex h-[30px] max-[559px]:h-11 cursor-pointer items-center gap-2 rounded-button px-2.5 text-[12px] text-tx-a9b8c0 transition-colors hover:bg-ov/[0.05] hover:text-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
         >
           <Paperclip :size="14" aria-hidden="true" />
           <span>{{ files.length ? t('create.topic.attachMore', { count: files.length, max: MAX_FILES }) : t('create.topic.attachDocs') }}</span>
           <input type="file" class="sr-only" multiple :accept="accept" :disabled="disabled" data-testid="file-input" @change="onPick" />
         </label>
-        <span class="flex items-center gap-3 text-[12px] text-tx-9aabb4 tabular-nums">
-          <span v-if="words" aria-hidden="true">{{ t('create.topic.words', { count: words }, words) }}</span>
-          <span class="flex items-center gap-1 max-[760px]:hidden"><kbd>{{ modKey }}</kbd><kbd>Enter</kbd> {{ t('create.topic.forNext') }}</span>
-        </span>
       </div>
       <div
         v-if="dragging"
@@ -124,22 +113,5 @@ defineExpose({ focus: () => textarea.value?.focus() })
       </div>
     </div>
     <p v-if="notice" role="status" class="-mt-2 text-[12px] text-danger-text">{{ notice }}</p>
-
-    <div v-if="!prompt.trim()" class="flex flex-col gap-2.5">
-      <span class="text-[12px] text-tx-8e9ca4">{{ t('create.topic.startingPoint') }}</span>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-for="s in starters"
-          :key="s"
-          type="button"
-          :disabled="disabled"
-          class="max-w-full truncate rounded-full border border-ov/[0.07] bg-ov/[0.02] px-3 py-1.5 max-[559px]:min-h-11 text-left text-[12px] text-tx-b9c8d0 hover:border-lx-bee3f340 hover:bg-ov/[0.04] hover:text-tx-e4eef3"
-          :title="s"
-          @click="useStarter(s)"
-        >
-          {{ s.split(':')[0] }}
-        </button>
-      </div>
-    </div>
   </div>
 </template>
