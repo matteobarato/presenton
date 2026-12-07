@@ -4,12 +4,13 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
 import { deleteTemplate, getPresenterLayouts, listTemplates, templatesKey } from '@/api/templates'
-import { decomposeFiles, MAX_FILES, uploadFiles } from '@/api/files'
+import { decomposeFileReferences, decomposeFiles, MAX_FILES, uploadFiles } from '@/api/files'
 import { createPresentation } from '@/api/generation'
 import { MAX_OUTLINE_SLIDES } from '@/api/outlines'
 import { uploadPortrait } from '@/api/videos'
 import { addPresenterSlides, importPresentation } from '@/api/presentationImport'
 import { generateSpeakerNotes } from '@/api/speakerNotes'
+import { saveSpeakerGuidance } from '@/api/speakerGuidance'
 import { waitForTask } from '@/lib/waitForTask'
 import type { Presentation } from '@/api/types'
 import { allocatePresenters, neighboursOfInserts, placeInserts, uiWords, type PresenterLayoutRef } from '@/lib/presenterAllocation'
@@ -30,6 +31,7 @@ import NewTemplateSelector from '@/components/create/NewTemplateSelector.vue'
 import PowerPointStart from '@/components/create/PowerPointStart.vue'
 import StartChooser from '@/components/create/StartChooser.vue'
 import TopicComposer from '@/components/create/TopicComposer.vue'
+import SpeakerGuidance from '@/components/create/SpeakerGuidance.vue'
 import WizardBackButton from '@/components/create/wizard/WizardBackButton.vue'
 import WizardFooter from '@/components/create/wizard/WizardFooter.vue'
 import WizardLayout from '@/components/create/wizard/WizardLayout.vue'
@@ -130,6 +132,9 @@ const hasDeck = computed(() => pptx.phase.value === 'ready' && pptx.preview.valu
 
 const prompt = ref('')
 const files = ref<File[]>([])
+const guidanceText = ref('')
+const guidanceFiles = ref<File[]>([])
+const hasGuidance = computed(() => Boolean(guidanceText.value.trim()) || guidanceFiles.value.length > 0)
 const options = ref<CreateOptions>({
   duration: '',
   durationCustom: false,
@@ -146,7 +151,9 @@ const options = ref<CreateOptions>({
   animate: true,
 })
 // A reload keeps the prompt and options; files can't be kept, so the composer asks for them again.
-const draft = useNewDraft(prompt, options)
+const draft = useNewDraft(prompt, options, guidanceText)
+watch(() => guidanceFiles.value.length > 0, (has) => (draft.hadGuidanceFiles.value = has))
+const guidanceFilesLost = computed(() => draft.hadGuidanceFiles.value && guidanceFiles.value.length === 0)
 // A draft saved while presenter videos still had Auto ('') and None ('0') choices.
 if (!Number.parseInt(options.value.videos, 10)) options.value = { ...options.value, videos: DEFAULT_VIDEOS }
 // A draft saved while "Auto" was a language: the deck now always has a real one (slides, notes and voice share it).
@@ -185,13 +192,10 @@ function moveToPowerPoint() {
 
 // The optional presenter photo: kept in memory, uploaded once the deck exists. No photo means no presenter slides.
 const portrait = ref<File | null>(null)
-/** "Add a digital presenter" is chosen (a photo may still be missing; the default): see NewPresenterStep. */
-const wantsPresenter = ref(true)
 const hasPhoto = computed(() => portrait.value !== null)
 const photoError = ref('')
 watch(portrait, (file) => {
   draft.hadPhoto.value = file !== null
-  if (file) photoError.value = ''
 })
 const photoLost = computed(() => draft.hadPhoto.value && !portrait.value)
 
@@ -208,7 +212,7 @@ watch(
 )
 
 const pending = ref(false)
-const stage = ref<'' | 'documents' | 'template' | 'presenterDesign' | 'presenterSlides' | 'outline' | 'photo' | 'import'>('')
+const stage = ref<'' | 'documents' | 'guidance' | 'template' | 'presenterDesign' | 'presenterSlides' | 'outline' | 'photo' | 'import'>('')
 // The design takes minutes: a user who has left in the meantime must not get a deck, nor be pulled back to it.
 let left = false
 onBeforeUnmount(() => (left = true))
@@ -258,7 +262,10 @@ const items = computed<WizardStepItem[]>(() => {
   return [
     mine('topic', t('views.new.steps.topic'), [topic, isTemplate.value ? pptx.file.value?.name : !isImport.value && chosen.value?.name].filter(Boolean).join(' · '), complete.value),
     complete.value || step.value === 'presenter'
-      ? mine('presenter', t('views.new.steps.presenter'), presenterSummary(hasPhoto.value, wantsPresenter.value, voiceName.value), false)
+      ? mine('presenter', t('views.new.steps.presenter'), [
+          presenterSummary(hasPhoto.value, voiceName.value),
+          hasGuidance.value && t('views.new.guidance.summary'),
+        ].filter(Boolean).join(' · '), false)
       : { ...locked('presenter', t('views.new.steps.presenter')), reason: t('views.new.lockedPresenter') },
     locked('outline', t('views.new.steps.outline')),
     locked('preview', t('views.new.steps.preview')),
@@ -313,14 +320,13 @@ function explainLocked(item: WizardStepItem) {
   else notice.show(onPresenter ? t('views.new.lockedNotice.presenter') : t('views.new.lockedNotice.topic'))
 }
 /**
- * What Create outline will do, said before the click. It writes the outline only (no slides, voice or video yet); with
- * a presenter chosen but no photo it goes ahead voice-only, and says so.
+ * Summarizes the next action before creating the outline or importing the PowerPoint.
  */
 const footerStatus = computed(() => {
   if (pending.value) return stage.value ? [t(`views.new.stage.${stage.value}`), stage.value === 'presenterDesign' && designProgress.value].filter(Boolean).join(' ') : ''
   if (notice.text.value) return notice.text.value
   if (step.value !== 'presenter') return ''
-  if (wantsPresenter.value && !hasPhoto.value) return t('views.new.status.noPhoto')
+  if (!hasPhoto.value) return t('views.new.status.noPhoto')
   if (isImport.value) return t('views.new.status.importCount', { count: pptx.slideCount.value }, pptx.slideCount.value)
   const n = slideTarget.value
   const scope = n !== null ? t('views.new.status.outlineCount', { count: n }, n) : t('views.new.status.outlineAuto')
@@ -408,6 +414,8 @@ async function submit() {
       // The backend calls template-based generation "standard".
       generation_mode: 'standard',
     })
+    await saveGuidance(created.id, o.language)
+    stage.value = 'outline'
     if (share) rememberVideoShare(created.id, share)
     await saveVoice(created.id, o.voice)
     if (portrait.value) {
@@ -474,6 +482,25 @@ async function insertPresenterSlides(deck: Presentation, template: string, layou
   }
 }
 
+async function saveGuidance(id: string, language: string) {
+  if (!hasGuidance.value) return
+  stage.value = 'guidance'
+  try {
+    const attachments = guidanceFiles.value
+    const references = attachments.length
+      ? await decomposeFileReferences(await uploadFiles(attachments), language)
+      : []
+    if (references.length !== attachments.length) throw new Error('Missing guidance files')
+    await saveSpeakerGuidance(id, {
+      text: guidanceText.value.trim(),
+      file_paths: references.map((file) => file.file_path),
+      file_names: references.map((file) => file.name),
+    })
+  } catch {
+    toast.error(t('views.new.guidance.saveFailed'))
+  }
+}
+
 /** The voice picked on the Presenter step, kept on the deck: every narration of it (wizard, editor, MP4) uses it. */
 async function saveVoice(id: string, voice: string) {
   if (!voice) return
@@ -514,6 +541,8 @@ async function submitImport() {
       title: baseName(file.name),
       source_name: file.name,
     })
+    await saveGuidance(created.id, o.language)
+    stage.value = 'import'
     if (design) {
       if (plan.take.length) await insertPresenterSlides(created, design.template, plan.take)
       // The inserted slides are plain slides now; the temporary template has done its work.
@@ -635,21 +664,22 @@ watch(mode, (now, before) => {
         <NewTemplateSelector v-else-if="templates.data.value?.length" v-model="selectedTemplate" :templates="templates.data.value" :allow-later="false" :disabled="pending" />
         <Alert v-else class="py-2 text-[12px]">{{ t('views.new.noTemplates') }}</Alert>
       </section>
-      <AdvancedOptions v-model="options" :has-photo="hasPhoto" :disabled="pending" />
       </template>
+      <AdvancedOptions v-if="!isImport" v-model="options" :has-photo="hasPhoto" :disabled="pending" />
       </template>
 
-      <NewPresenterStep
-        v-else
-        v-model="portrait"
-        v-model:wants="wantsPresenter"
-        v-model:options="options"
-        :slide-count="isImport && pptx.preview.value ? pptx.slideCount.value : undefined"
-        :disabled="pending"
-        :error="photoError"
-        :photo-lost="photoLost"
-        @error="photoError = $event"
-      />
+      <template v-else>
+        <NewPresenterStep
+          v-model="portrait"
+          v-model:options="options"
+          :slide-count="isImport && pptx.preview.value ? pptx.slideCount.value : undefined"
+          :disabled="pending"
+          :error="photoError"
+          :photo-lost="photoLost"
+          @error="photoError = $event"
+        />
+        <SpeakerGuidance v-model:text="guidanceText" v-model:files="guidanceFiles" :files-lost="guidanceFilesLost" :disabled="pending" @submit="onCreate" />
+      </template>
     </form>
 
     <template #footer>

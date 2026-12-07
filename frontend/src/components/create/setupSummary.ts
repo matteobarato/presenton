@@ -10,11 +10,10 @@ const t = (key: string, named?: Record<string, unknown>, plural?: number) =>
   named === undefined ? i18n.global.t(key) : i18n.global.t(key, named, plural ?? 1)
 
 /**
- * The Presenter step's summary, for the step bar: the narration voice (when there is one to name), then a photo, a
- * presenter still waiting for one, or voice only. `Kore · Photo set`.
+ * The Presenter step's summary for the step bar, with the voice when known. `Kore · Photo set`.
  */
-export const presenterSummary = (hasPhoto: boolean, wantsPresenter = false, voice = '') =>
-  [voice, hasPhoto ? t('create.summary.photoSet') : wantsPresenter ? t('create.summary.photoNeeded') : t('create.summary.voiceOnly')]
+export const presenterSummary = (hasPhoto: boolean, voice = '') =>
+  [voice, hasPhoto ? t('create.summary.photoSet') : t('create.summary.voiceOnly')]
     .filter(Boolean)
     .join(' · ')
 

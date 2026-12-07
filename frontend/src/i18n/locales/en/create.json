@@ -34,7 +34,6 @@
     "tone": "Tone: {tone}",
     "textPerSlide": "Text per slide: {level}",
     "photoSet": "Photo set",
-    "photoNeeded": "Photo needed",
     "voiceOnly": "Voice only",
     "presenterAdds": "Adds {count} presenter video at the Narration step | Adds {count} presenter videos at the Narration step",
     "presenterShare": "About {share} of the slides get a presenter video, counted when the slides are generated",
@@ -113,18 +112,18 @@
   },
   "presenter": {
     "title": "Presenter",
-    "addTitle": "Add a digital presenter",
-    "addHint": "Your photo becomes a talking presenter on the slides that call for one.",
-    "voiceTitle": "No presenter — voice only",
-    "voiceHint": "Slides are narrated with a voice. No slide gets a presenter video.",
-    "photoAgain": "Add your presenter photo again: photos aren’t kept after a reload.",
-    "rendersLater": "Presenter videos are rendered at the Narration step, once you add a photo.",
-    "voiceOnlyNote": "Voice only: no presenter videos will be rendered. To add a presenter later, choose one above before you create the outline.",
-    "pickerUsed": "This photo is used on the presenter slides.",
-    "pickerAdd": "Add a photo to continue with a presenter, or choose voice only."
+    "avatarTitle": "AI avatar",
+    "optional": "Optional",
+    "avatarHint": "Turn a photo into a talking presenter.",
+    "addPhoto": "Add photo",
+    "replacePhoto": "Replace",
+    "removePhoto": "Remove",
+    "photoAgain": "Add your presenter photo again. Photos aren’t kept after a reload."
   },
   "voice": {
     "title": "Voice",
+    "wizardTitle": "Narration voice",
+    "wizardHint": "Preview a sample in Italian.",
     "hint": "Who reads the narration. Press play to hear a sample (in Italian).",
     "filter": "Filter voices",
     "search": "Search by name, style or gender",
@@ -172,7 +171,11 @@
   "presenterStep": {
     "yourPresenter": "Your presenter for this deck",
     "addPhoto": "Add a photo of your presenter",
-    "voiceOnlyReason": "This deck has no presenter slides, so it is narrated with a voice only. Presenter videos are rendered at the Narration step, for the slides that have one."
+    "voiceOnlyReason": "This deck has no presenter slides and is narrated with a voice only.",
+    "unavailable": "Avatar video generation is unavailable. This deck uses voice narration.",
+    "beforeSlides": "Presenter slide counts are available once the slides are created.",
+    "slideCount": "{count} slide has space for your avatar. | {count} slides have space for your avatar.",
+    "photoNeeded": "Photo needed"
   },
   "templates": {
     "aria": "Template",
@@ -191,7 +194,7 @@
       },
       "presenter": {
         "heading": "Presenter",
-        "lede": "Your digital presenter. The narration speaks the language you chose on the Topic step."
+        "lede": "Review the avatar and narration voice for this deck."
       },
       "outline": {
         "heading": "Shape the story",

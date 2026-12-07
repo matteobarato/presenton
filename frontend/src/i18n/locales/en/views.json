@@ -13,7 +13,7 @@
       "topicHeading": "Every great story starts somewhere.",
       "topicLede": "Say what it’s about, pick a look and set the basics. Next you choose who presents; you review the outline before any slides are made.",
       "presenterHeading": "Who presents?",
-      "presenterLede": "Add a photo and your digital presenter appears as a talking video on the slides that call for one. Or keep the deck voice-only.",
+      "presenterLede": "Choose a narration voice and add an AI avatar if you like.",
       "pptxLede": "Upload a PowerPoint: its slides and design are kept. Next you choose who presents, then review the slides.",
       "contentLede": "Your PowerPoint’s content is the source. Add instructions if you like and pick a look; you review the outline before any slides are made.",
       "templateLede": "Your PowerPoint gives the look. Say what the deck is about; the template is built while the outline is written."
@@ -29,7 +29,19 @@
     "pptxLost": "Upload your PowerPoint again; files can’t be kept across a reload.",
     "templatesFailed": "Templates couldn’t load. Reload the page to try again.",
     "noTemplates": "No templates are available yet. Add one in Templates, then come back to create your outline.",
+    "guidance": {
+      "title": "Speaker notes guidance",
+      "optional": "Optional",
+      "hint": "Add talking points or attach reference files. Both are used only for the speaker notes.",
+      "placeholder": "For example, explain why the timeline changed and highlight the figures in the briefing.",
+      "attach": "Attach reference files",
+      "summary": "Notes guidance",
+      "filesLost": "Re-add your speaker notes reference files after the reload.",
+      "notesIncomplete": "Some speaker notes still need guidance applied. Retry to finish writing them.",
+      "saveFailed": "Speaker notes guidance couldn’t be saved. You can still add speaker notes in the editor."
+    },
     "stage": {
+      "guidance": "Saving speaker notes guidance…",
       "documents": "Processing documents…",
       "outline": "Preparing outline…",
       "photo": "Uploading your presenter photo…",
@@ -52,7 +64,7 @@
       "importTopic": "Import the slides first: continue to Presenter, then choose Import slides"
     },
     "status": {
-      "noPhoto": "No photo yet: this deck will be voice only",
+      "noPhoto": "This deck will use voice only",
       "outlineCount": "Writes an outline for {count} slide | Writes an outline for {count} slides",
       "outlineAuto": "Writes an outline; the slide count is chosen automatically",
       "noSlidesYet": "No slides are made until you approve it.",

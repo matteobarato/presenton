@@ -20,7 +20,7 @@ vi.mock('@/api/tts', () => ({ listTtsVoices, voiceSampleUrl: (v: string) => `/sa
 const photo = new File(['x'], 'p.png', { type: 'image/png' })
 const mountStep = (extra: Record<string, unknown> = {}) =>
   mount(NewPresenterStep, {
-    props: { modelValue: photo, options: base, wants: true, ...extra },
+    props: { modelValue: photo, options: base, ...extra },
     global: { plugins: [[VueQueryPlugin, { queryClient: new QueryClient() }]] },
     attachTo: document.body,
   })
@@ -38,18 +38,19 @@ describe('NewPresenterStep', () => {
     const w = mountStep({ slideCount: 2 })
     expect(w.get('[data-testid="presenter-note"]').text()).toContain('2 presenter videos')
     expect(w.get('[aria-label="Presenter video count"]').findAll('[role="radio"]').map((r) => r.text())).toEqual(['10%', '30%', '50%', '80%', 'All'])
-    expect(w.find('[data-testid="presenter-choice-photo"]').exists()).toBe(true)
+    expect(w.find('[data-testid="presenter-replace-photo"]').exists()).toBe(true)
   })
   it('keeps the usual note without a slide count', () => {
     const w = mountStep()
     expect(w.get('[data-testid="presenter-note"]').text()).toContain('Adds 3 presenter videos')
   })
-  it('offers the voices above the presenter choice in a dropdown, the default chosen, and saves a pick in the options', async () => {
+  it('puts the avatar before the voice selector, defaults the voice, and saves a selection', async () => {
     const w = mountStep()
     await flushPromises()
     const html = w.html()
-    expect(html.indexOf('voice-picker')).toBeLessThan(html.indexOf('presenter-choice-photo'))
+    expect(html.indexOf('presenter-picker')).toBeLessThan(html.indexOf('voice-picker'))
     expect(w.get('[data-testid="voice-trigger"]').text()).toContain('Kore')
+    expect(w.get('[data-testid="voice-trigger"]').text()).toContain('Firm')
     await openVoices(w)
     expect(inBody('[data-testid="voice-Kore"]')!.getAttribute('aria-selected')).toBe('true')
     inBody('[data-testid="voice-Puck"]')!.click()
@@ -57,6 +58,13 @@ describe('NewPresenterStep', () => {
     const sent = w.emitted('update:options')!.at(-1)![0] as CreateOptions
     expect(sent.voice).toBe('Puck')
     expect(inBody('[data-testid="voice-Puck"]')).toBeNull()
+  })
+  it('keeps the photo action available when the voice catalog is empty', async () => {
+    listTtsVoices.mockResolvedValueOnce({ default: '', sample_language: 'it', voices: [] })
+    const w = mountStep({ modelValue: null })
+    await flushPromises()
+    expect(w.find('[data-testid="voice-picker"]').exists()).toBe(false)
+    expect(w.find('[data-testid="presenter-add-photo"]').exists()).toBe(true)
   })
   it('filters voices by gender', async () => {
     const w = mountStep()

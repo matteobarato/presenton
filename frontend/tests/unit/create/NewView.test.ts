@@ -16,6 +16,8 @@ import NewView from '@/views/NewView.vue'
 const m = vi.hoisted(() => ({
   uploadFiles: vi.fn(),
   decomposeFiles: vi.fn(),
+  decomposeFileReferences: vi.fn(),
+  saveSpeakerGuidance: vi.fn(),
   createPresentation: vi.fn(),
   listTemplates: vi.fn(),
   uploadPortrait: vi.fn(),
@@ -38,8 +40,9 @@ vi.mock('@/api/videos', () => ({ uploadPortrait: m.uploadPortrait }))
 vi.mock('@/api/templateImport', async (orig) => ({ ...(await orig<object>()), checkFonts: m.checkFonts, prepareImport: m.prepareImport, startImport: m.startImport }))
 vi.mock('@/api/presentationImport', () => ({ importPresentation: m.importPresentation, addPresenterSlides: m.addPresenterSlides }))
 vi.mock('@/api/templates', async (orig) => ({ ...(await orig<typeof import('@/api/templates')>()), listTemplates: m.listTemplates, getPresenterLayouts: m.getPresenterLayouts, deleteTemplate: m.deleteTemplate }))
-vi.mock('@/api/files', async (orig) => ({ ...(await orig<typeof import('@/api/files')>()), uploadFiles: m.uploadFiles, decomposeFiles: m.decomposeFiles }))
+vi.mock('@/api/files', async (orig) => ({ ...(await orig<typeof import('@/api/files')>()), uploadFiles: m.uploadFiles, decomposeFiles: m.decomposeFiles, decomposeFileReferences: m.decomposeFileReferences }))
 vi.mock('@/api/tts', async (orig) => ({ ...(await orig<object>()), listTtsLanguages: m.listTtsLanguages, listTtsVoices: m.listTtsVoices, setDeckVoice: m.setDeckVoice }))
+vi.mock('@/api/speakerGuidance', () => ({ saveSpeakerGuidance: m.saveSpeakerGuidance }))
 vi.mock('@/api/generation', () => ({ createPresentation: m.createPresentation, getGenerationDefaults: vi.fn() }))
 
 const view = { template: '<div />' }
@@ -105,7 +108,6 @@ async function goTo(w: W, key: 'topic' | 'presenter') {
 
 async function addPhoto(w: W, name = 'me.png') {
   await goTo(w, 'presenter')
-  await w.get('[data-testid="presenter-choice-photo"]').trigger('click')
   const input = w.get('[data-testid="portrait-input"]')
   const file = new File(['x'], name, { type: 'image/png' })
   Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
@@ -252,16 +254,15 @@ describe('NewView', () => {
   })
 
   describe('Presenter step', () => {
-    it('is a step of its own: a voice, then the presenter, chosen by default, with a clear voice-only choice', async () => {
+    it('offers an optional avatar and a voice on the Presenter step', async () => {
       const { wrapper } = await mountView()
       await goTo(wrapper, 'presenter')
       expect(wrapper.get('h2').text()).toBe('Who presents?')
-      expect(wrapper.find('[data-testid="voice-picker"]').exists()).toBe(true)
-      expect(wrapper.get('[data-testid="presenter-choice-photo"]').attributes('aria-checked')).toBe('true')
-      expect(wrapper.get('[data-testid="presenter-choice-voice"]').text()).toContain('No presenter — voice only')
-      expect(wrapper.get('[data-testid="presenter-choice-voice"]').attributes('aria-checked')).toBe('false')
-      expect(wrapper.find('[data-testid="portrait-input"]').exists()).toBe(true)
-      // Language is not here: it is on the Topic step.
+      const setup = wrapper.get('[data-testid="new-presenter-step"]')
+      expect(setup.get('[data-testid="presenter-add-photo"]').text()).toBe('Add photo')
+      expect(setup.find('[data-testid="voice-picker"]').exists()).toBe(true)
+      expect(setup.find('[role="radio"]').exists()).toBe(false)
+      expect(setup.find('img').exists()).toBe(false)
       expect(wrapper.find('#opt-language').exists()).toBe(false)
     })
 
@@ -282,30 +283,51 @@ describe('NewView', () => {
       expect(wrapper.find('#create-prompt').exists()).toBe(true)
     })
 
-    it('adds a photo; a wrong type is refused and keeps no photo', async () => {
+    it('opens the file picker and shows an error when the photo has the wrong type', async () => {
       const { wrapper } = await mountView()
       await goTo(wrapper, 'presenter')
-      await wrapper.get('[data-testid="presenter-choice-photo"]').trigger('click')
       const input = wrapper.get('[data-testid="portrait-input"]')
+      const pick = vi.spyOn(input.element as HTMLInputElement, 'click')
+      await wrapper.get('[data-testid="presenter-add-photo"]').trigger('click')
+      expect(pick).toHaveBeenCalledOnce()
+      const chooseInvalidPhoto = async () => {
+        Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'a.gif', { type: 'image/gif' })], configurable: true })
+        await input.trigger('change')
+      }
+      await chooseInvalidPhoto()
+      expect(wrapper.get('[role="alert"]').text()).toMatch(/JPEG, PNG or WebP/)
+      expect(wrapper.find('img[alt="Presenter portrait"]').exists()).toBe(false)
+      expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Voice only')
+
+      await addPhoto(wrapper)
+      await goTo(wrapper, 'presenter')
+      expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Photo set')
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    })
+
+    it('keeps the previous photo when a replacement is invalid', async () => {
+      m.createPresentation.mockResolvedValue({ id: 'abc' })
+      const { wrapper } = await mountView()
+      const original = await addPhoto(wrapper)
+      await goTo(wrapper, 'presenter')
+      const input = wrapper.get('[data-testid="portrait-input"]')
+      const pick = vi.spyOn(input.element as HTMLInputElement, 'click')
+      await wrapper.get('[data-testid="presenter-replace-photo"]').trigger('click')
+      expect(pick).toHaveBeenCalledOnce()
       Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'a.gif', { type: 'image/gif' })], configurable: true })
       await input.trigger('change')
       expect(wrapper.get('[role="alert"]').text()).toMatch(/JPEG, PNG or WebP/)
-      expect(wrapper.find('img[alt="Presenter portrait"]').exists()).toBe(false)
-      // Chosen, but no photo yet: the step bar and the helper say so instead of "Voice only".
-      expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Photo needed')
-      expect(wrapper.get('[data-testid="presenter-picker-help"]').text()).toBe('Add a photo to continue with a presenter, or choose voice only.')
-
-      await addPhoto(wrapper)
+      expect(wrapper.find('img[alt="Presenter portrait"]').exists()).toBe(true)
       expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Photo set')
+      await submit(wrapper)
+      expect(m.uploadPortrait).toHaveBeenCalledWith('abc', original)
     })
 
-    it('says what Create outline will do: its scope, and voice only when no photo came', async () => {
+    it('says the deck uses voice only when there is no photo', async () => {
       const { wrapper } = await mountView()
-            await goTo(wrapper, 'presenter')
-      await wrapper.get('[data-testid="presenter-choice-photo"]').trigger('click')
-      const status = () => wrapper.get('[data-testid="wizard-footer"] [role="status"]').text()
-      // Either a missing-topic link or the voice-only line; never a silent change of plan.
-      expect(status()).toMatch(/Add a topic|voice only/)
+      await goTo(wrapper, 'presenter')
+      const status = wrapper.get('[data-testid="wizard-footer"] [role="status"]').text()
+      expect(status).toContain('voice only')
     })
 
     it('clicking a locked step shows why in the footer', async () => {
@@ -314,21 +336,21 @@ describe('NewView', () => {
       expect(wrapper.get('[data-testid="wizard-footer"] [role="status"]').text()).toContain('Create the outline first')
     })
 
-    it('choosing voice only drops the photo', async () => {
+    it('removes the photo and switches to voice only', async () => {
       const { wrapper } = await mountView()
       await addPhoto(wrapper)
       await goTo(wrapper, 'presenter')
       expect(wrapper.find('img[alt="Presenter portrait"]').exists()).toBe(true)
-      await wrapper.get('[data-testid="presenter-choice-voice"]').trigger('click')
+      await wrapper.get('[data-testid="presenter-remove-photo"]').trigger('click')
       expect(wrapper.find('img[alt="Presenter portrait"]').exists()).toBe(false)
-      expect(wrapper.get('[data-testid="presenter-choice-voice"]').attributes('aria-checked')).toBe('true')
+      expect(wrapper.get('[data-testid="presenter-add-photo"]').text()).toBe('Add photo')
+      expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Voice only')
     })
 
     it('chooses how many slides get a presenter video, here and not in Advanced options', async () => {
       const { wrapper } = await mountView()
       await goTo(wrapper, 'presenter')
       // Voice only: no count to choose.
-      await wrapper.get('[data-testid="presenter-choice-voice"]').trigger('click')
       expect(wrapper.find('#opt-videos').exists()).toBe(false)
       await addPhoto(wrapper)
       expect(wrapper.find('#opt-videos').exists()).toBe(false)
@@ -340,12 +362,14 @@ describe('NewView', () => {
       expect(wrapper.get('[data-testid="presenter-note"]').text()).toBe('Adds 1 presenter video at the Narration step')
     })
 
-    it('the count is locked until a photo is added', async () => {
+    it('asks for a lost draft photo again and keeps the deck voice only', async () => {
+      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', hadPhoto: true, savedAt: Date.now() }))
       const { wrapper } = await mountView()
       await goTo(wrapper, 'presenter')
-      await wrapper.get('[data-testid="presenter-choice-photo"]').trigger('click')
-      expect(wrapper.get('#opt-videos').element).toHaveProperty('disabled', true)
-      expect(wrapper.text()).toContain('Add a presenter photo to choose')
+      expect(wrapper.text()).toContain('Add your presenter photo again')
+      expect(wrapper.find('[data-testid="presenter-add-photo"]').exists()).toBe(true)
+      expect(wrapper.get('[data-testid="step-presenter"]').text()).toContain('Voice only')
+      expect(wrapper.find('#opt-videos').exists()).toBe(false)
     })
 
   })
@@ -445,13 +469,13 @@ describe('NewView', () => {
     await addPhoto(wrapper)
     await goTo(wrapper, 'presenter')
     await wrapper.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === '30%')!.trigger('click')
-    await wrapper.get('[data-testid="presenter-choice-voice"]').trigger('click')
+    await wrapper.get('[data-testid="presenter-remove-photo"]').trigger('click')
     await submit(wrapper)
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 0 }))
     expect(localStorage.getItem('slideshows.videoShare.abc')).toBeNull()
   })
 
-  it('without a presenter photo the videos count is None and disabled, and n_videos is 0', async () => {
+  it('sends n_videos as 0 without a presenter photo', async () => {
     m.createPresentation.mockResolvedValue({ id: 'abc' })
     const { wrapper } = await mountView()
     await typeTopic(wrapper)
@@ -580,7 +604,7 @@ describe('NewView', () => {
     expect(submitBtn(wrapper).text()).toContain('Working')
     expect(status(wrapper)).toContain('Preparing outline')
     // The choices are not editable while the deck is being created.
-    expect(wrapper.get('[data-testid="presenter-choice-photo"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[data-testid="presenter-add-photo"]').attributes('disabled')).toBeDefined()
     resolve({ id: 'p1' })
     await flushPromises()
 
@@ -928,6 +952,21 @@ describe('From PowerPoint', () => {
     m.deleteTemplate.mockResolvedValue(undefined)
   })
 
+  it('saves guidance after the import and before opening Preview', async () => {
+    const { wrapper, router } = await mountView('both', {}, '/new?start=pptx&mode=both')
+    await uploadDeck(wrapper)
+    expect(wrapper.find('[data-testid="advanced-options"]').exists()).toBe(false)
+    expect(wrapper.find('#create-prompt').exists()).toBe(false)
+    await goTo(wrapper, 'presenter')
+    await wrapper.get('#speaker-guidance').setValue('Start with the timing.')
+    await submit(wrapper)
+    expect(m.importPresentation).toHaveBeenCalledBefore(m.saveSpeakerGuidance)
+    expect(m.saveSpeakerGuidance).toHaveBeenCalledWith('new-id', {
+      text: 'Start with the timing.', file_paths: [], file_names: [],
+    })
+    expect(router.currentRoute.value.fullPath).toBe('/p/new-id/create/preview')
+  })
+
   describe('presenter slides', () => {
     const long = { elements: [{ type: 'text', text: 'one two three four five six seven' }] }
     const slide = (id: string, index: number) => ({ id, index, ui: long })
@@ -1233,7 +1272,7 @@ describe('From PowerPoint', () => {
     expect(presenter().attributes('data-state')).toBe('locked')
     await presenter().trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="presenter-choice-photo"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="presenter-add-photo"]').exists()).toBe(false)
     await uploadDeck(wrapper)
     await chooseLanguage(wrapper)
     expect(presenter().attributes('data-state')).toBe('available')
@@ -1425,5 +1464,72 @@ describe('PowerPoint template only', () => {
     await flushPromises()
     expect(m.createPresentation).toHaveBeenCalledTimes(2)
     expect(m.startImport).toHaveBeenCalledTimes(1)
+  })
+})
+
+
+describe('speaker notes guidance', () => {
+  it.each(['/new?template=c1', '/new?start=pptx&mode=content&template=c1', '/new?start=pptx&mode=template', '/new?start=pptx&mode=both'])(
+    'offers notes guidance on the Presenter step of %s',
+    async (path) => {
+      const { wrapper } = await mountView('both', {}, path)
+      expect(wrapper.find('#speaker-guidance-heading').exists()).toBe(false)
+      if (path.includes('start=pptx')) {
+        m.prepareImport.mockResolvedValue({
+          slide_image_urls: ['/slide.png'], pptx_url: '/deck.pptx',
+          modified_pptx_url: '/prepared.pptx', fonts: {}, original_slide_count: 1,
+        })
+        const input = wrapper.get('[data-testid="import-file-input"]')
+        Object.defineProperty(input.element, 'files', { value: [new File(['pptx'], 'deck.pptx')] })
+        await input.trigger('change')
+        await flushPromises()
+      }
+      await goTo(wrapper, 'presenter')
+      expect(wrapper.get('#speaker-guidance-heading').text()).toBe('Speaker notes guidance')
+      expect(wrapper.get('#speaker-guidance').attributes('maxlength')).toBe('4000')
+    },
+  )
+
+  it('remembers guidance text and asks for its attachments again after a reload', async () => {
+    const first = await mountView()
+    await goTo(first.wrapper, 'presenter')
+    await first.wrapper.get('#speaker-guidance').setValue('Emphasize the rollout date.')
+    const attachment = first.wrapper.get('[data-testid="guidance-file-input"]')
+    Object.defineProperty(attachment.element, 'files', { value: [new File(['brief'], 'brief.txt')] })
+    await attachment.trigger('change')
+    first.wrapper.unmount()
+
+    const { wrapper } = await mountView()
+    await goTo(wrapper, 'presenter')
+    expect((wrapper.get('#speaker-guidance').element as HTMLTextAreaElement).value).toBe('Emphasize the rollout date.')
+    expect(wrapper.text()).toContain('Re-add your speaker notes reference files')
+  })
+
+  it('saves guidance separately after creating the deck', async () => {
+    const { wrapper, router } = await mountView()
+    await typeTopic(wrapper)
+    await goTo(wrapper, 'presenter')
+    const attachment = wrapper.get('[data-testid="guidance-file-input"]')
+    const file = new File(['numbers'], 'brief.pdf')
+    Object.defineProperty(attachment.element, 'files', { value: [file] })
+    await attachment.trigger('change')
+    await wrapper.get('#speaker-guidance').setValue('Emphasize the rollout date.')
+    m.createPresentation.mockResolvedValue({ id: 'abc' })
+    m.uploadFiles.mockResolvedValue(['/tmp/brief.pdf'])
+    m.decomposeFileReferences.mockResolvedValue([{ file_path: '/tmp/brief.txt', name: 'brief.pdf' }])
+    await submit(wrapper)
+
+    expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({
+      content: 'Quarterly review', file_paths: [], instructions: null,
+    }))
+    expect(m.uploadFiles).toHaveBeenCalledExactlyOnceWith([file])
+    expect(m.decomposeFileReferences).toHaveBeenCalledWith(['/tmp/brief.pdf'], expect.any(String))
+    expect(m.saveSpeakerGuidance).toHaveBeenCalledWith('abc', {
+      text: 'Emphasize the rollout date.', file_paths: ['/tmp/brief.txt'], file_names: ['brief.pdf'],
+    })
+    expect(m.createPresentation).toHaveBeenCalledBefore(m.uploadFiles)
+    expect(m.uploadFiles).toHaveBeenCalledBefore(m.decomposeFileReferences)
+    expect(m.decomposeFileReferences).toHaveBeenCalledBefore(m.saveSpeakerGuidance)
+    expect(router.currentRoute.value.fullPath).toBe('/p/abc/create/outline?template=c1')
   })
 })

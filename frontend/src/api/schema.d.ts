@@ -994,6 +994,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ppt/presentation/{id}/narration/guidance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Presentation Speaker Guidance */
+        get: operations["get_presentation_speaker_guidance_api_v1_ppt_presentation__id__narration_guidance_get"];
+        /** Save Presentation Speaker Guidance */
+        put: operations["save_presentation_speaker_guidance_api_v1_ppt_presentation__id__narration_guidance_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ppt/presentation/{id}/speaker-notes/tts": {
         parameters: {
             query?: never;
@@ -4648,6 +4666,7 @@ export interface components {
             source?: string | null;
             /** Source Name */
             source_name?: string | null;
+            speaker_guidance?: components["schemas"]["SpeakerGuidanceSummary"] | null;
         };
         /**
          * PresenterInsert
@@ -5025,6 +5044,34 @@ export interface components {
             generation_available: boolean;
             /** Videos */
             videos: components["schemas"]["SlideVideoResponse"][];
+        };
+        /** SpeakerGuidanceMaterial */
+        SpeakerGuidanceMaterial: {
+            /** Name */
+            name: string;
+            /** Characters */
+            characters: number;
+        };
+        /** SpeakerGuidanceRequest */
+        SpeakerGuidanceRequest: {
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /** File Paths */
+            file_paths?: string[];
+            /** File Names */
+            file_names?: string[];
+        };
+        /** SpeakerGuidanceSummary */
+        SpeakerGuidanceSummary: {
+            /** Text */
+            text: string;
+            /** Material */
+            material: components["schemas"]["SpeakerGuidanceMaterial"][];
+            /** Pending Slide Ids */
+            pending_slide_ids: string[];
         };
         /**
          * SpeakerNoteAudioRequest
@@ -7557,6 +7604,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeckVoiceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_presentation_speaker_guidance_api_v1_ppt_presentation__id__narration_guidance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakerGuidanceSummary"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_presentation_speaker_guidance_api_v1_ppt_presentation__id__narration_guidance_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeakerGuidanceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakerGuidanceSummary"] | null;
                 };
             };
             /** @description Validation Error */

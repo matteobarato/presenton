@@ -20,14 +20,19 @@ interface FakeSlide {
   placeholder?: boolean
 }
 
-function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; portrait?: boolean; language?: string; deckLanguage?: string; unsupported?: boolean } = {}) {
+function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; portrait?: boolean; language?: string; deckLanguage?: string; unsupported?: boolean; pendingGuidance?: string[] } = {}) {
   const slides = ref<FakeSlide[]>(
     opts.slides ?? [
       { id: 's0', index: 0, speaker_note: '' },
       { id: 's1', index: 1, speaker_note: 'Hello', placeholder: true },
     ],
   )
-  const presentation = computed(() => ({ id: 'p1', slides: slides.value, language: opts.deckLanguage ?? 'English' }))
+  const presentation = computed(() => ({
+    id: 'p1',
+    slides: slides.value,
+    language: opts.deckLanguage ?? 'English',
+    speaker_guidance: opts.pendingGuidance ? { pending_slide_ids: opts.pendingGuidance } : undefined,
+  }))
   /** Which slides have up-to-date audio. */
   const recorded = ref(new Set<string>())
   const narrationRunning = ref(false)
@@ -342,6 +347,28 @@ describe('useNarrationAvatarPipeline', () => {
     t.finishTts()
     await flushPromises()
     expect(t.avatars.generate.mutate).toHaveBeenCalledTimes(1)
+  })
+
+  it('writes guided notes before recording imported narration and retries incomplete notes', async () => {
+    const f = fakes({
+      slides: [{ id: 's0', index: 0, speaker_note: 'Original PowerPoint note.' }],
+      pendingGuidance: ['s0'],
+    })
+    f.narration.generateNotes.mutate.mockImplementationOnce((_v, cb) => cb?.onSuccess?.(f.presentation.value))
+    const { pipeline } = setup(f)
+    expect(pipeline.plan.value.notes).toBe(true)
+    pipeline.start()
+    await flushPromises()
+    expect(pipeline.failedPhase.value).toBe('notes')
+    expect(f.narration.startTts.mutate).not.toHaveBeenCalled()
+
+    f.narration.generateNotes.mutate.mockImplementationOnce((_v, cb) =>
+      cb?.onSuccess?.({ ...f.presentation.value, speaker_guidance: { pending_slide_ids: [] } }),
+    )
+    pipeline.retry()
+    await flushPromises()
+    expect(f.narration.generateNotes.mutate).toHaveBeenCalledTimes(2)
+    expect(f.narration.startTts.mutate).toHaveBeenCalledTimes(1)
   })
 
   it('reports a rejected mutation as a failed phase', async () => {

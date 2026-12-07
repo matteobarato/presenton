@@ -5,6 +5,7 @@ import { useMediaQuery } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, Check, Languages, Loader2, RotateCcw, Settings2, Sparkles, X } from 'lucide-vue-next'
 import type { Presentation } from '@/api/types'
+import { pendingGuidanceSlides } from '@/api/speakerGuidance'
 import { Button } from '@/components/ui/button'
 import type { FooterAction } from '@/components/create/wizard/stepFooter'
 import WizardStepFooter from '@/components/create/wizard/WizardStepFooter.vue'
@@ -61,7 +62,8 @@ const complete = computed(
 
 // ── Saved work, read from the deck ──
 const total = computed(() => slides.value.length)
-const notesCount = computed(() => slides.value.filter((s) => (s.speaker_note ?? '').trim()).length)
+const guidancePending = computed(() => pendingGuidanceSlides(props.presentation))
+const notesCount = computed(() => slides.value.filter((s) => s.speaker_note?.trim() && !guidancePending.value.has(s.id ?? '')).length)
 /** Slides whose narration is recorded and current (`translated` counts as ready, like the step bar). */
 const voicedCount = computed(() => Math.min(total.value, counts.value.ready + counts.value.translated))
 /** Presenter slides whose video is up to date: what the plan does not still have to render. */

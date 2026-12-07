@@ -12,7 +12,7 @@ import VoicePlayButton from './VoicePlayButton.vue'
  * filters by name, style or gender. Each voice has a short sample (in Italian, made once by the server on the first play).
  * `''` is the provider's default voice. Hidden when the speech model has no list we know (nothing to pick).
  */
-const props = defineProps<{ disabled?: boolean }>()
+const props = defineProps<{ disabled?: boolean; wizard?: boolean }>()
 const voice = defineModel<string>({ required: true })
 const { t, te } = useI18n()
 
@@ -137,8 +137,8 @@ const chip = 'rounded-full px-2.5 py-1 text-[11.5px] transition-colors focus-vis
 <template>
   <section v-if="voices.length" class="flex flex-col gap-2.5" data-testid="voice-picker">
     <div class="flex flex-col">
-      <span :id="`${listId}-label`" class="text-[13px] font-semibold text-tx-eef4f7">{{ t('create.voice.title') }}</span>
-      <span class="text-[12px] text-tx-9aabb4">{{ t('create.voice.hint') }}</span>
+      <span :id="`${listId}-label`" class="text-[13px] font-semibold text-tx-eef4f7">{{ t(wizard ? 'create.voice.wizardTitle' : 'create.voice.title') }}</span>
+      <span class="text-[12px] text-tx-9aabb4">{{ t(wizard ? 'create.voice.wizardHint' : 'create.voice.hint') }}</span>
     </div>
 
     <div class="flex items-center gap-2">
@@ -155,7 +155,7 @@ const chip = 'rounded-full px-2.5 py-1 text-[11.5px] transition-colors focus-vis
             data-testid="voice-trigger"
             class="flex h-[46px] min-w-0 flex-1 items-center justify-between gap-3 rounded-[10px] border border-ov/[0.07] bg-ov/[0.02] px-3 text-left transition-colors duration-200 hover:border-ov/[0.16] focus-visible:border-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <span v-if="current" class="flex min-w-0 items-baseline gap-2">
+            <span v-if="current" class="flex min-w-0" :class="wizard ? 'flex-col leading-tight' : 'items-baseline gap-2'">
               <span class="truncate text-[13px] font-semibold text-tx-eef4f7">{{ current.id }}</span>
               <span class="truncate text-[11.5px] text-tx-9aabb4">{{ genderLabel(current.gender) }} · {{ styleLabel(current.style) }}</span>
             </span>

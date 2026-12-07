@@ -43,6 +43,14 @@ from models.presentation_import import (
     ImportPresentationRequest,
 )
 from models.presentation_from_template import EditPresentationRequest
+from models.speaker_guidance import SpeakerGuidanceRequest, SpeakerGuidanceSummary
+from services.speaker_guidance import (
+    copy_guidance_slide_ids,
+    guidance_summary,
+    load_guidance_material,
+    stored_guidance,
+)
+from utils.speaker_guidance import SpeakerGuidance
 from models.presentation_outline_model import (
     PresentationOutlineModel,
     SlideOutlineModel,
@@ -444,7 +452,8 @@ def _extract_template_fonts_from_assets(assets: Any) -> Optional[dict[str, str]]
 
 
 def _presentation_response_data(presentation: PresentationModel) -> dict:
-    data = presentation.model_dump(exclude={"layout", "structure"})
+    data = presentation.model_dump(exclude={"layout", "structure", "narration"})
+    data["speaker_guidance"] = guidance_summary(presentation)
     data["type"] = (
         "smart" if presentation.generation_mode == "smart" else "standard"
     )
@@ -1741,6 +1750,7 @@ async def duplicate_presentation(
     if new_presentation.title:
         new_presentation.title = f"{new_presentation.title} (Copy)"
     new_slides = [slide.get_new_slide(new_presentation.id) for slide in slides]
+    copy_guidance_slide_ids(new_presentation, slides, new_slides)
 
     sql_session.add(new_presentation)
     sql_session.add_all(new_slides)
@@ -1865,6 +1875,7 @@ async def update_presentation_speaker_notes(
         if slide.index in notes_by_index:
             slide.speaker_note = notes_by_index[slide.index]
             updated_slides.append(slide)
+    _mark_guidance_notes_written(presentation, updated_slides)
     sql_session.add_all(updated_slides)
     await sql_session.commit()
 
@@ -2158,6 +2169,61 @@ async def update_presentation_narration_voice(
     sql_session.add(presentation)
     await sql_session.commit()
     return DeckVoiceResponse(voice=deck_voice(presentation))
+
+
+@PRESENTATION_ROUTER.get(
+    "/{id}/narration/guidance", response_model=SpeakerGuidanceSummary | None
+)
+async def get_presentation_speaker_guidance(
+    id: uuid.UUID,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    presentation = await sql_session.get(PresentationModel, id)
+    if not presentation:
+        raise HTTPException(404, "Presentation not found")
+    return guidance_summary(presentation)
+
+
+@PRESENTATION_ROUTER.put(
+    "/{id}/narration/guidance", response_model=SpeakerGuidanceSummary | None
+)
+async def save_presentation_speaker_guidance(
+    id: uuid.UUID,
+    request: SpeakerGuidanceRequest,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    presentation = await sql_session.get(PresentationModel, id)
+    if not presentation:
+        raise HTTPException(404, "Presentation not found")
+    text = request.text.strip()
+    material = await asyncio.to_thread(load_guidance_material, request)
+    narration = dict(presentation.narration or {})
+    previous = stored_guidance(presentation)
+    if not text and not material:
+        narration.pop("guidance", None)
+    elif not previous or (text, material) != (previous["text"], previous["material"]):
+        source_notes = previous["source_notes"] if previous else {}
+        if presentation.source == PRESENTATION_SOURCE_PPTX and previous is None:
+            slides = await sql_session.scalars(
+                select(SlideModel)
+                .where(SlideModel.presentation == id)
+                .order_by(SlideModel.index)
+            )
+            source_notes = {
+                str(slide.id): slide.speaker_note for slide in slides
+                if (slide.speaker_note or "").strip()
+            }
+        narration["guidance"] = {
+            "text": text,
+            "material": material,
+            "source_notes": source_notes,
+            "pending_slide_ids": (
+                previous["pending_slide_ids"] if previous else list(source_notes)
+            ),
+        }
+    presentation.narration = narration or None
+    await sql_session.commit()
+    return guidance_summary(presentation)
 
 
 @PRESENTATION_ROUTER.post(
@@ -2619,6 +2685,18 @@ def _presentation_video_task_data(
     }
 
 
+async def _prepare_guided_video_notes(
+    presentation: PresentationModel, slides: Sequence[SlideModel], sql_session: AsyncSession
+) -> None:
+    if stored_guidance(presentation):
+        updated = await _apply_speaker_notes(
+            slides, presentation, deck_title=presentation.title or ""
+        )
+        if updated:
+            sql_session.add_all(updated)
+            await sql_session.commit()
+
+
 async def run_generate_presentation_video_task(
     task_id: str,
     presentation_id: uuid.UUID,
@@ -2660,6 +2738,8 @@ async def run_generate_presentation_video_task(
                     progress_session.add(task)
                     await progress_session.commit()
 
+            if options.generate_missing_audio:
+                await _prepare_guided_video_notes(presentation, slides, sql_session)
             result = await generate_presentation_video(
                 presentation=presentation,
                 slides=slides,
@@ -2760,6 +2840,8 @@ async def generate_presentation_video_endpoint(
     options = _presentation_video_options_from_request(request)
 
     try:
+        if options.generate_missing_audio:
+            await _prepare_guided_video_notes(presentation, slides, sql_session)
         result = await generate_presentation_video(
             presentation=presentation,
             slides=slides,
@@ -3502,6 +3584,21 @@ def _speaker_note_deck_context(slides: Sequence[SlideModel]) -> list[dict[str, A
     return context
 
 
+def _mark_guidance_notes_written(
+    presentation: PresentationModel, slides: Sequence[SlideModel]
+) -> None:
+    guidance = stored_guidance(presentation)
+    if not guidance or not guidance["pending_slide_ids"] or not slides:
+        return
+    completed = {str(slide.id) for slide in slides}
+    pending = [key for key in guidance["pending_slide_ids"] if key not in completed]
+    if pending != guidance["pending_slide_ids"]:
+        presentation.narration = {
+            **presentation.narration,
+            "guidance": {**guidance, "pending_slide_ids": pending},
+        }
+
+
 async def _apply_speaker_notes(
     slides: Sequence[SlideModel],
     presentation: PresentationModel,
@@ -3514,20 +3611,37 @@ async def _apply_speaker_notes(
     """Write speaker notes for a finished deck and return the changed slides.
 
     Runs after generation so a note can never describe a slide that a later
-    continuation, retry, or asset pass rewrote. Slides that already carry a
-    note are skipped unless `regenerate` is set, which also makes this safe to
-    call again to backfill a deck that was resumed from a checkpoint.
+    continuation, retry, or asset pass rewrote. Existing notes are kept unless
+    explicitly regenerated or awaiting guidance, so retries can backfill notes.
     """
+    stored = stored_guidance(presentation)
+    source_notes = stored["source_notes"] if stored else {}
+    pending_sources = set(stored["pending_slide_ids"]) if stored else set()
     targets = range(len(slides)) if indexes is None else indexes
     pending = [
         index
         for index in targets
         if 0 <= index < len(slides)
-        and (regenerate or not (slides[index].speaker_note or "").strip())
+        and (
+            regenerate
+            or not (slides[index].speaker_note or "").strip()
+            or str(slides[index].id) in pending_sources
+        )
     ]
     if not pending:
         return []
     pending_set = set(pending)
+    guidance_options = {}
+    if stored:
+        guidance_options["guidance"] = SpeakerGuidance(
+            text=stored["text"],
+            material=stored["material"],
+            source_notes={
+                index: source_notes[str(slide.id)]
+                for index, slide in enumerate(slides)
+                if str(slide.id) in source_notes
+            },
+        )
     notes = await generate_speaker_notes(
         slides=_speaker_note_deck_context(slides),
         deck_title=deck_title,
@@ -3541,11 +3655,13 @@ async def _apply_speaker_notes(
             for index, slide in enumerate(slides)
             if index not in pending_set and (slide.speaker_note or "").strip()
         },
+        **guidance_options,
     )
     updated: list[SlideModel] = []
     for index, note in notes.items():
         slides[index].speaker_note = note
         updated.append(slides[index])
+    _mark_guidance_notes_written(presentation, updated)
     return updated
 
 
@@ -5122,9 +5238,9 @@ async def derive_presentation_from_existing_one(
     if not presentation:
         raise HTTPException(status_code=404, detail="Presentation not found")
 
-    slides = await sql_session.scalars(
+    slides = list(await sql_session.scalars(
         select(SlideModel).where(SlideModel.presentation == data.presentation_id)
-    )
+    ))
 
     new_presentation = presentation.get_new_presentation()
     new_slides = []
@@ -5139,6 +5255,7 @@ async def derive_presentation_from_existing_one(
         _hydrate_template_slide_ui(new_slide, new_presentation.layout)
         new_slides.append(new_slide)
 
+    copy_guidance_slide_ids(new_presentation, slides, new_slides)
     sql_session.add(new_presentation)
     sql_session.add_all(new_slides)
     await sql_session.commit()

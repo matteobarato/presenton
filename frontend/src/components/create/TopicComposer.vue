@@ -6,7 +6,7 @@ import { ALLOWED_EXTENSIONS, MAX_FILES } from '@/api/files'
 const { t } = useI18n()
 
 /** Step 1 (Topic): one prompt surface that also takes documents (click the clip or drop anywhere on it). */
-const props = defineProps<{ disabled?: boolean; placeholder?: string }>()
+const props = defineProps<{ disabled?: boolean; placeholder?: string; guidance?: boolean }>()
 const prompt = defineModel<string>('prompt', { required: true })
 const files = defineModel<File[]>('files', { required: true })
 const emit = defineEmits<{ submit: [] }>()
@@ -59,20 +59,23 @@ defineExpose({ focus: () => textarea.value?.focus() })
     <div
       class="glass-prompt relative flex flex-col focus-within:border-lx-bee3f366 focus-within:shadow-[0_10px_30px_var(--shade-33)]"
       :class="dragging && 'border-accent! bg-sx-26313680'"
-      data-testid="dropzone"
+      :data-testid="guidance ? 'guidance-dropzone' : 'dropzone'"
       @dragover.prevent="dragging = !disabled"
       @dragleave.self="dragging = false"
       @drop.prevent="onDrop"
     >
-      <label for="create-prompt" class="sr-only">{{ t('create.topic.promptLabel') }}</label>
+      <label v-if="!guidance" for="create-prompt" class="sr-only">{{ t('create.topic.promptLabel') }}</label>
       <textarea
-        id="create-prompt"
+        :id="guidance ? 'speaker-guidance' : 'create-prompt'"
         ref="textarea"
         v-model="prompt"
+        :aria-describedby="guidance ? 'speaker-guidance-hint' : undefined"
         :disabled="disabled"
-        rows="4"
-        class="min-h-[112px] w-full resize-none bg-transparent px-5 pt-[18px] pb-2 text-[14px] leading-[1.75] text-tx-e2eef5 outline-none! placeholder:text-tx-8a9ba6 max-[760px]:min-h-[104px] max-[760px]:px-4 max-[760px]:text-[13px]"
-        :placeholder="placeholder ?? t('create.topic.placeholder')"
+        :maxlength="guidance ? 4000 : undefined"
+        :rows="guidance ? 3 : 4"
+        class="w-full resize-none bg-transparent px-5 pt-[18px] pb-2 text-[14px] leading-[1.75] text-tx-e2eef5 outline-none! placeholder:text-tx-8a9ba6 max-[760px]:px-4 max-[760px]:text-[13px]"
+        :class="guidance ? 'min-h-[88px]' : 'min-h-[112px] max-[760px]:min-h-[104px]'"
+        :placeholder="placeholder ?? t(guidance ? 'views.new.guidance.placeholder' : 'create.topic.placeholder')"
         @keydown="onKeydown"
       />
       <ul v-if="files.length" class="flex flex-wrap gap-1.5 px-4 pb-1" :aria-label="t('create.topic.attachedFiles')">
@@ -100,8 +103,8 @@ defineExpose({ focus: () => textarea.value?.focus() })
           class="ml-auto inline-flex h-[30px] max-[559px]:h-11 cursor-pointer items-center gap-2 rounded-button px-2.5 text-[12px] text-tx-a9b8c0 transition-colors hover:bg-ov/[0.05] hover:text-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
         >
           <Paperclip :size="14" aria-hidden="true" />
-          <span>{{ files.length ? t('create.topic.attachMore', { count: files.length, max: MAX_FILES }) : t('create.topic.attachDocs') }}</span>
-          <input type="file" class="sr-only" multiple :accept="accept" :disabled="disabled" data-testid="file-input" @change="onPick" />
+          <span>{{ files.length ? t('create.topic.attachMore', { count: files.length, max: MAX_FILES }) : t(guidance ? 'views.new.guidance.attach' : 'create.topic.attachDocs') }}</span>
+          <input type="file" class="sr-only" multiple :accept="accept" :disabled="disabled" :data-testid="guidance ? 'guidance-file-input' : 'file-input'" @change="onPick" />
         </label>
       </div>
       <div

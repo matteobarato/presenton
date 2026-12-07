@@ -262,6 +262,9 @@ const thumbWidth = computed(() => Math.max(160, Math.floor(thumbBoxWidth.value |
       :deck-id="id"
       :running="pipelineRunning"
       :avatar-work="avatarWork"
+      :presenter-slides="deckAvatars.placeholderSlides.value.length"
+      :before-slides="presentation.slides.length === 0"
+      :guidance="presentation.speaker_guidance"
     />
 
     <!-- Step bodies: filled by the Outline, Preview, Narration and Export steps. They stay mounted (hidden) behind the

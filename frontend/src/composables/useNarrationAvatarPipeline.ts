@@ -2,6 +2,7 @@ import { computed, getCurrentScope, onScopeDispose, ref, watch, type ComputedRef
 import { useQueryClient } from '@tanstack/vue-query'
 import type { Presentation } from '@/api/types'
 import { ApiError } from '@/api/errors'
+import { pendingGuidanceSlides } from '@/api/speakerGuidance'
 import { ttsKeys } from '@/api/tts'
 import { videoKeys } from '@/api/videos'
 import type { DeckNarration } from '@/components/editor/inspector/narration/useDeckNarration'
@@ -133,7 +134,8 @@ export function useNarrationAvatarPipeline(
         (s) => avatars.planBySlide.value.get(s.id)?.state === 'failed' || !isFreshVideo(avatars.videoBySlide.value.get(s.id)),
       ).length,
   )
-  const needsNotes = computed(() => slides.value.some((s) => !(s.speaker_note ?? '').trim()))
+  const guidancePending = computed(() => pendingGuidanceSlides(presentation.value))
+  const needsNotes = computed(() => slides.value.some((s) => guidancePending.value.has(s.id ?? '') || !s.speaker_note?.trim()))
   const needsVoice = computed(() => narration.counts.value.missing + narration.counts.value.stale > 0)
 
   const plan = computed(() => {
@@ -178,8 +180,15 @@ export function useNarrationAvatarPipeline(
       if (!force && !needsNotes.value) return enter('voice')
       setPhase('notes')
       narration.generateNotes.mutate(force ? { regenerate: true } : undefined, {
-        onSuccess: () => {
-          if (mine === run) enter('voice', { notesRan: true })
+        onSuccess: (deck) => {
+          if (mine !== run) return
+          if (deck) {
+            const pending = pendingGuidanceSlides(deck)
+            if (deck.slides.some((slide) => pending.has(slide.id ?? ''))) {
+              return fail('notes', i18n.global.t('views.new.guidance.notesIncomplete'))
+            }
+          }
+          enter('voice', { notesRan: true })
         },
         onError: (e) => {
           if (mine === run) fail('notes', e)

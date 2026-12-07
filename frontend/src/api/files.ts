@@ -16,19 +16,20 @@ export function uploadFiles(files: File[]): Promise<unknown[]> {
   return requestJson<unknown[]>('/api/v1/ppt/files/upload', { method: 'POST', body })
 }
 
-/** `POST files/decompose`; resolves to the extracted document paths. */
-export async function decomposeFiles(documents: unknown[], language: string): Promise<string[]> {
+/** `POST files/decompose`; resolves to the extracted documents and their original names. */
+export async function decomposeFileReferences(documents: unknown[], language: string) {
   const response = await requestJson<unknown>('/api/v1/ppt/files/decompose', {
     method: 'POST',
     body: JSON.stringify({ file_paths: documents, language: language || null }),
   })
-  return getDocumentPaths(response)
+  if (!Array.isArray(response)) return []
+  return response.flat().flatMap((entry: unknown) => {
+    if (!entry || typeof entry !== 'object' || !('file_path' in entry) || typeof entry.file_path !== 'string') return []
+    const name = 'name' in entry && typeof entry.name === 'string' ? entry.name : ''
+    return [{ file_path: entry.file_path, name }]
+  })
 }
 
-function getDocumentPaths(files: unknown): string[] {
-  if (!Array.isArray(files)) return []
-  return files
-    .flat()
-    .map((file) => (file && typeof file === 'object' && 'file_path' in file ? (file as { file_path?: unknown }).file_path : null))
-    .filter((path): path is string => typeof path === 'string')
+export async function decomposeFiles(documents: unknown[], language: string): Promise<string[]> {
+  return (await decomposeFileReferences(documents, language)).map((file) => file.file_path)
 }

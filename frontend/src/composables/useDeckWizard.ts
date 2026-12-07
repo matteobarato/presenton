@@ -98,11 +98,13 @@ export function useDeckWizard(
     const p = presentation.value
     const n = slideCount.value
     const counts = narration.counts.value
+    const voice = deckVoice.isSuccess.value ? voiceName.value : ''
+    const missingPhoto = avatars.videos.value && !avatars.videos.value.portrait && avatars.placeholderSlides.value.length > 0 && !progress.value.voiceOnly
     const summaries: Record<string, string> = {
       topic: imported.value
         ? i18n.global.t('create.wizard.imported.topicSummary', { name: clip(p.source_name?.trim() || p.title?.trim() || '', 40), count: n }, n)
         : [clip(p.content ?? '', 40), templateName.value].filter(Boolean).join(' · '),
-      presenter: presenterSummary(Boolean(avatars.videos.value?.portrait), false, deckVoice.isSuccess.value ? voiceName.value : ''),
+      presenter: missingPhoto ? [voice, i18n.global.t('create.presenterStep.photoNeeded')].filter(Boolean).join(' · ') : presenterSummary(Boolean(avatars.videos.value?.portrait), voice),
       outline: n ? i18n.global.t('create.wizard.outlineSummary', { count: n }) : '',
       preview: '',
       avatar: n ? i18n.global.t('create.wizard.narratedSummary', { done: counts.ready + counts.translated, count: n }) : '',

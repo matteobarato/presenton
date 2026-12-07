@@ -34,7 +34,6 @@
     "tone": "Tono: {tone}",
     "textPerSlide": "Testo per diapositiva: {level}",
     "photoSet": "Foto impostata",
-    "photoNeeded": "Foto necessaria",
     "voiceOnly": "Solo voce",
     "presenterAdds": "Aggiunge {count} video del relatore nel passaggio Narrazione | Aggiunge {count} video del relatore nel passaggio Narrazione",
     "presenterShare": "Circa il {share} delle diapositive ha un video del relatore, calcolato quando le diapositive vengono generate",
@@ -113,18 +112,18 @@
   },
   "presenter": {
     "title": "Relatore",
-    "addTitle": "Aggiungi un relatore digitale",
-    "addHint": "La tua foto diventa un relatore parlante nelle diapositive che ne hanno bisogno.",
-    "voiceTitle": "Nessun relatore: solo voce",
-    "voiceHint": "Le diapositive sono narrate con una voce. Nessuna diapositiva avrà un video del relatore.",
-    "photoAgain": "Aggiungi di nuovo la foto del relatore: le foto non vengono conservate dopo un ricaricamento.",
-    "rendersLater": "I video del relatore vengono generati nel passaggio Narrazione, dopo aver aggiunto una foto.",
-    "voiceOnlyNote": "Solo voce: nessun video del relatore verrà generato. Per aggiungere un relatore in seguito, sceglilo qui sopra prima di creare la scaletta.",
-    "pickerUsed": "Questa foto viene usata nelle diapositive con il relatore.",
-    "pickerAdd": "Aggiungi una foto per continuare con un relatore, oppure scegli solo voce."
+    "avatarTitle": "Avatar AI",
+    "optional": "Facoltativo",
+    "avatarHint": "Trasforma una foto in un relatore che parla.",
+    "addPhoto": "Aggiungi foto",
+    "replacePhoto": "Sostituisci",
+    "removePhoto": "Rimuovi",
+    "photoAgain": "Aggiungi di nuovo la foto del relatore. Le foto non vengono conservate dopo aver ricaricato la pagina."
   },
   "voice": {
     "title": "Voce",
+    "wizardTitle": "Voce narrante",
+    "wizardHint": "Ascolta un esempio in italiano.",
     "hint": "Chi legge la narrazione. Premi play per ascoltare un’anteprima.",
     "filter": "Filtra le voci",
     "search": "Cerca per nome, stile o genere",
@@ -172,7 +171,11 @@
   "presenterStep": {
     "yourPresenter": "Il tuo relatore per questa presentazione",
     "addPhoto": "Aggiungi una foto del tuo relatore",
-    "voiceOnlyReason": "Questa presentazione non ha diapositive con il relatore, quindi è narrata solo con una voce. I video del relatore vengono generati nel passaggio Narrazione, per le diapositive che ne hanno uno."
+    "voiceOnlyReason": "Questa presentazione non ha diapositive con avatar e usa solo la voce.",
+    "unavailable": "La generazione dei video con avatar non è disponibile. Questa presentazione usa la narrazione vocale.",
+    "beforeSlides": "Il numero di diapositive con avatar sarà disponibile dopo la creazione delle diapositive.",
+    "slideCount": "{count} diapositiva ha uno spazio per il tuo avatar. | {count} diapositive hanno uno spazio per il tuo avatar.",
+    "photoNeeded": "Foto necessaria"
   },
   "templates": {
     "aria": "Modello",
@@ -191,7 +194,7 @@
       },
       "presenter": {
         "heading": "Relatore",
-        "lede": "Il tuo relatore digitale. La narrazione parla la lingua scelta nel passaggio Argomento."
+        "lede": "Controlla l’avatar e la voce narrante di questa presentazione."
       },
       "outline": {
         "heading": "Dai forma alla storia",
