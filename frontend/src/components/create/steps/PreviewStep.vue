@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
+import { queryClient } from '@/api/query'
+import { presentationKeys, regenerateSlide } from '@/api/presentations'
+import { animationKeys } from '@/api/animations'
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -77,6 +81,24 @@ let opener: HTMLElement | null = null
 function openSlide(i: number, e: MouseEvent) {
   opener = e.currentTarget as HTMLElement
   lightboxIndex.value = i
+}
+const regenerating = ref<string | null>(null)
+async function regenerate(slideId: string) {
+  if (regenerating.value || streamFlag.value || planning.value || props.presentation.source === 'pptx') return
+  const deckId = id.value
+  regenerating.value = slideId
+  try {
+    const updated = await regenerateSlide(deckId, slideId)
+    queryClient.setQueryData<Presentation>(presentationKeys.one(deckId), (deck) =>
+      deck && { ...deck, slides: deck.slides.map((s) => s.id === slideId ? updated : s) },
+    )
+    void queryClient.invalidateQueries({ queryKey: animationKeys.one(deckId) })
+    toast.success(t('create.preview.lightbox.regenerated', { n: updated.index + 1 }))
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : t('create.preview.lightbox.failed'))
+  } finally {
+    regenerating.value = null
+  }
 }
 const restoreFocus = () => opener?.focus()
 
@@ -160,6 +182,10 @@ function editSlides() {
   <SlideLightbox
     v-model:index="lightboxIndex"
     :slides="slides"
+    :imported="presentation.source === 'pptx'"
+    :regenerating="regenerating"
+    :regeneration-disabled="streamFlag || streaming || planning"
+    @regenerate="regenerate"
     :theme="presentation.theme"
     :fonts="presentation.fonts"
     :video-src-for="videoSrcFor"

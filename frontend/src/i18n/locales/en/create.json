@@ -323,6 +323,11 @@
     "planning": "Planning animations for every slide…",
     "motionLabel": "Deck animation planning",
     "lightbox": {
+      "regenerate": "Regenerate slide",
+      "regenerating": "Regenerating…",
+      "regenerated": "Slide {n} regenerated",
+      "failed": "Slide regeneration failed",
+      "imported": "This slide was imported from PowerPoint. Use the editor to change it.",
       "title": "{title} — slide {n}",
       "description": "Slide preview. Use the arrow keys to move between slides.",
       "previous": "Previous slide",

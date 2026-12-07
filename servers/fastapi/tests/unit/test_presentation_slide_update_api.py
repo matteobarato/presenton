@@ -189,3 +189,60 @@ def test_slide_update_never_overwrites_stored_animation(incoming_animation):
 
     assert stored.animation == _USER_PLAN
     assert stored.content == {"title": "New"}
+
+
+def test_regenerate_uses_selected_slides_original_outline(monkeypatch):
+    from unittest.mock import AsyncMock
+    from api.v1.ppt.endpoints import presentation as endpoint
+
+    slide = _slide(index=0)
+    deck = _deck(slide)
+    other = _slide(presentation_id=deck.id, index=1)
+    slide.properties = {"outline_index": 1}
+    deck.outlines = {"slides": [{"content": "Other topic"}, {"content": "Selected topic"}]}
+    deck.layout = {"name": "general", "slides": [{"id": slide.layout, "json_schema": {}}]}
+    generate = AsyncMock(return_value={"title": "New"})
+    monkeypatch.setattr(endpoint, "get_slide_content_from_type_and_outline", generate)
+    monkeypatch.setattr(endpoint, "ImageGenerationService", lambda _: None)
+    monkeypatch.setattr(endpoint, "get_images_directory", lambda: "")
+    session = FakeAsyncSession({deck.id: deck, slide.id: slide, other.id: other})
+
+    result = asyncio.run(endpoint.regenerate_presentation_slide(deck.id, slide.id, session))
+
+    assert result is slide
+    assert result.content == {"title": "New"}
+    assert generate.await_args.args[1].content == "Selected topic"
+    assert generate.await_count == 1
+    assert other.content == {"title": "Original"}
+    assert session.commit_count == 1
+
+
+def test_regenerate_refuses_direct_powerpoint_import():
+    from api.v1.ppt.endpoints.presentation import regenerate_presentation_slide
+
+    slide = _slide()
+    deck = _deck(slide)
+    deck.source = "pptx"
+    session = FakeAsyncSession({deck.id: deck, slide.id: slide})
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(regenerate_presentation_slide(deck.id, slide.id, session))
+    assert exc.value.status_code == 409
+    assert session.commit_count == 0
+
+
+def test_regenerate_smart_generates_one_slide(monkeypatch):
+    from unittest.mock import AsyncMock
+    from api.v1.ppt.endpoints import presentation as endpoint
+
+    slide = _slide(index=1)
+    slide.html_content = '<section data-slide-type="toc">Topics covered</section>'
+    deck = _deck(slide)
+    deck.generation_mode = "smart"
+    session = FakeAsyncSession({deck.id: deck, slide.id: slide})
+    generate = AsyncMock(return_value={"slides": [{"title": "Topics", "html": "<section>Fresh</section>"}]})
+    monkeypatch.setattr(endpoint, "generate_smart_presentation", generate)
+    monkeypatch.setattr(endpoint, "load_community_references", AsyncMock(return_value=[]))
+    result = asyncio.run(endpoint.regenerate_presentation_slide(deck.id, slide.id, session))
+    assert result.html_content == "<section>Fresh</section>"
+    assert generate.await_args.kwargs["n_slides"] == 1
+    assert generate.await_args.kwargs["include_table_of_contents"]
