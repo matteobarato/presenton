@@ -13,7 +13,7 @@
       "topicHeading": "Ogni grande storia comincia da qualche parte.",
       "topicLede": "Di’ di cosa parla, scegli un aspetto e imposta le basi. Poi scegli chi presenta; rivedi la scaletta prima che venga creata qualsiasi diapositiva.",
       "presenterHeading": "Chi presenta?",
-      "presenterLede": "Aggiungi una foto e il tuo relatore digitale appare come video parlante nelle diapositive che ne hanno bisogno. Oppure lascia la presentazione solo con la voce.",
+      "presenterLede": "Scegli una voce per la narrazione e, se vuoi, aggiungi un avatar AI.",
       "pptxLede": "Carica un PowerPoint: diapositive e design vengono mantenuti. Poi scegli chi presenta e rivedi le diapositive.",
       "contentLede": "La fonte sono i contenuti del tuo PowerPoint. Se vuoi aggiungi istruzioni e scegli un look; rivedi la scaletta prima che vengano create le slide.",
       "templateLede": "Il tuo PowerPoint dà il look. Di’ di cosa parla la presentazione; il template viene creato mentre si scrive la scaletta."
@@ -22,13 +22,26 @@
     "documentCount": "{count} documento | {count} documenti",
     "topicTitle": "Di cosa parla?",
     "topicHint": "Un prompt, dei documenti, o entrambi.",
+    "settingsTitle": "Lingua e durata",
     "lookTitle": "Scegli un aspetto",
     "lookPlaceholder": "Scegli un modello per le tue diapositive.",
     "filesLost": "Aggiungi di nuovo i documenti; i file non vengono conservati dopo un ricaricamento.",
     "pptxLost": "Carica di nuovo il PowerPoint; i file non vengono conservati dopo un ricaricamento.",
     "templatesFailed": "Impossibile caricare i modelli. Ricarica la pagina per riprovare.",
     "noTemplates": "Non ci sono ancora modelli. Aggiungine uno in Modelli, poi torna a creare la scaletta.",
+    "guidance": {
+      "title": "Indicazioni per le note del relatore",
+      "optional": "Facoltativo",
+      "hint": "Aggiungi punti da trattare o allega documenti di riferimento. Verranno usati solo per le note del relatore.",
+      "placeholder": "Per esempio, spiega perché sono cambiate le scadenze e metti in risalto i dati del briefing.",
+      "attach": "Allega documenti di riferimento",
+      "summary": "Indicazioni per le note",
+      "filesLost": "Allega di nuovo i documenti di riferimento per le note del relatore.",
+      "notesIncomplete": "Le indicazioni devono ancora essere applicate ad alcune note. Riprova per completarle.",
+      "saveFailed": "Impossibile salvare le indicazioni. Puoi comunque aggiungere le note del relatore nell’editor."
+    },
     "stage": {
+      "guidance": "Salvataggio delle indicazioni per le note…",
       "documents": "Elaborazione dei documenti…",
       "outline": "Preparazione della scaletta…",
       "photo": "Caricamento della foto del relatore…",
@@ -51,7 +64,7 @@
       "importTopic": "Importa prima le diapositive: continua con Relatore, poi scegli Importa diapositive"
     },
     "status": {
-      "noPhoto": "Ancora nessuna foto: questa presentazione sarà solo voce",
+      "noPhoto": "Questa presentazione userà solo la voce",
       "outlineCount": "Scrive una scaletta per {count} diapositiva | Scrive una scaletta per {count} diapositive",
       "outlineAuto": "Scrive una scaletta; il numero di diapositive è scelto automaticamente",
       "noSlidesYet": "Nessuna diapositiva viene creata finché non la approvi.",
@@ -66,6 +79,7 @@
     "pptxSummary": "{name} · {count} diapositiva | {name} · {count} diapositive",
     "pptxHint": "Vuoi mantenerne il design?",
     "pptxHintSwitch": "Parti dal PowerPoint",
+    "lockedPresenter": "Completa prima il passaggio Argomento",
     "lockedImport": "Importa prima le diapositive",
     "importSlides": "Importa diapositive",
     "importFailed": "Impossibile importare il PowerPoint",
@@ -78,7 +92,8 @@
     "templateFailed": "Non è stato possibile avviare il template",
     "designProgress": "{done} slide di {total} lette",
     "presenterDesignFailed": "Non è stato possibile creare le slide del presentatore: il presentatore va in un angolo delle tue slide.",
-    "presenterSlidesFailed": "Alcune slide del presentatore non sono state aggiunte. Puoi aggiungere un presentatore a qualsiasi slide nell’editor."
+    "presenterSlidesFailed": "Alcune slide del presentatore non sono state aggiunte. Puoi aggiungere un presentatore a qualsiasi slide nell’editor.",
+    "voiceSaveFailed": "La voce scelta non è stata salvata: la presentazione usa la voce predefinita."
   },
   "presentation": {
     "loading": "Caricamento della presentazione",

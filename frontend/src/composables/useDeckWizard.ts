@@ -2,7 +2,7 @@ import { i18n } from '@/i18n'
 import { computed, type ComputedRef, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import type { Presentation } from '@/api/types'
-import { useTts } from '@/api/tts'
+import { deckVoiceKey, getDeckVoice, useTts } from '@/api/tts'
 import { getVideos, videoKeys } from '@/api/videos'
 import { listTemplates, templatesKey, type TemplateSummary } from '@/api/templates'
 import { injectDeckNarration } from '@/components/editor/inspector/narration/useDeckNarration'
@@ -11,6 +11,7 @@ import { isFreshVideo } from '@/components/editor/inspector/video/avatar-state'
 import { blockTemplateId } from '@/slide-editor/insert/templateBlocks'
 import { presenterSummary } from '@/components/create/setupSummary'
 import { readDeckLook } from '@/composables/useDeckLook'
+import { useVoiceName } from '@/composables/useVoiceName'
 import {
   deckProgress,
   WIZARD_STEPS,
@@ -57,6 +58,9 @@ export function useDeckWizard(
   // answers are in. Until then progress would read "nothing narrated, no videos" and lock steps that aren't.
   const videosQuery = useQuery({ queryKey: () => videoKeys.all(id.value), queryFn: () => getVideos(id.value) })
   const ttsQuery = useTts(id, narration.language)
+  // The deck's voice: the Presenter settings write the same query when it changes, so the summary follows.
+  const deckVoice = useQuery({ queryKey: () => deckVoiceKey(id.value), queryFn: () => getDeckVoice(id.value) })
+  const voiceName = useVoiceName(() => (deckVoice.isSuccess.value ? (deckVoice.data.value?.voice ?? '') : null))
 
   const slideCount = computed(() => presentation.value.slides.length)
   const imported = computed(() => presentation.value.source === 'pptx')
@@ -94,11 +98,13 @@ export function useDeckWizard(
     const p = presentation.value
     const n = slideCount.value
     const counts = narration.counts.value
+    const voice = deckVoice.isSuccess.value ? voiceName.value : ''
+    const missingPhoto = avatars.videos.value && !avatars.videos.value.portrait && avatars.placeholderSlides.value.length > 0 && !progress.value.voiceOnly
     const summaries: Record<string, string> = {
       topic: imported.value
         ? i18n.global.t('create.wizard.imported.topicSummary', { name: clip(p.source_name?.trim() || p.title?.trim() || '', 40), count: n }, n)
         : [clip(p.content ?? '', 40), templateName.value].filter(Boolean).join(' · '),
-      presenter: presenterSummary(Boolean(avatars.videos.value?.portrait)),
+      presenter: missingPhoto ? [voice, i18n.global.t('create.presenterStep.photoNeeded')].filter(Boolean).join(' · ') : presenterSummary(Boolean(avatars.videos.value?.portrait), voice),
       outline: n ? i18n.global.t('create.wizard.outlineSummary', { count: n }) : '',
       preview: '',
       avatar: n ? i18n.global.t('create.wizard.narratedSummary', { done: counts.ready + counts.translated, count: n }) : '',

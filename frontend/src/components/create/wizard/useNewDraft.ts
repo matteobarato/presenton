@@ -8,6 +8,8 @@ const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000
 
 interface Draft {
   prompt: string
+  guidanceText?: string
+  hadGuidanceFiles?: boolean
   options: CreateOptions
   hadFiles: boolean
   hadPhoto: boolean
@@ -33,24 +35,35 @@ function read(): Partial<Draft> | null {
  * every change. Files can't be stored, so `hadFiles` (and `hadPhoto`, the presenter photo, and `hadPptx`, the PowerPoint)
  * tell the page to ask for them again. The caller sets `hadFiles` as documents are added or removed.
  */
-export function useNewDraft(prompt: Ref<string>, options: Ref<CreateOptions>) {
+export function useNewDraft(prompt: Ref<string>, options: Ref<CreateOptions>, guidanceText: Ref<string>) {
   const saved = read()
   if (saved) {
     if (typeof saved.prompt === 'string') prompt.value = saved.prompt
+    if (typeof saved.guidanceText === 'string') guidanceText.value = saved.guidanceText
     if (saved.options && typeof saved.options === 'object') options.value = { ...options.value, ...saved.options }
   }
   const hadFiles = ref(saved?.hadFiles === true)
+  const hadGuidanceFiles = ref(saved?.hadGuidanceFiles === true)
   const hadPhoto = ref(saved?.hadPhoto === true)
   const hadPptx = ref(saved?.hadPptx === true)
   const restored = !!saved
   let cleared = false
 
   watch(
-    [prompt, options, hadFiles, hadPhoto, hadPptx],
+    [prompt, options, hadFiles, hadPhoto, hadPptx, guidanceText, hadGuidanceFiles],
     () => {
       if (cleared) return
       try {
-        const draft: Draft = { prompt: prompt.value, options: options.value, hadFiles: hadFiles.value, hadPhoto: hadPhoto.value, hadPptx: hadPptx.value, savedAt: Date.now() }
+        const draft: Draft = {
+          prompt: prompt.value,
+          options: options.value,
+          hadFiles: hadFiles.value,
+          hadPhoto: hadPhoto.value,
+          hadPptx: hadPptx.value,
+          guidanceText: guidanceText.value,
+          hadGuidanceFiles: hadGuidanceFiles.value,
+          savedAt: Date.now(),
+        }
         localStorage.setItem(NEW_DRAFT_KEY, JSON.stringify(draft))
       } catch {
         // Storage unavailable: the draft just won't survive a reload.
@@ -69,5 +82,5 @@ export function useNewDraft(prompt: Ref<string>, options: Ref<CreateOptions>) {
     }
   }
 
-  return { clear, hadFiles, hadPhoto, hadPptx, restored }
+  return { clear, hadFiles, hadPhoto, hadPptx, hadGuidanceFiles, restored }
 }

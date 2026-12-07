@@ -2705,11 +2705,11 @@
     },
     {
       "id": "vertical_sidebar",
-      "description": "Overlapping rounded vertical bands along the right edge containing a rotated website address and compact page number.",
+      "description": "Overlapping rounded vertical bands along the right edge containing compact page number.",
       "variants": [
         {
           "id": "vertical_sidebar",
-          "description": "Overlapping rounded vertical bands along the right edge containing a rotated website address and compact page number.",
+          "description": "Overlapping rounded vertical bands along the right edge containing compact page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -2831,45 +2831,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "sidebar_lower_tab"
@@ -2881,7 +2842,7 @@
         },
         {
           "id": "vertical_metadata_sidebar",
-          "description": "Right-edge vertical sidebar with overlapping rounded color bands, a rotated contact label, and page number.",
+          "description": "Right-edge vertical sidebar with overlapping rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -3003,45 +2964,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "metadata_sidebar_item_2"
@@ -3053,7 +2975,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Right-edge vertical rail with layered rounded bands, a rotated website address, and a compact page number.",
+          "description": "Right-edge vertical rail with layered rounded bands and a compact page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -3175,45 +3097,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "lower_rail_section"
@@ -3225,7 +3108,7 @@
         },
         {
           "id": "vertical_metadata_rail",
-          "description": "Layered rounded vertical rail along the right edge containing rotated website metadata and a compact page-number marker.",
+          "description": "Layered rounded vertical rail along the right edge containing a compact page-number marker.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -3347,45 +3230,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_marker"
@@ -3397,7 +3241,7 @@
         },
         {
           "id": "vertical_metadata_tabs",
-          "description": "Stacked rounded vertical edge tabs containing a page number and rotated website address along the right boundary.",
+          "description": "Stacked rounded vertical edge tabs containing a page number along the right boundary.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -3519,45 +3363,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -3569,7 +3374,7 @@
         },
         {
           "id": "vertical_metadata_sidebar",
-          "description": "Overlapping dark and blue vertical rail shapes containing a rotated contact value and page number.",
+          "description": "Overlapping dark and blue vertical rail shapes containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -3691,45 +3496,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "side_contact_value",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "contact_rail_and_value"
@@ -3741,7 +3507,7 @@
         },
         {
           "id": "side_information_rail",
-          "description": "Rounded vertical edge rail containing a rotated website address and page number on stacked contrasting color fields.",
+          "description": "Rounded vertical edge rail containing page number on stacked contrasting color fields.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -3863,45 +3629,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_rail_section_group"
@@ -3913,7 +3640,7 @@
         },
         {
           "id": "vertical_contact_rail",
-          "description": "Right-edge vertical rail with overlapping rounded color bands, a rotated website label, and a compact page number.",
+          "description": "Right-edge vertical rail with overlapping rounded color bands and a compact page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -4035,45 +3762,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "lower_band_website"
@@ -4085,7 +3773,7 @@
         },
         {
           "id": "vertical_footer_rail",
-          "description": "Overlapping rounded vertical bands on the right edge contain a rotated contact value and page number.",
+          "description": "Overlapping rounded vertical bands on the right edge contain page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -4207,45 +3895,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_contact_value",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "contact_band"
@@ -4257,7 +3906,7 @@
         },
         {
           "id": "vertical_edge_metadata",
-          "description": "Layered rounded bands along the right edge containing a rotated website label and page number.",
+          "description": "Layered rounded bands along the right edge containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -4379,45 +4028,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band_and_label"
@@ -4429,7 +4039,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Overlapping rounded vertical tabs anchor the right edge and contain a website address plus page number.",
+          "description": "Overlapping rounded vertical tabs anchor the right edge and contain page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -4551,45 +4161,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -4601,7 +4172,7 @@
         },
         {
           "id": "vertical_edge_navigation",
-          "description": "Layered rounded edge tabs containing a replaceable vertical website label and page number along the slide’s right boundary.",
+          "description": "Layered rounded edge tabs containing page number along the slide’s right boundary.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -4723,45 +4294,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab_background_and_label"
@@ -4773,7 +4305,7 @@
         },
         {
           "id": "side_rail",
-          "description": "Overlapping rounded vertical tabs on the right edge containing a rotated website address and page number.",
+          "description": "Overlapping rounded vertical tabs on the right edge containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -4895,45 +4427,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -4945,7 +4438,7 @@
         },
         {
           "id": "vertical_page_rail",
-          "description": "Right-edge vertical navigation rail with layered rounded bands, a rotated website address, and editable page number.",
+          "description": "Right-edge vertical navigation rail with layered rounded bands and editable page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -5005,45 +4498,6 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 0,
-                    "y": 279.40000000000003
-                  },
-                  "size": {
-                    "width": 272.1,
-                    "height": 17.2
-                  },
-                  "rotation": -90,
-                  "font": {
-                    "size": 16,
-                    "family": "Inter 1",
-                    "color": "#FFFFFF",
-                    "line_height": 1,
-                    "letter_spacing": -1.2
-                  },
-                  "alignment": {
-                    "horizontal": "center",
-                    "vertical": "middle"
-                  },
-                  "runs": [
-                    {
-                      "text": "WWW.HEALTHCENTERSITE.COM",
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "website_url",
-                  "max_length": 24,
-                  "min_length": 12
-                },
-                {
-                  "type": "text",
-                  "position": {
                     "x": 103.90999999999985,
                     "y": 41.96000000000001
                   },
@@ -5089,7 +4543,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Layered right-edge vertical sidebar containing fixed rounded color bands, a rotated website address, and page number.",
+          "description": "Layered right-edge vertical sidebar containing fixed rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -5211,45 +4665,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band"
@@ -5261,7 +4676,7 @@
         },
         {
           "id": "side_information_rail",
-          "description": "Right-edge vertical rail with layered rounded bands, a rotated website address, and an editable page number.",
+          "description": "Right-edge vertical rail with layered rounded bands and an editable page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -5383,45 +4798,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band"
@@ -5433,7 +4809,7 @@
         },
         {
           "id": "side_rail",
-          "description": "Rounded vertical right-edge rail containing a rotated website address and page number across contrasting stacked color fields.",
+          "description": "Rounded vertical right-edge rail containing page number across contrasting stacked color fields.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -5555,45 +4931,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "side_website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "side_rail_website_field"
@@ -5605,7 +4942,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Right-edge vertical sidebar with layered rounded color bands, rotated website text, and a replaceable page number.",
+          "description": "Right-edge vertical sidebar with layered rounded color bands and a replaceable page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -5665,45 +5002,6 @@
                 {
                   "type": "text",
                   "position": {
-                    "x": 0,
-                    "y": 279.40000000000003
-                  },
-                  "size": {
-                    "width": 272.1,
-                    "height": 17.2
-                  },
-                  "rotation": -90,
-                  "font": {
-                    "size": 16,
-                    "family": "Inter 1",
-                    "color": "#FFFFFF",
-                    "line_height": 1,
-                    "letter_spacing": -1.2
-                  },
-                  "alignment": {
-                    "horizontal": "center",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "WWW.HEALTHCENTERSITE.COM",
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "sidebar_url",
-                  "max_length": 24,
-                  "min_length": 12
-                },
-                {
-                  "type": "text",
-                  "position": {
                     "x": 103.90999999999985,
                     "y": 41.96000000000001
                   },
@@ -5749,7 +5047,7 @@
         },
         {
           "id": "vertical_metadata_rail",
-          "description": "Overlapping rounded edge tabs create a fixed right-side rail containing a replaceable vertical website label and page number.",
+          "description": "Overlapping rounded edge tabs create a fixed right-side rail containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -5871,45 +5169,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -5921,7 +5180,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Right-edge vertical sidebar with layered rounded color bands, a rotated contact label, and a page number marker.",
+          "description": "Right-edge vertical sidebar with layered rounded color bands and a page number marker.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -6043,45 +5302,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "sidebar_contact_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "sidebar_contact_marker"
@@ -6093,7 +5313,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "A layered rounded rail anchored to the right edge, containing vertically rotated website metadata and a page number.",
+          "description": "A layered rounded rail anchored to the right edge, containing a page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -6215,45 +5435,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_rail_segment"
@@ -6265,7 +5446,7 @@
         },
         {
           "id": "side_rail",
-          "description": "Right-edge vertical navigation rail combines overlapping rounded bands, a rotated website address, and a page number.",
+          "description": "Right-edge vertical navigation rail combines overlapping rounded bands and a page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -6387,45 +5568,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "side_rail_website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band_and_address"
@@ -6437,7 +5579,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Layered rounded tabs along the right edge containing a vertical contact value and compact rotated page number.",
+          "description": "Layered rounded tabs along the right edge containing compact rotated page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -6559,45 +5701,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "contact_tab"
@@ -6609,7 +5712,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Right-edge vertical rail containing layered rounded color bands, a rotated website address, and a page number.",
+          "description": "Right-edge vertical rail containing layered rounded color bands and a page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -6731,45 +5834,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band"
@@ -6781,7 +5845,7 @@
         },
         {
           "id": "side_information_rail",
-          "description": "Layered vertical rail along the right edge containing fixed rounded color bands, a rotated website field, and page number.",
+          "description": "Layered vertical rail along the right edge containing fixed rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -6903,45 +5967,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "side_rail_lower_band_and_website"
@@ -6953,7 +5978,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Overlapping right-edge vertical bands containing a replaceable website label and rotated page number within fixed framing.",
+          "description": "Overlapping right-edge vertical bands containing rotated page number within fixed framing.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -7075,45 +6100,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "sidebar_website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "front_band_website_label"
@@ -7125,7 +6111,7 @@
         },
         {
           "id": "vertical_information_rail",
-          "description": "Rounded overlapping edge bands carrying a rotated website label and page number along the right boundary.",
+          "description": "Rounded overlapping edge bands carrying page number along the right boundary.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -7247,45 +6233,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_unit"
@@ -7297,7 +6244,7 @@
         },
         {
           "id": "vertical_information_rail",
-          "description": "Layered rounded vertical rail on the right edge containing a rotated website address and page number.",
+          "description": "Layered rounded vertical rail on the right edge containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -7419,45 +6366,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_rail_group"
@@ -7475,7 +6383,7 @@
       "variants": [
         {
           "id": "metadata_footer",
-          "description": "Bottom-aligned horizontal collection of label and value pairs for presenter, instructor, department, and course metadata.",
+          "description": "Bottom-aligned horizontal collection of label and value pairs for department and course metadata.",
           "position": {
             "x": 56.67,
             "y": 628.63
@@ -7488,7 +6396,7 @@
                 "y": 0
               },
               "size": {
-                "width": 1124.58,
+                "width": 653.17,
                 "height": 36.04
               },
               "children": [
@@ -7496,234 +6404,6 @@
                   "type": "flex",
                   "position": {
                     "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "PRESENT",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "ED BY:",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "AARAV ",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "SHARMA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "presenter_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 235.7,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "INSTRUCTOR",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": ":",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "DR. ANIL T",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "HAPA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "instructor_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 471.41,
                     "y": 0
                   },
                   "size": {
@@ -7837,7 +6517,7 @@
                 {
                   "type": "flex",
                   "position": {
-                    "x": 807.26,
+                    "x": 335.85,
                     "y": 0
                   },
                   "size": {
@@ -7955,7 +6635,7 @@
         },
         {
           "id": "image_metadata_band",
-          "description": "Dark translucent image overlay supporting a horizontal collection of aligned metadata label and value pairs near the bottom.",
+          "description": "Dark translucent image overlay supporting an aligned metadata label and value pair near the bottom.",
           "position": {
             "x": 72,
             "y": 373.33
@@ -7999,7 +6679,7 @@
                     "y": 238.3
                   },
                   "size": {
-                    "width": 1055.01,
+                    "width": 317.32,
                     "height": 36.37
                   },
                   "children": [
@@ -8007,120 +6687,6 @@
                       "type": "flex",
                       "position": {
                         "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.01999999999998,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "PRESENT",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "ED BY:",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "AARAV ",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "SHARMA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_1",
-                      "max_children": 2,
-                      "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 371.91999999999996,
                         "y": 0
                       },
                       "size": {
@@ -8228,120 +6794,6 @@
                         }
                       ],
                       "name": "metadata_item_2",
-                      "max_children": 2,
-                      "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 843.99,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.0200000000001,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "INSTRUCTOR",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": ":",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "DR. ANIL T",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "HAPA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_3",
                       "max_children": 2,
                       "min_children": 2
                     }
@@ -32660,11 +31112,11 @@
     },
     {
       "id": "framed_quote_panel_pv",
-      "description": "Card with accent edge, quote and attribution.",
+      "description": "Card with accent edge and quote.",
       "variants": [
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -32789,84 +31241,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 26
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Inter 1 Semi-Bold",
-                "color": "#18324A",
-                "line_height": 1.29,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Inter 1 Semi-Bold",
-                    "color": "#18324A",
-                    "line_height": 1.29,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Inter 1 Semi-Bold",
-                "color": "#18324A",
-                "line_height": 1.29,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Inter 1 Semi-Bold",
-                    "color": "#18324A",
-                    "line_height": 1.29,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         }
@@ -33322,11 +31696,11 @@
     },
     {
       "id": "vertical_metadata_sidebar_pv",
-      "description": "Right-edge vertical sidebar with overlapping rounded color bands, a rotated contact label, and page number.",
+      "description": "Right-edge vertical sidebar with overlapping rounded color bands and page number.",
       "variants": [
         {
           "id": "vertical_metadata_sidebar_pv",
-          "description": "Right-edge vertical sidebar with overlapping rounded color bands, a rotated contact label, and page number.",
+          "description": "Right-edge vertical sidebar with overlapping rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -33448,45 +31822,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "metadata_sidebar_item_2"
@@ -33854,7 +32189,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Overlapping rounded vertical bands along the right edge containing a rotated website address and compact page number.",
+          "description": "Overlapping rounded vertical bands along the right edge containing compact page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -33976,45 +32311,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "sidebar_lower_tab"
@@ -34026,7 +32322,7 @@
         },
         {
           "id": "metadata_footer",
-          "description": "Bottom-aligned horizontal collection of label and value pairs for presenter, instructor, department, and course metadata.",
+          "description": "Bottom-aligned horizontal collection of label and value pairs for department and course metadata.",
           "position": {
             "x": 56.67,
             "y": 628.63
@@ -34039,7 +32335,7 @@
                 "y": 0
               },
               "size": {
-                "width": 1124.58,
+                "width": 653.17,
                 "height": 36.04
               },
               "children": [
@@ -34047,234 +32343,6 @@
                   "type": "flex",
                   "position": {
                     "x": 0,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "PRESENT",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "ED BY:",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "AARAV ",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "SHARMA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "presenter_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 235.7,
-                    "y": 0
-                  },
-                  "size": {
-                    "width": 211.01999999999998,
-                    "height": 36.04
-                  },
-                  "direction": "column",
-                  "align_items": "flex-start",
-                  "gap": 2.44,
-                  "children": [
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 206.91,
-                        "height": 15.88
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 12.44,
-                        "family": "Inter 1 Semi-Bold",
-                        "color": "#18324A",
-                        "bold": false,
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "INSTRUCTOR",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": ":",
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#18324A",
-                            "bold": false,
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_label",
-                      "max_length": 23,
-                      "min_length": 12
-                    },
-                    {
-                      "type": "text",
-                      "size": {
-                        "width": 211.02,
-                        "height": 17.72
-                      },
-                      "rotation": 0,
-                      "font": {
-                        "size": 14.21,
-                        "family": "Inter 1",
-                        "color": "#18324A",
-                        "line_height": 1.29,
-                        "letter_spacing": -0.13
-                      },
-                      "alignment": {
-                        "horizontal": "left",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "DR. ANIL T",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        },
-                        {
-                          "text": "HAPA",
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#18324A",
-                            "underline": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_value",
-                      "max_length": 21,
-                      "min_length": 11
-                    }
-                  ],
-                  "name": "instructor_metadata",
-                  "max_children": 2,
-                  "min_children": 2
-                },
-                {
-                  "type": "flex",
-                  "position": {
-                    "x": 471.41,
                     "y": 0
                   },
                   "size": {
@@ -34388,7 +32456,7 @@
                 {
                   "type": "flex",
                   "position": {
-                    "x": 807.26,
+                    "x": 335.85,
                     "y": 0
                   },
                   "size": {
@@ -34571,7 +32639,7 @@
         },
         {
           "id": "vertical_metadata_sidebar",
-          "description": "Right-edge vertical sidebar with overlapping rounded color bands, a rotated contact label, and page number.",
+          "description": "Right-edge vertical sidebar with overlapping rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -34693,45 +32761,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "metadata_sidebar_item_2"
@@ -34896,7 +32925,7 @@
     },
     {
       "id": "centered_title_photo_panel_with_side_rail_8960",
-      "description": "Centered title and subtitle above a wide photographic panel, with brand lockup, vertical side rail, and overlaid metadata pairs.",
+      "description": "Centered title and subtitle above a wide photographic panel, with brand lockup, vertical side rail, and an overlaid metadata pair.",
       "components": [
         {
           "id": "abstract_background",
@@ -34929,7 +32958,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Right-edge vertical rail with layered rounded bands, a rotated website address, and a compact page number.",
+          "description": "Right-edge vertical rail with layered rounded bands and a compact page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -35051,45 +33080,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "lower_rail_section"
@@ -35248,7 +33238,7 @@
         },
         {
           "id": "image_metadata_band",
-          "description": "Dark translucent image overlay supporting a horizontal collection of aligned metadata label and value pairs near the bottom.",
+          "description": "Dark translucent image overlay supporting an aligned metadata label and value pair near the bottom.",
           "position": {
             "x": 72,
             "y": 373.33
@@ -35292,7 +33282,7 @@
                     "y": 238.3
                   },
                   "size": {
-                    "width": 1055.01,
+                    "width": 317.32,
                     "height": 36.37
                   },
                   "children": [
@@ -35300,120 +33290,6 @@
                       "type": "flex",
                       "position": {
                         "x": 0,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.01999999999998,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "PRESENT",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "ED BY:",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "AARAV ",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "SHARMA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_1",
-                      "max_children": 2,
-                      "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 371.91999999999996,
                         "y": 0
                       },
                       "size": {
@@ -35523,120 +33399,6 @@
                       "name": "metadata_item_2",
                       "max_children": 2,
                       "min_children": 2
-                    },
-                    {
-                      "type": "flex",
-                      "position": {
-                        "x": 843.99,
-                        "y": 0
-                      },
-                      "size": {
-                        "width": 211.0200000000001,
-                        "height": 36.37
-                      },
-                      "direction": "column",
-                      "align_items": "flex-start",
-                      "gap": 2.11,
-                      "children": [
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 206.91,
-                            "height": 16.21
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 12.44,
-                            "family": "Inter 1 Semi-Bold",
-                            "color": "#FFFFFF",
-                            "bold": false,
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "INSTRUCTOR",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": ":",
-                              "font": {
-                                "size": 12.44,
-                                "family": "Inter 1 Semi-Bold",
-                                "color": "#FFFFFF",
-                                "bold": false,
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_label",
-                          "max_length": 23,
-                          "min_length": 12
-                        },
-                        {
-                          "type": "text",
-                          "size": {
-                            "width": 211.02,
-                            "height": 18.05
-                          },
-                          "rotation": 0,
-                          "font": {
-                            "size": 14.21,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1.29,
-                            "letter_spacing": -0.13
-                          },
-                          "alignment": {
-                            "horizontal": "left",
-                            "vertical": "top"
-                          },
-                          "runs": [
-                            {
-                              "text": "DR. ANIL T",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            },
-                            {
-                              "text": "HAPA",
-                              "font": {
-                                "size": 14.21,
-                                "family": "Inter 1",
-                                "color": "#FFFFFF",
-                                "underline": false,
-                                "line_height": 1.29,
-                                "letter_spacing": -0.13
-                              }
-                            }
-                          ],
-                          "decorative": false,
-                          "name": "metadata_value",
-                          "max_length": 21,
-                          "min_length": 11
-                        }
-                      ],
-                      "name": "metadata_item_3",
-                      "max_children": 2,
-                      "min_children": 2
                     }
                   ],
                   "name": "metadata_items"
@@ -35717,7 +33479,7 @@
         },
         {
           "id": "vertical_metadata_rail",
-          "description": "Layered rounded vertical rail along the right edge containing rotated website metadata and a compact page-number marker.",
+          "description": "Layered rounded vertical rail along the right edge containing a compact page-number marker.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -35839,45 +33601,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_marker"
@@ -36048,7 +33771,7 @@
         },
         {
           "id": "vertical_metadata_tabs",
-          "description": "Stacked rounded vertical edge tabs containing a page number and rotated website address along the right boundary.",
+          "description": "Stacked rounded vertical edge tabs containing a page number along the right boundary.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -36170,45 +33893,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -36778,7 +34462,7 @@
         },
         {
           "id": "vertical_metadata_sidebar",
-          "description": "Overlapping dark and blue vertical rail shapes containing a rotated contact value and page number.",
+          "description": "Overlapping dark and blue vertical rail shapes containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -36900,45 +34584,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "side_contact_value",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "contact_rail_and_value"
@@ -37112,7 +34757,7 @@
     },
     {
       "id": "split_title_with_alternating_vertical_timeline_6035",
-      "description": "Editorial overview layout with left-aligned split title, branded header, alternating vertical timeline, and a rounded website and page rail.",
+      "description": "Editorial overview layout with left-aligned split title, branded header, alternating vertical timeline, and a rounded page rail.",
       "components": [
         {
           "id": "background",
@@ -37145,7 +34790,7 @@
         },
         {
           "id": "side_information_rail",
-          "description": "Rounded vertical edge rail containing a rotated website address and page number on stacked contrasting color fields.",
+          "description": "Rounded vertical edge rail containing page number on stacked contrasting color fields.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -37267,45 +34912,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_rail_section_group"
@@ -39167,7 +36773,7 @@
     },
     {
       "id": "centered_title_with_staggered_image_agenda_and_side_rail_7087",
-      "description": "Centered title above a staggered horizontal collection of image-led agenda items, with compact branding and a vertical contact rail.",
+      "description": "Centered title above a staggered horizontal collection of image-led agenda items, with compact branding and a vertical side rail.",
       "components": [
         {
           "id": "background",
@@ -39200,7 +36806,7 @@
         },
         {
           "id": "vertical_contact_rail",
-          "description": "Right-edge vertical rail with overlapping rounded color bands, a rotated website label, and a compact page number.",
+          "description": "Right-edge vertical rail with overlapping rounded color bands and a compact page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -39322,45 +36928,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "lower_band_website"
@@ -40560,7 +38127,7 @@
         },
         {
           "id": "vertical_footer_rail",
-          "description": "Overlapping rounded vertical bands on the right edge contain a rotated contact value and page number.",
+          "description": "Overlapping rounded vertical bands on the right edge contain page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -40682,45 +38249,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "footer_contact_value",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "contact_band"
@@ -42215,7 +39743,7 @@
         },
         {
           "id": "vertical_edge_metadata",
-          "description": "Layered rounded bands along the right edge containing a rotated website label and page number.",
+          "description": "Layered rounded bands along the right edge containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -42337,45 +39865,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band_and_label"
@@ -43335,7 +40824,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Overlapping rounded vertical tabs anchor the right edge and contain a website address plus page number.",
+          "description": "Overlapping rounded vertical tabs anchor the right edge and contain page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -43457,45 +40946,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -44446,7 +41896,7 @@
         },
         {
           "id": "vertical_edge_navigation",
-          "description": "Layered rounded edge tabs containing a replaceable vertical website label and page number along the slide’s right boundary.",
+          "description": "Layered rounded edge tabs containing page number along the slide’s right boundary.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -44568,45 +42018,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab_background_and_label"
@@ -45260,7 +42671,7 @@
         },
         {
           "id": "side_rail",
-          "description": "Overlapping rounded vertical tabs on the right edge containing a rotated website address and page number.",
+          "description": "Overlapping rounded vertical tabs on the right edge containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -45382,45 +42793,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -47560,7 +44932,7 @@
     },
     {
       "id": "staggered_image_cards_with_vertical_page_rail_1273",
-      "description": "Branded editorial layout with a two-line header, staggered alternating image cards, and a vertical website and page rail.",
+      "description": "Branded editorial layout with a two-line header, staggered alternating image cards, and a vertical page rail.",
       "components": [
         {
           "id": "background",
@@ -47593,7 +44965,7 @@
         },
         {
           "id": "vertical_page_rail",
-          "description": "Right-edge vertical navigation rail with layered rounded bands, a rotated website address, and editable page number.",
+          "description": "Right-edge vertical navigation rail with layered rounded bands and editable page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -47649,45 +45021,6 @@
                   "is_icon": false,
                   "color": "#71A9FE",
                   "tint": true
-                },
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 279.40000000000003
-                  },
-                  "size": {
-                    "width": 272.1,
-                    "height": 17.2
-                  },
-                  "rotation": -90,
-                  "font": {
-                    "size": 16,
-                    "family": "Inter 1",
-                    "color": "#FFFFFF",
-                    "line_height": 1,
-                    "letter_spacing": -1.2
-                  },
-                  "alignment": {
-                    "horizontal": "center",
-                    "vertical": "middle"
-                  },
-                  "runs": [
-                    {
-                      "text": "WWW.HEALTHCENTERSITE.COM",
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "website_url",
-                  "max_length": 24,
-                  "min_length": 12
                 },
                 {
                   "type": "text",
@@ -49013,7 +46346,7 @@
     },
     {
       "id": "split_title_summary_chart_with_vertical_sidebar_6043",
-      "description": "A spacious split layout with branded header, stacked title, explanatory copy, framed bar chart, and a vertical website and page sidebar.",
+      "description": "A spacious split layout with branded header, stacked title, explanatory copy, framed bar chart, and a vertical page sidebar.",
       "components": [
         {
           "id": "background",
@@ -49046,7 +46379,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Layered right-edge vertical sidebar containing fixed rounded color bands, a rotated website address, and page number.",
+          "description": "Layered right-edge vertical sidebar containing fixed rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -49168,45 +46501,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band"
@@ -49530,7 +46824,7 @@
         },
         {
           "id": "side_information_rail",
-          "description": "Right-edge vertical rail with layered rounded bands, a rotated website address, and an editable page number.",
+          "description": "Right-edge vertical rail with layered rounded bands and an editable page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -49652,45 +46946,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band"
@@ -50811,7 +48066,7 @@
         },
         {
           "id": "side_rail",
-          "description": "Rounded vertical right-edge rail containing a rotated website address and page number across contrasting stacked color fields.",
+          "description": "Rounded vertical right-edge rail containing page number across contrasting stacked color fields.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -50933,45 +48188,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "side_website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "side_rail_website_field"
@@ -52366,7 +49582,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Right-edge vertical sidebar with layered rounded color bands, rotated website text, and a replaceable page number.",
+          "description": "Right-edge vertical sidebar with layered rounded color bands and a replaceable page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -52422,45 +49638,6 @@
                   "is_icon": false,
                   "color": "#71A9FE",
                   "tint": true
-                },
-                {
-                  "type": "text",
-                  "position": {
-                    "x": 0,
-                    "y": 279.40000000000003
-                  },
-                  "size": {
-                    "width": 272.1,
-                    "height": 17.2
-                  },
-                  "rotation": -90,
-                  "font": {
-                    "size": 16,
-                    "family": "Inter 1",
-                    "color": "#FFFFFF",
-                    "line_height": 1,
-                    "letter_spacing": -1.2
-                  },
-                  "alignment": {
-                    "horizontal": "center",
-                    "vertical": "top"
-                  },
-                  "runs": [
-                    {
-                      "text": "WWW.HEALTHCENTERSITE.COM",
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      }
-                    }
-                  ],
-                  "decorative": false,
-                  "name": "sidebar_url",
-                  "max_length": 24,
-                  "min_length": 12
                 },
                 {
                   "type": "text",
@@ -54195,7 +51372,7 @@
         },
         {
           "id": "vertical_metadata_rail",
-          "description": "Overlapping rounded edge tabs create a fixed right-side rail containing a replaceable vertical website label and page number.",
+          "description": "Overlapping rounded edge tabs create a fixed right-side rail containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -54317,45 +51494,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_tab"
@@ -55310,7 +52448,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Right-edge vertical sidebar with layered rounded color bands, a rotated contact label, and a page number marker.",
+          "description": "Right-edge vertical sidebar with layered rounded color bands and a page number marker.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -55432,45 +52570,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "sidebar_contact_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "sidebar_contact_marker"
@@ -56483,7 +53582,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "A layered rounded rail anchored to the right edge, containing vertically rotated website metadata and a page number.",
+          "description": "A layered rounded rail anchored to the right edge, containing a page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -56605,45 +53704,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_rail_segment"
@@ -57691,7 +54751,7 @@
         },
         {
           "id": "side_rail",
-          "description": "Right-edge vertical navigation rail combines overlapping rounded bands, a rotated website address, and a page number.",
+          "description": "Right-edge vertical navigation rail combines overlapping rounded bands and a page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -57813,45 +54873,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "side_rail_website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band_and_address"
@@ -58913,7 +55934,7 @@
     },
     {
       "id": "split_headline_summary_with_comparison_table_6598",
-      "description": "Branded editorial slide with a split headline and summary above a wide comparison table, plus a vertical contact and page rail.",
+      "description": "Branded editorial slide with a split headline and summary above a wide comparison table, plus a vertical page rail.",
       "components": [
         {
           "id": "background",
@@ -58946,7 +55967,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Layered rounded tabs along the right edge containing a vertical contact value and compact rotated page number.",
+          "description": "Layered rounded tabs along the right edge containing compact rotated page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -59068,45 +56089,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_value",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "contact_tab"
@@ -60125,7 +57107,7 @@
     },
     {
       "id": "tiered_model_with_split_title_and_side_rail_7500",
-      "description": "Branded presentation layout with a split headline, connected tiered model infographic, subtle background, and vertical website and pagination rail.",
+      "description": "Branded presentation layout with a split headline, connected tiered model infographic, subtle background, and vertical pagination rail.",
       "components": [
         {
           "id": "background",
@@ -60158,7 +57140,7 @@
         },
         {
           "id": "vertical_side_rail",
-          "description": "Right-edge vertical rail containing layered rounded color bands, a rotated website address, and a page number.",
+          "description": "Right-edge vertical rail containing layered rounded color bands and a page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -60280,45 +57262,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_band"
@@ -60683,7 +57626,7 @@
         },
         {
           "id": "side_information_rail",
-          "description": "Layered vertical rail along the right edge containing fixed rounded color bands, a rotated website field, and page number.",
+          "description": "Layered vertical rail along the right edge containing fixed rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -60805,45 +57748,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_address",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "side_rail_lower_band_and_website"
@@ -61735,7 +58639,7 @@
         },
         {
           "id": "vertical_sidebar",
-          "description": "Overlapping right-edge vertical bands containing a replaceable website label and rotated page number within fixed framing.",
+          "description": "Overlapping right-edge vertical bands containing rotated page number within fixed framing.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -61857,45 +58761,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "top"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "sidebar_website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "front_band_website_label"
@@ -63443,7 +60308,7 @@
         },
         {
           "id": "vertical_information_rail",
-          "description": "Rounded overlapping edge bands carrying a rotated website label and page number along the right boundary.",
+          "description": "Rounded overlapping edge bands carrying page number along the right boundary.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -63565,45 +60430,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_unit"
@@ -64371,7 +61197,7 @@
         },
         {
           "id": "vertical_information_rail",
-          "description": "Layered rounded vertical rail on the right edge containing a rotated website address and page number.",
+          "description": "Layered rounded vertical rail on the right edge containing page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -64493,45 +61319,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "website_url",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "website_rail_group"
@@ -66570,7 +63357,7 @@
         },
         {
           "id": "framed_quote_panel_pv",
-          "description": "Card with accent edge, quote and attribution.",
+          "description": "Card with accent edge and quote.",
           "position": {
             "x": 64,
             "y": 213
@@ -66695,84 +63482,6 @@
               "name": "quote_body_text",
               "min_length": 30,
               "max_length": 110
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 278
-              },
-              "size": {
-                "width": 624,
-                "height": 26
-              },
-              "rotation": 0,
-              "font": {
-                "size": 18,
-                "family": "Inter 1 Semi-Bold",
-                "color": "#18324A",
-                "line_height": 1.29,
-                "bold": true
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Jordan Lee",
-                  "font": {
-                    "size": 18,
-                    "family": "Inter 1 Semi-Bold",
-                    "color": "#18324A",
-                    "line_height": 1.29,
-                    "bold": true
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_text",
-              "min_length": 4,
-              "max_length": 28
-            },
-            {
-              "type": "text",
-              "position": {
-                "x": 56,
-                "y": 306
-              },
-              "size": {
-                "width": 624,
-                "height": 21
-              },
-              "rotation": 0,
-              "font": {
-                "size": 14,
-                "family": "Inter 1 Semi-Bold",
-                "color": "#18324A",
-                "line_height": 1.29,
-                "bold": false
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": "Head of Operations",
-                  "font": {
-                    "size": 14,
-                    "family": "Inter 1 Semi-Bold",
-                    "color": "#18324A",
-                    "line_height": 1.29,
-                    "bold": false
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "quote_author_role",
-              "min_length": 6,
-              "max_length": 36
             }
           ]
         },
@@ -67488,7 +64197,7 @@
         },
         {
           "id": "vertical_metadata_sidebar_pv",
-          "description": "Right-edge vertical sidebar with overlapping rounded color bands, a rotated contact label, and page number.",
+          "description": "Right-edge vertical sidebar with overlapping rounded color bands and page number.",
           "position": {
             "x": 1117.65,
             "y": 166.95
@@ -67610,45 +64319,6 @@
                       "is_icon": false,
                       "color": "#71A9FE",
                       "tint": true
-                    },
-                    {
-                      "type": "text",
-                      "position": {
-                        "x": 0,
-                        "y": 184.46000000000004
-                      },
-                      "size": {
-                        "width": 272.1,
-                        "height": 17.2
-                      },
-                      "rotation": -90,
-                      "font": {
-                        "size": 16,
-                        "family": "Inter 1",
-                        "color": "#FFFFFF",
-                        "line_height": 1,
-                        "letter_spacing": -1.2
-                      },
-                      "alignment": {
-                        "horizontal": "center",
-                        "vertical": "middle"
-                      },
-                      "runs": [
-                        {
-                          "text": "WWW.HEALTHCENTERSITE.COM",
-                          "font": {
-                            "size": 16,
-                            "family": "Inter 1",
-                            "color": "#FFFFFF",
-                            "line_height": 1,
-                            "letter_spacing": -1.2
-                          }
-                        }
-                      ],
-                      "decorative": false,
-                      "name": "contact_label",
-                      "max_length": 24,
-                      "min_length": 12
                     }
                   ],
                   "name": "metadata_sidebar_item_2"

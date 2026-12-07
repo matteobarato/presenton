@@ -4,6 +4,7 @@ import uuid
 
 from pydantic import BaseModel
 
+from models.speaker_guidance import SpeakerGuidanceSummary
 from models.sql.slide import SlideModel
 
 
@@ -28,3 +29,4 @@ class PresentationWithSlides(BaseModel):
     community_design_ids: Optional[List[int]] = None
     source: Optional[str] = None
     source_name: Optional[str] = None
+    speaker_guidance: Optional[SpeakerGuidanceSummary] = None

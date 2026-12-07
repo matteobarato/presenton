@@ -18,6 +18,7 @@ from models.sse_response import (
     SSEStatusResponse,
 )
 from services.pptx_import.guards import ensure_not_imported
+from services.speaker_guidance import public_narration
 from services.temp_file_service import TEMP_FILE_SERVICE
 from services.database import get_async_session
 from services.documents_loader import DocumentsLoader
@@ -261,7 +262,11 @@ async def stream_outlines(
         )
 
         yield SSECompleteResponse(
-            key="presentation", value=presentation.model_dump(mode="json")
+            key="presentation",
+            value={
+                **presentation.model_dump(mode="json", exclude={"narration"}),
+                "narration": public_narration(presentation),
+            },
         ).to_string()
 
     async def rollback_stream_session():

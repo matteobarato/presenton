@@ -20,14 +20,19 @@ interface FakeSlide {
   placeholder?: boolean
 }
 
-function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; portrait?: boolean; language?: string; deckLanguage?: string; unsupported?: boolean } = {}) {
+function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; portrait?: boolean; language?: string; deckLanguage?: string; unsupported?: boolean; pendingGuidance?: string[] } = {}) {
   const slides = ref<FakeSlide[]>(
     opts.slides ?? [
       { id: 's0', index: 0, speaker_note: '' },
       { id: 's1', index: 1, speaker_note: 'Hello', placeholder: true },
     ],
   )
-  const presentation = computed(() => ({ id: 'p1', slides: slides.value, language: opts.deckLanguage ?? 'English' }))
+  const presentation = computed(() => ({
+    id: 'p1',
+    slides: slides.value,
+    language: opts.deckLanguage ?? 'English',
+    speaker_guidance: opts.pendingGuidance ? { pending_slide_ids: opts.pendingGuidance } : undefined,
+  }))
   /** Which slides have up-to-date audio. */
   const recorded = ref(new Set<string>())
   const narrationRunning = ref(false)
@@ -167,6 +172,48 @@ describe('useNarrationAvatarPipeline', () => {
     expect(stored()).toBeNull()
   })
 
+  it('regenerate all redoes saved notes, voice and presenter videos', async () => {
+    const f = fakes({
+      slides: [
+        { id: 's0', index: 0, speaker_note: 'One' },
+        { id: 's1', index: 1, speaker_note: 'Two', placeholder: true },
+      ],
+    })
+    f.recorded.value = new Set(['s0', 's1'])
+    f.videos.value!.videos = [{ slide_id: 's1', source: 'heygen' }]
+    const t = setup(f)
+    t.pipeline.regenerateAll()
+    await flushPromises()
+    expect(t.narration.generateNotes.mutate).toHaveBeenCalledWith({ regenerate: true }, expect.anything())
+    expect(t.narration.startTts.mutate).toHaveBeenCalledWith({ regenerate: true }, expect.anything())
+    t.finishTts()
+    await flushPromises()
+    expect(t.avatars.pendingIndices.value).toEqual([1])
+    expect(t.avatars.generate.mutate).toHaveBeenCalledWith(true, expect.anything())
+    t.avatarsRunning.value = false
+    await flushPromises()
+    expect(t.pipeline.phase.value).toBe('done')
+  })
+
+  it('regenerate all skips presenter videos without a portrait, and retry after it is not forced', async () => {
+    const t = setup(fakes({ portrait: false, slides: [{ id: 's0', index: 0, speaker_note: 'One' }] }))
+    t.pipeline.regenerateAll()
+    await flushPromises()
+    t.narration.lastFailed.value = [0]
+    t.finishTts()
+    await flushPromises()
+    expect(t.pipeline.failedPhase.value).toBe('voice')
+    t.narration.lastFailed.value = []
+    t.recorded.value = new Set()
+    t.pipeline.retry()
+    await flushPromises()
+    expect(t.narration.startTts.mutate).toHaveBeenLastCalledWith({}, expect.anything())
+    t.finishTts()
+    await flushPromises()
+    expect(t.avatars.generate.mutate).not.toHaveBeenCalled()
+    expect(t.pipeline.phase.value).toBe('done')
+  })
+
   it('skips notes when every slide has notes', async () => {
     const t = setup(
       fakes({
@@ -300,6 +347,28 @@ describe('useNarrationAvatarPipeline', () => {
     t.finishTts()
     await flushPromises()
     expect(t.avatars.generate.mutate).toHaveBeenCalledTimes(1)
+  })
+
+  it('writes guided notes before recording imported narration and retries incomplete notes', async () => {
+    const f = fakes({
+      slides: [{ id: 's0', index: 0, speaker_note: 'Original PowerPoint note.' }],
+      pendingGuidance: ['s0'],
+    })
+    f.narration.generateNotes.mutate.mockImplementationOnce((_v, cb) => cb?.onSuccess?.(f.presentation.value))
+    const { pipeline } = setup(f)
+    expect(pipeline.plan.value.notes).toBe(true)
+    pipeline.start()
+    await flushPromises()
+    expect(pipeline.failedPhase.value).toBe('notes')
+    expect(f.narration.startTts.mutate).not.toHaveBeenCalled()
+
+    f.narration.generateNotes.mutate.mockImplementationOnce((_v, cb) =>
+      cb?.onSuccess?.({ ...f.presentation.value, speaker_guidance: { pending_slide_ids: [] } }),
+    )
+    pipeline.retry()
+    await flushPromises()
+    expect(f.narration.generateNotes.mutate).toHaveBeenCalledTimes(2)
+    expect(f.narration.startTts.mutate).toHaveBeenCalledTimes(1)
   })
 
   it('reports a rejected mutation as a failed phase', async () => {

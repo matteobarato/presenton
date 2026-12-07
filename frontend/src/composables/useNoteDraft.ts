@@ -48,7 +48,12 @@ export function useNoteDraft(presentationId: Ref<string>, slide: Ref<Slide | nul
     pending = null
     const index = resolveIndex(job.key, job.fallbackIndex)
     try {
-      await updateSpeakerNotes(presentationId.value, [{ slide_index: index, speaker_note: job.note }])
+      const saved = await updateSpeakerNotes(presentationId.value, [{ slide_index: index, speaker_note: job.note }])
+      if (saved?.speaker_guidance) {
+        queryClient.setQueryData<Presentation>(presentationKeys.one(presentationId.value), (deck) =>
+          deck ? { ...deck, speaker_guidance: saved.speaker_guidance } : deck,
+        )
+      }
       if (failure.value?.key === job.key) failure.value = null
       if (!pending && slide.value && job.key === slideKey(slide.value)) dirty.value = draft.value !== job.note
     } catch (e) {

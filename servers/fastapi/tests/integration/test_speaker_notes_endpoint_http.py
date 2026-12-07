@@ -18,7 +18,7 @@ SMART_HTML = (
 )
 
 
-def _build_client(tmp_path):
+def _build_client(tmp_path, source=None):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'notes.db'}")
     session_maker = async_sessionmaker(engine, expire_on_commit=False)
     presentation_id = uuid.uuid4()
@@ -36,6 +36,7 @@ def _build_client(tmp_path):
                     n_slides=2,
                     language="English",
                     title="Annual Review",
+                    source=source,
                     layout=None,
                     fonts=None,
                     include_title_slide=True,
@@ -239,3 +240,51 @@ def test_speaker_notes_put_reports_a_missing_presentation_over_http(tmp_path):
         json={"notes": [{"slide_index": 0, "speaker_note": "x"}]},
     )
     assert response.status_code == 404
+
+
+def test_guided_import_uses_original_notes_and_retries_only_unfinished_slides(tmp_path, monkeypatch):
+    client, presentation_id = _build_client(tmp_path, source="pptx")
+    root = f"/api/v1/ppt/presentation/{presentation_id}"
+    guidance_url = f"{root}/narration/guidance"
+    monkeypatch.setattr(presentation_endpoint.TEMP_FILE_SERVICE, "base_dir", str(tmp_path))
+    source = tmp_path / "briefing.txt"
+    source.write_text("Rollout starts in September.", encoding="utf-8")
+    request = {
+        "text": "Emphasize the schedule.",
+        "file_paths": [str(source)],
+        "file_names": ["briefing.pdf"],
+    }
+    assert client.put(guidance_url, json={**request, "file_paths": ["/outside.txt"]}).status_code == 400
+    saved = client.put(guidance_url, json=request)
+    assert saved.status_code == 200
+    assert saved.json()["material"] == [{"name": "briefing.pdf", "characters": 28}]
+    assert len(saved.json()["pending_slide_ids"]) == 1
+    assert client.get(guidance_url).json() == saved.json()
+    assert client.put(guidance_url, json=request).json() == saved.json()
+    source.unlink()
+
+    calls = []
+
+    async def fake_notes(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            return {0: "Open on the revenue trend."}
+        return {1: "The rollout starts in September."}
+
+    monkeypatch.setattr(presentation_endpoint, "generate_speaker_notes", fake_notes)
+    first = client.post(f"{root}/speaker-notes").json()
+    assert first["speaker_guidance"] == saved.json()
+    assert calls[0]["indexes"] == [0, 1]
+    assert calls[0]["guidance"].source_notes == {1: "Existing closing note."}
+    assert "Rollout starts in September." in calls[0]["guidance"].references_for("Next steps")
+    retry = client.post(f"{root}/speaker-notes").json()
+    assert retry["speaker_guidance"]["pending_slide_ids"] == []
+    assert retry["slides"][1]["speaker_note"] == "The rollout starts in September."
+    assert calls[1]["indexes"] == [1]
+    assert client.post(f"{root}/speaker-notes").status_code == 200
+    assert len(calls) == 2
+
+    copy = client.post(f"{root}/duplicate").json()
+    client.post(f"/api/v1/ppt/presentation/{copy['id']}/speaker-notes", json={"regenerate": True})
+    assert calls[-1]["guidance"].source_notes == {1: "Existing closing note."}
+    assert client.put(guidance_url, json={}).json() is None
