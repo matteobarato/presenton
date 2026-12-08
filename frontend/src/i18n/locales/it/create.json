@@ -435,7 +435,9 @@
     "chooser": {
       "heading": "Parti dal tuo PowerPoint",
       "lede": "Carica la presentazione che hai già, poi scegli cosa tenere.",
-      "topicLink": "oppure parti da un argomento",
+      "chooseFile": "Scegli un file",
+      "fileHint": "Puoi anche trascinare qui un .pptx (fino a 100 MB).",
+      "topicLink": "oppure inizia da un argomento",
       "modesLabel": "Cosa prendere dal tuo PowerPoint",
       "continue": "Continua",
       "both": {

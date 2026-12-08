@@ -177,7 +177,11 @@ def test_check_async_task_status_uses_configured_public_url(monkeypatch):
     )
 
 
-def test_list_async_tasks_filters_and_orders_tasks():
+@pytest.mark.parametrize(
+    "task_types",
+    ["template.create", "presentation.video,presentation.export.pptx,presentation.export.pdf"],
+)
+def test_list_async_tasks_filters_and_orders_tasks(task_types):
     task = AsyncTaskModel(
         type="template.create",
         status="completed",
@@ -187,7 +191,7 @@ def test_list_async_tasks_filters_and_orders_tasks():
 
     response = asyncio.run(
         list_async_tasks(
-            task_type="template.create",
+            task_type=task_types,
             status="completed",
             created_at=datetime(2026, 6, 1, tzinfo=timezone.utc),
             created_at_from=None,
@@ -207,7 +211,8 @@ def test_list_async_tasks_filters_and_orders_tasks():
             compile_kwargs={"literal_binds": True},
         )
     )
-    assert "WHERE async_tasks.type = 'template.create'" in compiled
+    types = ", ".join(repr(task_type) for task_type in task_types.split(","))
+    assert f"WHERE async_tasks.type IN ({types})" in compiled
     assert "async_tasks.status = 'completed'" in compiled
     assert "async_tasks.created_at >= '2026-06-01 00:00:00.000000'" in compiled
     assert "async_tasks.created_at <= '2026-06-30 00:00:00.000000'" in compiled

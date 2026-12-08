@@ -435,7 +435,9 @@
     "chooser": {
       "heading": "Start from your PowerPoint",
       "lede": "Drop in the deck you already have, then choose what to keep from it.",
-      "topicLink": "or start from a topic",
+      "chooseFile": "Choose a file",
+      "fileHint": "You can also drop a .pptx here (up to 100 MB).",
+      "topicLink": "Start from a topic",
       "modesLabel": "What to take from your PowerPoint",
       "continue": "Continue",
       "both": {

@@ -45,8 +45,19 @@ export async function exportPresentation(id: string, export_as: FileExportFormat
   return { path: toDownloadUrl((res as { path: string }).path) }
 }
 
-export function listExportTasks(format: ExportFormat, limit: number, offset: number): Promise<AsyncTask[]> {
-  const type = format === 'mp4' ? 'presentation.video' : `presentation.export.${format}`
+const exportTaskTypes: Record<ExportFormat, string> = {
+  mp4: 'presentation.video',
+  pptx: 'presentation.export.pptx',
+  pdf: 'presentation.export.pdf',
+}
+export const exportFormats = ['mp4', 'pptx', 'pdf'] as const
+
+export function exportTaskFormat(type: string): ExportFormat | undefined {
+  return exportFormats.find((format) => exportTaskTypes[format] === type)
+}
+
+export function listExportTasks(format: ExportFormat | 'all', limit: number, offset: number): Promise<AsyncTask[]> {
+  const type = format === 'all' ? Object.values(exportTaskTypes).join(',') : exportTaskTypes[format]
   return unwrap(api.GET('/api/v1/async-tasks', {
     params: { query: { type, limit, offset } },
   }))

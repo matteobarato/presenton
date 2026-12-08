@@ -73,26 +73,29 @@ test.describe('mocked backend', () => {
     const exportApi: Record<string, Handler> = {
       'GET /api/v1/auth/status': (route) => json({ configured: true, authenticated: true, username: 'e2e', user_id: owner })(route),
       'GET /api/v1/async-tasks': (route) => {
-        const type = new URL(route.request().url()).searchParams.get('type')
-        const base = {
-          id: 'export-task', type,
-          created_at: '2026-11-05T10:00:00Z', updated_at: '2026-11-05T10:01:00Z',
-        }
+        const types = new URL(route.request().url()).searchParams.get('type')?.split(',') ?? []
         if (owner !== 'e2e-admin') return json([])(route)
-        switch (type) {
+        const rows: unknown[] = []
+        for (const type of types) {
+          const base = { id: type, type, created_at: '2026-11-05T10:00:00Z', updated_at: '2026-11-05T10:01:00Z' }
+          switch (type) {
           case 'presentation.export.pptx':
-            return json(pptxStatus ? [{ ...base, status: pptxStatus, data: {
+            if (pptxStatus) rows.push({ ...base, status: pptxStatus, data: {
               presentation_id: DECK_ID,
               path: pptxStatus === 'completed' ? '/app_data/exports/quarterly.pptx' : undefined,
-            } }] : [])(route)
+            } })
+            break
           case 'presentation.export.pdf':
-            return json(pdfFailed ? [{ ...base, status: 'error', data: { presentation_id: DECK_ID }, error: { detail: 'PDF renderer failed' } }] : [])(route)
+            if (pdfFailed) rows.push({ ...base, status: 'error', data: { presentation_id: DECK_ID }, error: { detail: 'PDF renderer failed' } })
+            break
           default:
             expect(type).toBe('presentation.video')
-            return json([{ ...base, status: videoCompleted ? 'completed' : 'pending',
+            rows.push({ ...base, status: videoCompleted ? 'completed' : 'pending',
               data: { presentation_id: DECK_ID, language: 'en', phase: 'encode', completed: 3, total: 4 },
-            }])(route)
+            })
+          }
         }
+        return json(rows)(route)
       },
       [`GET /api/v1/ppt/presentation/${DECK_ID}/narration/voice`]: json({ voice: null }),
       'GET /api/v1/ppt/presentation/speaker-notes/tts/voices': json([]),
@@ -121,10 +124,16 @@ test.describe('mocked backend', () => {
     await page.keyboard.press('Escape')
     await page.getByRole('link', { name: 'Exports', exact: true }).click()
 
-    const video = page.getByRole('table', { name: 'MP4 export history' })
+    const all = page.getByRole('table', { name: 'Export history', exact: true })
+    await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    for (const format of ['MP4', 'PPTX', 'PDF']) {
+      await expect(all.getByRole('cell', { name: format, exact: true })).toBeVisible()
+    }
+    await expect(all.locator('[data-slide-id]')).toHaveCount(3)
+    const video = all.getByRole('row').filter({ has: page.getByRole('cell', { name: 'MP4', exact: true }) })
     await expect(video).toContainText('Quarterly Review')
     await expect(video).toContainText('Encoding video · 75%')
-    const otherDevice = await browser.newPage({ baseURL: 'http://localhost:5173' })
+    const otherDevice = await browser.newPage({ baseURL: 'http://localhost:5173', viewport: { width: 390, height: 844 } })
     try {
       const otherUnexpected = await mockApi(otherDevice, exportApi)
       await otherDevice.goto('/exports')
@@ -149,6 +158,16 @@ test.describe('mocked backend', () => {
     } finally {
       finishPptx()
       await otherDevice.close()
+    }
+
+    owner = 'e2e-admin'
+    for (const format of ['pptx', 'pdf', 'mp4']) {
+      const row = all.getByRole('row').filter({ has: page.getByRole('cell', { name: format.toUpperCase(), exact: true }) })
+      await row.getByRole('link', { name: /Quarterly Review/ }).click()
+      await expect(page).toHaveURL(`/p/${DECK_ID}/create/export?format=${format}`)
+      await expect(page.getByTestId(`format-${format}`)).toHaveAttribute('aria-checked', 'true')
+      await expect(page.getByTestId(`export-${format}`)).toBeVisible()
+      await page.goBack()
     }
     expect(unexpected, 'API calls without a mock').toEqual([])
   })

@@ -26,7 +26,14 @@ beforeEach(() => {
 describe('StartChooser', () => {
   it('opens on the upload, with the topic path as a link and no mode cards yet', async () => {
     const { wrapper } = await mountChooser()
-    expect(wrapper.find('[data-testid="import-dropzone"]').exists()).toBe(true)
+    const upload = wrapper.get('button[data-testid="import-dropzone"]')
+    expect(upload.attributes('aria-label')).toBe('Choose a file')
+    expect(upload.text()).toContain('up to 100 MB')
+    const input = wrapper.get<HTMLInputElement>('[data-testid="import-file-input"]')
+    expect(input.classes()).toContain('hidden')
+    const openPicker = vi.spyOn(input.element, 'click')
+    await upload.trigger('click')
+    expect(openPicker).toHaveBeenCalledOnce()
     expect(wrapper.find('[data-testid="start-mode-both"]').exists()).toBe(false)
     await wrapper.get('[data-testid="start-choose-topic"]').trigger('click')
     expect(wrapper.emitted('choose')).toEqual([['topic']])

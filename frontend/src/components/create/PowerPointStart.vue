@@ -165,7 +165,7 @@ defineExpose({ focusDeck })
       <p v-if="start.error.value" role="alert" class="text-[12px] text-danger-text">{{ start.error.value }}</p>
     </section>
 
-    <ImportDropzone v-else :disabled="disabled" :error="start.error.value" @select="(f) => start.selectFile(f)" />
+    <ImportDropzone v-else :start="variant === 'start'" :disabled="disabled" :error="start.error.value" @select="(f) => start.selectFile(f)" />
 
     <LanguagePicker v-if="variant === 'import'" v-model="language" :disabled="disabled" :voices="voices" :hint="t('create.chips.languageHintImport')" />
 
