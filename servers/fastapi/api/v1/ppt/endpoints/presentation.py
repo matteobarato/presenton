@@ -95,7 +95,7 @@ from models.sql.presentation import PresentationModel, PresentationVersion
 from services.pptx_import.guards import ensure_not_imported
 from models.sql.template_v2 import TemplateV2
 from models.sql.async_task import AsyncTaskModel
-from utils.asset_directory_utils import get_images_directory
+from utils.asset_directory_utils import app_data_file_url, get_images_directory
 from utils.image_target import (
     enforce_media_targets,
     log_media_targets,
@@ -3021,12 +3021,38 @@ async def export_existing_presentation(
     if not presentation:
         raise HTTPException(404, "Presentation not found")
 
-    presentation_and_path = await export_presentation(
-        presentation.id,
-        presentation.title or str(uuid.uuid4()),
-        export_as,
-        cookie_header=build_export_cookie_header(request_http),
+    title = presentation.title
+    task_data = {"presentation_id": str(id), "title": title}
+    task = AsyncTaskModel(
+        type=f"presentation.export.{export_as}",
+        status=AsyncTaskStatus.PENDING,
+        data=task_data,
     )
+    sql_session.add(task)
+    await sql_session.commit()
+
+    try:
+        presentation_and_path = await export_presentation(
+            id,
+            title or str(uuid.uuid4()),
+            export_as,
+            cookie_header=build_export_cookie_header(request_http),
+        )
+    except (Exception, asyncio.CancelledError) as exc:
+        task.status = AsyncTaskStatus.ERROR
+        task.message = (
+            "Export interrupted"
+            if isinstance(exc, asyncio.CancelledError)
+            else "Export failed"
+        )
+        if isinstance(exc, HTTPException) and isinstance(exc.detail, str):
+            task.error = APIErrorModel.from_exception(exc).model_dump(mode="json")
+        await sql_session.commit()
+        raise
+
+    task.status = AsyncTaskStatus.COMPLETED
+    task.data = {**task_data, "path": app_data_file_url(presentation_and_path.path)}
+    await sql_session.commit()
 
     return PresentationPathAndEditPath(
         **presentation_and_path.model_dump(),

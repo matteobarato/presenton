@@ -25,6 +25,7 @@ export const router = createRouter({
     { path: '/p/:id', name: 'editor', component: () => import('@/views/EditorView.vue'), meta: { layout: 'app' } },
     { path: '/p/:id/present', name: 'present', component: () => import('@/views/PresentView.vue'), meta: { layout: 'bare' } },
     { path: '/templates', name: 'templates', component: () => import('@/views/TemplatesView.vue'), meta: { layout: 'app' } },
+    { path: '/exports', name: 'exports', component: () => import('@/views/ExportsView.vue'), meta: { layout: 'app' } },
     // The import is a dialog on the Templates page now; old links (and ?task=) still land on it.
     {
       path: '/templates/import',

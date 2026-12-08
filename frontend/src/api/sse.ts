@@ -1,5 +1,6 @@
 import { ApiError, extractApiErrorMessage } from './errors'
 import { guardedFetch, readErrorBody } from './client'
+import { beginAiActivity, type ActivityStatus } from './aiActivity'
 
 export type StreamEvent =
   | { type: 'status'; status: string }
@@ -62,22 +63,38 @@ export async function* readSse(
 
 /** POST/GET an SSE endpoint and yield the parsed `response` events. */
 export async function* streamEvents(path: string, init: RequestInit = {}): AsyncGenerator<StreamEvent> {
-  const response = await guardedFetch(path, { credentials: 'include', ...init })
-  if (!response.ok) {
-    const body = await readErrorBody(response)
-    throw new ApiError(
-      extractApiErrorMessage(body, response.statusText || 'Stream request failed', response.status),
-      response.status,
-      body,
-    )
-  }
-  if (!response.body) return
-  for await (const frame of readSse(response.body, init.signal ?? undefined)) {
-    if (frame.event !== 'response') continue
-    try {
-      yield JSON.parse(frame.data) as StreamEvent
-    } catch {
-      // Truncated or malformed payload: skip it rather than abort the stream.
+  const activity = beginAiActivity(path, init.method ?? 'GET', true)
+  let status: ActivityStatus = 'interrupted'
+  try {
+    const response = await guardedFetch(path, { credentials: 'include', ...init })
+    if (!response.ok) {
+      const body = await readErrorBody(response)
+      throw new ApiError(
+        extractApiErrorMessage(body, response.statusText || 'Stream request failed', response.status),
+        response.status,
+        body,
+      )
     }
+    if (!response.body) return
+    for await (const frame of readSse(response.body, init.signal ?? undefined)) {
+      if (frame.event !== 'response') continue
+      let event: StreamEvent
+      try {
+        event = JSON.parse(frame.data) as StreamEvent
+      } catch {
+        // Truncated or malformed payload: skip it rather than abort the stream.
+        continue
+      }
+      if (!event || typeof event !== 'object') continue
+      activity?.observeMetrics(event)
+      if (event.type === 'error') status = 'failed'
+      if ((event.type === 'complete' || event.type === 'closing') && status !== 'failed') status = 'completed'
+      yield event
+    }
+  } catch (error) {
+    if (!init.signal?.aborted) status = 'failed'
+    throw error
+  } finally {
+    activity?.finish(status)
   }
 }

@@ -1,0 +1,21 @@
+{
+  "nav": "Esportazioni",
+  "title": "Esportazioni",
+  "format": "Formato di esportazione",
+  "history": "Cronologia delle esportazioni {format}",
+  "refresh": "Aggiorna",
+  "loadFailed": "Impossibile caricare la cronologia delle esportazioni.",
+  "empty": "Nessuna esportazione {format}.",
+  "presentation": "Presentazione",
+  "started": "Avvio",
+  "status": "Stato",
+  "statusLabels": {
+    "pending": "In corso",
+    "completed": "Completata",
+    "error": "Non riuscita",
+    "unknown": "Stato non disponibile"
+  },
+  "download": "Scarica {format}",
+  "previous": "Precedente",
+  "page": "Pagina {page}"
+}

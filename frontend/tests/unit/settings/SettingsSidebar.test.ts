@@ -96,6 +96,7 @@ describe('SettingsSidebar admin sections', () => {
       expect.stringContaining('Web search'),
       'Users',
       'API keys',
+      'AI activity',
       'Account',
     ])
     expect(buttons[3]!.attributes('aria-current')).toBe('page')
@@ -104,13 +105,13 @@ describe('SettingsSidebar admin sections', () => {
   it('wraps the keyboard over the visible sections only', async () => {
     const w = mountSidebar(true, 'account', SETTINGS_SECTIONS)
     const tabs = w.findAll('[role="tab"]')
-    expect(tabs).toHaveLength(6)
-    await tabs[5]!.trigger('keydown', { key: 'ArrowLeft' })
-    expect(w.emitted('select')).toEqual([['api-keys']])
-    await w.setProps({ section: 'api-keys' })
+    expect(tabs).toHaveLength(7)
+    await tabs[6]!.trigger('keydown', { key: 'ArrowLeft' })
+    expect(w.emitted('select')).toEqual([['ai-activity']])
+    await w.setProps({ section: 'ai-activity' })
     w.emitted('select')!.splice(0)
-    await tabs[4]!.trigger('keydown', { key: 'End' })
+    await tabs[5]!.trigger('keydown', { key: 'End' })
     expect(w.emitted('select')).toEqual([['account']])
-    expect(document.activeElement).toBe(tabs[5]!.element)
+    expect(document.activeElement).toBe(tabs[6]!.element)
   })
 })

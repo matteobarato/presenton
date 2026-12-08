@@ -1,0 +1,149 @@
+<script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query'
+import { Download, RefreshCw } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+import { extractApiErrorMessage } from '@/api/errors'
+import { listExportTasks, readVideoExportProgress, toDownloadUrl, type ExportFormat } from '@/api/exports'
+import { listPresentations } from '@/api/presentations'
+import { deckTitle } from '@/components/library/deckMeta'
+import PageHeader from '@/components/shell/PageHeader.vue'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { useSessionStore } from '@/stores/session'
+
+const formats = ['mp4', 'pptx', 'pdf'] as const
+const format = ref<ExportFormat>('mp4')
+const session = useSessionStore()
+const scope = computed(() => session.user?.authDisabled ? 'local' : session.user?.id)
+const { t, locale } = useI18n()
+const page = ref(1)
+const pageSize = 25
+const offset = computed(() => (page.value - 1) * pageSize)
+watch([format, scope], () => { page.value = 1 }, { flush: 'sync' })
+
+const jobs = useQuery({
+  queryKey: () => ['export-tasks', scope.value, format.value, offset.value] as const,
+  queryFn: ({ queryKey }) => listExportTasks(queryKey[2], pageSize + 1, queryKey[3]),
+  enabled: () => Boolean(scope.value),
+  staleTime: 0,
+  refetchInterval: (query) => page.value === 1 || query.state.data?.some((task) => task.status === 'pending') ? 5000 : false,
+})
+const presentations = useQuery({
+  queryKey: () => ['export-presentations', scope.value],
+  queryFn: listPresentations,
+  enabled: () => Boolean(scope.value),
+})
+const titles = computed(() => new Map(presentations.data.value?.map((p) => [p.id, deckTitle(p)])))
+const hasNext = computed(() => (jobs.data.value?.length ?? 0) > pageSize)
+
+const rows = computed(() => {
+  return (jobs.data.value ?? []).slice(0, pageSize).map((task) => {
+    const data = task.data ?? {}
+    const status: keyof typeof statusVariants = task.status === 'pending' || task.status === 'completed' || task.status === 'error'
+      ? task.status
+      : 'unknown'
+    return {
+      id: task.id ?? task.created_at,
+      presentationId: typeof data.presentation_id === 'string' ? data.presentation_id : '',
+      title: typeof data.title === 'string' ? data.title : undefined,
+      createdAt: task.created_at,
+      status,
+      language: typeof data.language === 'string' ? data.language : undefined,
+      progress: status === 'pending' && format.value === 'mp4' ? readVideoExportProgress(task) : undefined,
+      error: status === 'error' ? extractApiErrorMessage(task.error, task.message || '') : undefined,
+      path: status === 'completed' && typeof data.path === 'string' ? downloadPath(data.path) : undefined,
+    }
+  })
+})
+
+const statusVariants = { pending: 'secondary', completed: 'default', error: 'destructive', unknown: 'outline' } as const
+const timeFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
+
+function displayTime(value: string) {
+  const timestamp = Date.parse(value)
+  return Number.isNaN(timestamp) ? '—' : timeFormat.value.format(timestamp)
+}
+
+function downloadPath(raw: string) {
+  const path = toDownloadUrl(raw)
+  return path.startsWith('/app_data/exports/') ? path : undefined
+}
+</script>
+
+<template>
+  <PageHeader :title="t('exports.nav')" />
+  <section class="workspace-card" aria-labelledby="export-jobs-title">
+    <h1 id="export-jobs-title" class="text-[30px] font-medium tracking-tight text-tx-e4ecf0 max-[760px]:text-[24px]">
+      {{ t('exports.title') }}
+    </h1>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+      <div role="group" :aria-label="t('exports.format')" class="inline-flex gap-1 rounded-card bg-field p-1">
+        <Button
+          v-for="item in formats"
+          :key="item"
+          size="sm"
+          :variant="format === item ? 'secondary' : 'ghost'"
+          :aria-pressed="format === item"
+          @click="format = item"
+        >
+          {{ item.toUpperCase() }}
+        </Button>
+      </div>
+      <Button v-if="scope" size="sm" variant="ghost" :disabled="jobs.isFetching.value" @click="jobs.refetch()">
+        <RefreshCw class="size-3.5" :class="{ 'motion-safe:animate-spin': jobs.isFetching.value }" aria-hidden="true" />
+        {{ t('exports.refresh') }}
+      </Button>
+    </div>
+
+    <p v-if="!scope || jobs.isError.value" role="alert" class="mt-4 text-sm text-danger-text">
+      {{ t('exports.loadFailed') }}
+    </p>
+    <p v-else-if="jobs.isPending.value" role="status" class="mt-4 text-sm text-muted">{{ t('common.actions.loading') }}</p>
+    <p v-else-if="!rows.length" role="status" class="mt-4 rounded-card border border-ov/10 px-4 py-8 text-center text-sm text-muted">
+      {{ t('exports.empty', { format: format.toUpperCase() }) }}
+    </p>
+
+    <div v-if="rows.length" class="mt-4 overflow-x-auto rounded-card border border-ov/10">
+      <table :aria-label="t('exports.history', { format: format.toUpperCase() })" class="w-full text-left text-xs">
+        <thead class="bg-ov/[0.03] text-muted">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">{{ t('exports.presentation') }}</th>
+            <th scope="col" class="px-4 py-3 font-medium">{{ t('exports.started') }}</th>
+            <th scope="col" class="px-4 py-3 font-medium">{{ t('exports.status') }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ov/10 border-t border-ov/10">
+          <tr v-for="job in rows" :key="job.id" class="align-top">
+            <th scope="row" class="min-w-32 px-4 py-3 font-medium text-strong">
+              <RouterLink v-if="titles.has(job.presentationId)" :to="{ name: 'editor', params: { id: job.presentationId } }" class="hover:text-accent hover:underline">
+                {{ titles.get(job.presentationId) }}
+              </RouterLink>
+              <span v-else>{{ job.title?.trim() || t('exports.presentation') }}</span>
+              <span v-if="job.language" class="mt-1 block font-normal text-muted">{{ job.language }}</span>
+            </th>
+            <td class="px-4 py-3 whitespace-nowrap text-muted"><time :datetime="job.createdAt">{{ displayTime(job.createdAt) }}</time></td>
+            <td class="min-w-36 px-4 py-3">
+              <Badge :variant="statusVariants[job.status]">{{ t(`exports.statusLabels.${job.status}`) }}</Badge>
+              <p v-if="job.progress" class="mt-1.5 text-muted">
+                {{ t(`editor.export.video.phases.${job.progress.phase}`) }}<template v-if="job.progress.percent !== null"> · {{ job.progress.percent }}%</template>
+              </p>
+              <p v-if="job.error" class="mt-1.5 max-w-[42ch] wrap-break-word text-muted">{{ job.error }}</p>
+              <a v-if="job.path" :href="job.path" download class="mt-1.5 flex w-fit items-center gap-1.5 text-accent hover:underline">
+                <Download class="size-3.5" aria-hidden="true" />{{ t('exports.download', { format: format.toUpperCase() }) }}
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-if="page > 1 || hasNext" class="mt-4 flex flex-wrap items-center justify-end gap-3">
+      <Button size="sm" variant="secondary" :disabled="page === 1" @click="page--">{{ t('exports.previous') }}</Button>
+      <span class="text-xs text-muted" aria-live="polite">{{ t('exports.page', { page }) }}</span>
+      <Button size="sm" variant="secondary" :disabled="!hasNext" @click="page++">{{ t('common.actions.next') }}</Button>
+    </div>
+  </section>
+</template>

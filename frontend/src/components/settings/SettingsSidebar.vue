@@ -16,6 +16,7 @@ const SECTION_KEYS: Record<SettingsSection, string> = {
   'web-search': 'settings.sidebar.sections.webSearch',
   users: 'settings.sidebar.sections.users',
   'api-keys': 'settings.sidebar.sections.apiKeys',
+  'ai-activity': 'settings.sidebar.sections.aiActivity',
   account: 'settings.sidebar.sections.account',
 }
 function sectionName(s: SettingsSection): string {

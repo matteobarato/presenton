@@ -5,6 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from api.v1.auth.context import reset_current_owner_id, set_current_owner_id
+from enums.async_task_status import AsyncTaskStatus
+from models.sql.async_task import AsyncTaskModel
 from models.sql.presentation import PresentationModel, PresentationVersion
 from models.sql.template_v2 import TemplateV2
 from models.sql.user import User
@@ -19,6 +21,7 @@ def test_owned_queries_are_isolated_and_only_default_templates_are_shared():
             await connection.run_sync(User.__table__.create)
             await connection.run_sync(PresentationModel.__table__.create)
             await connection.run_sync(TemplateV2.__table__.create)
+            await connection.run_sync(AsyncTaskModel.__table__.create)
 
         first_id, second_id = uuid.uuid4(), uuid.uuid4()
         async with session_maker() as session:
@@ -72,6 +75,18 @@ def test_owned_queries_are_isolated_and_only_default_templates_are_shared():
                         name="Second private",
                         is_default=False,
                     ),
+                    AsyncTaskModel(
+                        id="first-export",
+                        owner_id=first_id,
+                        type="presentation.export.pptx",
+                        status=AsyncTaskStatus.COMPLETED,
+                    ),
+                    AsyncTaskModel(
+                        id="second-export",
+                        owner_id=second_id,
+                        type="presentation.export.pptx",
+                        status=AsyncTaskStatus.PENDING,
+                    ),
                 ]
             )
             await session.commit()
@@ -83,11 +98,19 @@ def test_owned_queries_are_isolated_and_only_default_templates_are_shared():
                     await session.scalars(select(PresentationModel))
                 ).all()
                 templates = (await session.scalars(select(TemplateV2))).all()
+                exports = (
+                    await session.scalars(
+                        select(AsyncTaskModel).where(
+                            AsyncTaskModel.type == "presentation.export.pptx"
+                        )
+                    )
+                ).all()
         finally:
             reset_current_owner_id(context_token)
             await engine.dispose()
 
         assert [item.content for item in presentations] == ["first"]
         assert [item.id for item in templates] == ["shared"]
+        assert [item.id for item in exports] == ["first-export"]
 
     asyncio.run(run())

@@ -5,6 +5,8 @@ import type { AsyncTask } from './types'
 
 export type VideoRequest = components['schemas']['PresentationVideoRequest']
 export type VideoExport = components['schemas']['PresentationVideoResponse']
+export type FileExportFormat = 'pptx' | 'pdf'
+export type ExportFormat = FileExportFormat | 'mp4'
 
 /**
  * Turn whatever the backend returned for a file (absolute URL, absolute file-system
@@ -33,7 +35,7 @@ export function toDownloadUrl(raw: string): string {
   return p
 }
 
-export async function exportPresentation(id: string, export_as: 'pptx' | 'pdf'): Promise<{ path: string }> {
+export async function exportPresentation(id: string, export_as: FileExportFormat): Promise<{ path: string }> {
   const res = await unwrap(
     api.POST('/api/v1/ppt/presentation/{id}/export', {
       params: { path: { id } },
@@ -41,6 +43,25 @@ export async function exportPresentation(id: string, export_as: 'pptx' | 'pdf'):
     }),
   )
   return { path: toDownloadUrl((res as { path: string }).path) }
+}
+
+export function listExportTasks(format: ExportFormat, limit: number, offset: number): Promise<AsyncTask[]> {
+  const type = format === 'mp4' ? 'presentation.video' : `presentation.export.${format}`
+  return unwrap(api.GET('/api/v1/async-tasks', {
+    params: { query: { type, limit, offset } },
+  }))
+}
+
+const VIDEO_PHASES = ['queued', 'animation-plan', 'narration', 'render', 'animate', 'encode']
+
+export function readVideoExportProgress(task?: AsyncTask | null) {
+  const { phase, completed, total } = task?.data ?? {}
+  return {
+    phase: typeof phase === 'string' && VIDEO_PHASES.includes(phase) ? phase : 'working',
+    percent: typeof total === 'number' && total > 0 && typeof completed === 'number' && Number.isFinite(completed)
+      ? Math.min(100, Math.max(0, Math.round((completed / total) * 100)))
+      : null,
+  }
 }
 
 export function startVideoExport(id: string, req: VideoRequest): Promise<AsyncTask> {

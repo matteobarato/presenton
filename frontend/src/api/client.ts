@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import createClient from 'openapi-fetch'
 import type { paths } from './schema'
+import { beginAiActivity } from './aiActivity'
 import { ApiError, BackendUnreachableError, extractApiErrorMessage } from './errors'
 
 export const backendStatus = ref<'ok' | 'unreachable'>('ok')
@@ -15,10 +16,13 @@ export function setUnauthorizedHandler(fn: () => void): void {
  * reports 401s. Resolves `fetch` at call time so it can be swapped in tests.
  */
 export async function guardedFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const request = typeof input === 'string' || input instanceof URL ? null : input
+  const activity = beginAiActivity(request?.url ?? String(input), init?.method ?? request?.method ?? 'GET', false)
   let response: Response
   try {
     response = await globalThis.fetch(input, init)
   } catch (e) {
+    activity?.finish((init?.signal ?? request?.signal)?.aborted ? 'interrupted' : 'failed')
     if (e instanceof TypeError) {
       backendStatus.value = 'unreachable'
       throw new BackendUnreachableError()
@@ -28,6 +32,7 @@ export async function guardedFetch(input: RequestInfo | URL, init?: RequestInit)
   // 502/503/504 come from the gateway when FastAPI is down: still unreachable.
   // The response is returned so callers raise an ApiError carrying any body.
   backendStatus.value = [502, 503, 504].includes(response.status) ? 'unreachable' : 'ok'
+  if (activity) activity.finish(response.ok ? (activity.queued ? 'submitted' : 'completed') : 'failed')
   if (response.status === 401) onUnauthorized()
   return response
 }

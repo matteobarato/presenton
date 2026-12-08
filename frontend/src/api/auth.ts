@@ -1,6 +1,7 @@
 import { requestJson } from './client'
 
 export interface AuthUser {
+  id?: string
   username: string
   role?: string
   /**
@@ -22,6 +23,7 @@ interface AuthStatusPayload {
   authenticated?: boolean
   username?: string | null
   user_id?: string | null
+  id?: string | null
   role?: string | null
 }
 
@@ -29,9 +31,15 @@ function toAuthStatus(raw: AuthStatusPayload): AuthStatus {
   const authenticated = Boolean(raw.authenticated)
   // `/status` always sends `user_id` for a real account; only the DISABLE_AUTH stub sends null.
   const authDisabled = authenticated && 'user_id' in raw && raw.user_id == null
+  const id = raw.user_id ?? raw.id
   const user =
     authenticated && raw.username
-      ? { username: raw.username, ...(raw.role ? { role: raw.role } : {}), ...(authDisabled ? { authDisabled: true } : {}) }
+      ? {
+          username: raw.username,
+          ...(id ? { id } : {}),
+          ...(raw.role ? { role: raw.role } : {}),
+          ...(authDisabled ? { authDisabled: true } : {}),
+        }
       : null
   return { setupRequired: raw.configured === false, authenticated, user }
 }

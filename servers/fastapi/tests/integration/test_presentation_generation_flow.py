@@ -1453,7 +1453,13 @@ def test_derive_presentation_hydrates_template_slide_ui():
     assert title_element["runs"][0]["text"] == "Derived headline"
 
 
-def test_export_existing_presentation_returns_path_without_regenerating():
+@pytest.mark.parametrize("export_format", ["pptx", "pdf"])
+@pytest.mark.parametrize(
+    "failure", [None, HTTPException(500, "Renderer failed"), asyncio.CancelledError()]
+)
+def test_export_existing_presentation_tracks_job(
+    export_format, failure, monkeypatch, tmp_path
+):
     """A presentation that already exists can be exported on its own.
 
     Regression cover for the gap this endpoint closes: export used to happen
@@ -1474,27 +1480,47 @@ def test_export_existing_presentation_returns_path_without_regenerating():
         title="Existing deck",
     )
     session = FakeAsyncSession(get_results={presentation_id: presentation})
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    path = str(tmp_path / "exports" / f"deck.{export_format}")
 
-    with patch.object(
-        presentation_endpoint,
-        "export_presentation",
-        new=_fake_export_presentation,
-    ):
-        response = _run(
-            presentation_endpoint.export_existing_presentation(
-                id=presentation_id,
-                request_http=FakeRequest(),
-                export_as="pptx",
-                sql_session=session,
-            )
+    async def render(presentation_id, *_args, **_kwargs):
+        [job] = session.added
+        assert isinstance(job, AsyncTaskModel)
+        assert job.type == f"presentation.export.{export_format}"
+        assert session.commit_count == 1
+        assert job.status == AsyncTaskStatus.PENDING
+        if failure is not None:
+            raise failure
+        return PresentationAndPath(presentation_id=presentation_id, path=path)
+
+    with patch.object(presentation_endpoint, "export_presentation", new=render):
+        export = presentation_endpoint.export_existing_presentation(
+            id=presentation_id,
+            request_http=FakeRequest(),
+            export_as=export_format,
+            sql_session=session,
         )
+        if failure is None:
+            response = _run(export)
+            assert response.presentation_id == presentation_id
+            assert response.path == path
+            assert response.edit_path == f"/presentation?id={presentation_id}"
+        else:
+            with pytest.raises(type(failure)):
+                _run(export)
 
-    assert response.presentation_id == presentation_id
-    assert response.path == "/tmp/generated/deck.pptx"
-    assert response.edit_path == f"/presentation?id={presentation_id}"
-    # Nothing may be mutated or re-created — this only exports what exists.
-    assert session.added == []
-    assert session.commit_count == 0
+    [job] = session.added
+    assert session.commit_count == 2
+    assert job.data["presentation_id"] == str(presentation_id)
+    assert job.data["title"] == "Existing deck"
+    if failure is None:
+        assert job.status == AsyncTaskStatus.COMPLETED
+        assert job.data["path"].endswith(f"/app_data/exports/deck.{export_format}")
+    else:
+        assert job.status == AsyncTaskStatus.ERROR
+        assert "path" not in job.data
+        if isinstance(failure, HTTPException):
+            assert job.error["detail"] == failure.detail
 
 
 def test_export_existing_presentation_404s_for_unknown_id():
