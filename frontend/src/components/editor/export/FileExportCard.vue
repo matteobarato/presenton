@@ -3,10 +3,10 @@ import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { Check, Download, Loader2 } from 'lucide-vue-next'
 import { extractApiErrorMessage } from '@/api/errors'
-import { exportPresentation } from '@/api/exports'
+import { exportPresentation, type FileExportFormat } from '@/api/exports'
 import { Button } from '@/components/ui/button'
 
-const props = defineProps<{ presentationId: string; format: 'pptx' | 'pdf'; busy: boolean }>()
+const props = defineProps<{ presentationId: string; format: FileExportFormat; busy: boolean }>()
 const emit = defineEmits<{ (e: 'running', value: boolean): void }>()
 const { t } = useI18n()
 

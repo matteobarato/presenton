@@ -323,6 +323,11 @@
     "planning": "Planning animations for every slide…",
     "motionLabel": "Deck animation planning",
     "lightbox": {
+      "regenerate": "Regenerate slide",
+      "regenerating": "Regenerating…",
+      "regenerated": "Slide {n} regenerated",
+      "failed": "Slide regeneration failed",
+      "imported": "This slide was imported from PowerPoint. Use the editor to change it.",
       "title": "{title} — slide {n}",
       "description": "Slide preview. Use the arrow keys to move between slides.",
       "previous": "Previous slide",
@@ -430,7 +435,9 @@
     "chooser": {
       "heading": "Start from your PowerPoint",
       "lede": "Drop in the deck you already have, then choose what to keep from it.",
-      "topicLink": "or start from a topic",
+      "chooseFile": "Choose a file",
+      "fileHint": "You can also drop a .pptx here (up to 100 MB).",
+      "topicLink": "Start from a topic",
       "modesLabel": "What to take from your PowerPoint",
       "continue": "Continue",
       "both": {

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, watch, type Component } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import AccountSection from '@/components/settings/AccountSection.vue'
+import AiActivitySection from '@/components/settings/AiActivitySection.vue'
 import ApiKeysSection from '@/components/settings/ApiKeysSection.vue'
 import ImagesSection from '@/components/settings/ImagesSection.vue'
 import ReadOnlySummary from '@/components/settings/ReadOnlySummary.vue'
@@ -27,6 +28,7 @@ const SECTION_KEYS: Record<SettingsSection, string> = {
   'web-search': 'webSearch',
   users: 'users',
   'api-keys': 'apiKeys',
+  'ai-activity': 'aiActivity',
   account: 'account',
 }
 const EDITORS: Record<ProviderSection, Component> = {
@@ -48,8 +50,7 @@ const section = computed<SettingsSection>(() => {
   const value = String(route.params.section)
   return (sections.value as string[]).includes(value) ? (value as SettingsSection) : defaultSettingsSection(isAdmin.value)
 })
-// Users, API keys and Account don't depend on the provider settings load, so they render
-// even while it is loading, failed, or locked (CAN_CHANGE_KEYS=false).
+// Standalone sections render while provider settings are loading, failing, or locked.
 const standalone = computed(() => !isProviderSection(section.value))
 
 // A non-admin who lands on a provider or Users URL is sent to Account.
@@ -135,6 +136,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnOnUnload))
         </h2>
         <UsersSection v-if="section === 'users'" />
         <ApiKeysSection v-else-if="section === 'api-keys'" :scope="isAdmin ? 'all' : 'mine'" />
+        <AiActivitySection v-else-if="section === 'ai-activity'" />
         <AccountSection v-else @sign-out="onSignOut" />
       </div>
     </div>

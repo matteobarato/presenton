@@ -3,6 +3,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { nextTick, ref, type Ref } from 'vue'
 import type { Presentation } from '@/api/types'
+import { queryClient } from '@/api/query'
+import { presentationKeys } from '@/api/presentations'
 import PreviewStep from '@/components/create/steps/PreviewStep.vue'
 
 const mocks = vi.hoisted(() => ({
@@ -180,6 +182,34 @@ describe('PreviewStep', () => {
     await flushPromises()
     const shown = document.body.querySelector('[role="dialog"] [data-testid="slide-view"]')
     expect(shown?.getAttribute('data-video-src')).toBe('/app_data/videos/s1.mp4')
+  })
+
+  it('regenerates only the open slide and updates that slide in the deck', async () => {
+    const original = deck([slide(0), slide(1), slide(2)])
+    const replacement = { ...original.slides[1], content: { title: 'Replacement' } }
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(replacement))
+    const key = presentationKeys.one(original.id)
+    queryClient.setQueryData(key, original)
+    try {
+      const { wrapper } = await mountStep('/p/p1/create/preview', original)
+      await wrapper.get('button[aria-label="Open slide 2"]').trigger('click')
+      await flushPromises()
+      const action = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button'))
+        .find((el) => el.textContent?.includes('Regenerate slide'))
+      expect(action).toBeDefined()
+      action!.click()
+      await flushPromises()
+      expect(fetch).toHaveBeenCalledTimes(1)
+      const request = fetch.mock.calls[0]![0] as Request
+      expect(new URL(request.url).pathname).toBe('/api/v1/ppt/presentation/p1/slides/s1/regenerate')
+      expect(queryClient.getQueryData<Presentation>(key)?.slides).toEqual([
+        original.slides[0], replacement, original.slides[2],
+      ])
+      wrapper.unmount()
+    } finally {
+      fetch.mockRestore()
+      queryClient.removeQueries({ queryKey: key })
+    }
   })
 
   it('lightbox navigates with arrow keys', async () => {

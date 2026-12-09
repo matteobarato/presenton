@@ -108,6 +108,7 @@ describe('SettingsView', () => {
       expect.stringContaining('Web search'),
       'Users',
       'API keys',
+      'AI activity',
       expect.stringContaining('Account'),
     ])
     expect(w.text()).toContain('OpenAI (gpt-4.1)')
@@ -193,12 +194,12 @@ describe('SettingsView', () => {
     expect(router.currentRoute.value.params.section).toBe('text')
   })
 
-  it('shows a non-admin only API keys and Account: no provider choices', async () => {
+  it('shows a non-admin API keys, AI activity, and Account', async () => {
     signIn('member', { LLM: 'openai', OPENAI_MODEL: 'gpt-4.1' })
     const w = await mountAt('/settings/text')
     await flushPromises()
     expect(router.currentRoute.value.params.section).toBe('account')
-    expect(w.findAll(SIDEBAR_ITEMS).map((t) => t.text())).toEqual(['API keys', 'Account'])
+    expect(w.findAll(SIDEBAR_ITEMS).map((t) => t.text())).toEqual(['API keys', 'AI activity', 'Account'])
     expect(w.text()).not.toContain('OpenAI (gpt-4.1)')
     expect(w.text()).toContain('Change password')
     expect(getProviderSettings).not.toHaveBeenCalled()

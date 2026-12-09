@@ -1439,6 +1439,23 @@ export interface paths {
         patch: operations["update_presentation_api_v1_ppt_presentation_update_patch"];
         trace?: never;
     };
+    "/api/v1/ppt/presentation/{id}/slides/{slide_id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Regenerate Presentation Slide */
+        post: operations["regenerate_presentation_slide_api_v1_ppt_presentation__id__slides__slide_id__regenerate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ppt/presentation/slide_update": {
         parameters: {
             query?: never;
@@ -8465,6 +8482,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresentationWithSlides"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    regenerate_presentation_slide_api_v1_ppt_presentation__id__slides__slide_id__regenerate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                slide_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlideModel-Output"];
                 };
             };
             /** @description Validation Error */

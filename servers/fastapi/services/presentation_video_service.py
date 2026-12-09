@@ -27,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import inspect
+import json
 import logging
 import math
 import os
@@ -108,8 +109,10 @@ from utils.speaker_indicator import (
 from utils.video_actors import (
     ActorSegment,
     ActorSpan,
+    AvatarMotionClip,
     actor_input_args,
     actor_overlay_filters,
+    fit_filter,
     plan_actor_segments,
     scale_box,
     scale_radius,
@@ -282,6 +285,7 @@ class SlideTiming:
     avatar_radius: float = 0.0
     # How many of the slide's top-level items are layered over the avatar.
     avatar_layers_above: int = 0
+    avatar_animation_tweens: Optional[list[dict[str, Any]]] = None
 
 
 @dataclass
@@ -400,6 +404,11 @@ def compute_video_source_hash(
     lines.append(f"lead_out_seconds={options.lead_out_seconds!r}")
     if options.animate:
         lines.append("animate=1")
+        for timing in timings:
+            if _slide_actor(timing) == "video" and timing.avatar_animation_tweens:
+                # The Motion plan can change without changing the avatar file.
+                plan = json.dumps(timing.avatar_animation_tweens, sort_keys=True, separators=(",", ":"))
+                lines.append(f"avatar-motion:{timing.slide_index}={plan}")
     if options.speaker_indicator:
         lines.append("speaker_indicator=1")
     lines.append(f"crossfade_seconds={options.crossfade_seconds!r}")
@@ -717,6 +726,7 @@ def _actor_segments(
     timings: Sequence[SlideTiming],
     options: VideoRenderOptions,
     speaker_indicator: Optional[SpeakerIndicatorFrames],
+    avatar_motion: Optional[dict[int, AvatarMotionClip]] = None,
 ) -> list[ActorSegment]:
     """The presenter's overlays: every avatar, and the bubble when it is drawn."""
     frames = slide_frames(
@@ -725,7 +735,7 @@ def _actor_segments(
     )
     lead_in_frames = round(options.lead_in_seconds * options.fps)
     spans: list[ActorSpan] = []
-    for timing, (start, count) in zip(timings, frames):
+    for position, (timing, (start, count)) in enumerate(zip(timings, frames)):
         actor = _slide_actor(timing)
         if actor == "video" and timing.avatar_path and timing.avatar_box:
             box = scale_box(timing.avatar_box, options.width, options.height)
@@ -739,6 +749,7 @@ def _actor_segments(
                     fit=timing.avatar_fit,
                     lead_in_frames=lead_in_frames,
                     radius=scale_radius(timing.avatar_radius, box, options.width),
+                    motion=(avatar_motion or {}).get(position),
                 )
             )
         elif actor == "voice" and speaker_indicator is not None:
@@ -988,6 +999,7 @@ def build_animated_ffmpeg_args(
     speaker_indicator: Optional[SpeakerIndicatorFrames] = None,
     over_avatar_clip: Optional[str] = None,
     over_avatar_slots: Optional[dict[int, tuple[int, int]]] = None,
+    avatar_motion: Optional[dict[int, AvatarMotionClip]] = None,
 ) -> list[str]:
     """Build the ffmpeg invocation that turns the entrance clip into the video.
 
@@ -1044,7 +1056,7 @@ def build_animated_ffmpeg_args(
     if soft_subtitles:
         subtitle_input_index = audio_input_start + len(timings)
         args.extend(["-i", vtt_path])
-    actor_segments = _actor_segments(timings, options, speaker_indicator)
+    actor_segments = _actor_segments(timings, options, speaker_indicator, avatar_motion)
     actor_input_index = _add_actor_inputs(
         args, actor_segments, speaker_indicator, options
     )
@@ -1272,6 +1284,7 @@ class AnimatedRender:
     over_avatar_slots: dict[int, tuple[int, int]] = field(default_factory=dict)
     # Why slides that should have been layered were not.
     over_avatar_failure: Optional[str] = None
+    avatar_motion: dict[int, AvatarMotionClip] = field(default_factory=dict)
 
 
 def _layered_positions(timings: Sequence[SlideTiming]) -> list[int]:
@@ -1432,6 +1445,92 @@ async def _render_over_avatar_clip(
     return clip_path, slots
 
 
+async def _render_avatar_motion_clip(
+    *,
+    composed: Sequence[dict[str, Any]],
+    segments: Sequence[AnimatedSegment],
+    timings: Sequence[SlideTiming],
+    tweens: Sequence[Sequence[SlideTween]],
+    options: VideoRenderOptions,
+    tmp_dir: str,
+) -> dict[int, AvatarMotionClip]:
+    project_dir = os.path.join(tmp_dir, "hyperframes-avatar-motion")
+    clip_path = os.path.join(tmp_dir, "animated-avatar.mov")
+    motion: dict[int, AvatarMotionClip] = {}
+    html: list[str] = []
+    clip_segments: list[AnimatedSegment] = []
+    clip_tweens: list[list[SlideTween]] = []
+    clip_start = 0
+    fps = options.fps
+    lead = round(options.lead_in_seconds * fps)
+    scale = options.width / SLIDE_WIDTH
+    for position, (timing, entry, segment, plan) in enumerate(
+        zip(timings, composed, segments, tweens)
+    ):
+        if _slide_actor(timing) != "video" or not timing.avatar_path or not timing.avatar_box:
+            continue
+        target = next(
+            (element for element in entry.get("elements") or [] if element.get("kind") == "video"),
+            None,
+        )
+        if target is None:
+            continue
+        tween = next((item for item in plan if item.target == target["id"]), None)
+        if tween is None or not tween.from_values:
+            continue
+
+        # Stop just before the first neutral frame and let the normal actor
+        # filter continue from there, on the same FPS grid and audio lead-in.
+        frames = max(1, min(segment.frames, math.ceil(tween.end_seconds * fps - 1e-9)))
+        x, y, width, height = box = scale_box(timing.avatar_box, options.width, options.height)
+        radius = scale_radius(timing.avatar_radius, box, options.width)
+        media = f"avatar-{position}.mp4"
+        os.makedirs(project_dir, exist_ok=True)
+        await run_ffmpeg([
+            "-threads", "1", "-i", timing.avatar_path, "-an", "-filter_threads", "1",
+            "-vf", (
+                f"setpts=PTS-STARTPTS,fps={fps},{fit_filter(timing.avatar_fit, width, height)},"
+                f"tpad=start={lead}:start_mode=clone:stop={frames}:stop_mode=clone,"
+                f"trim=end_frame={frames},format=yuv420p"
+            ),
+            "-c:v", "libx264", "-threads", "1", "-crf", "12",
+            os.path.join(project_dir, media),
+        ])
+
+        pivot = target["box"]
+        origin_x = pivot["x"] + (pivot["width"] or 0) / 2
+        origin_y = pivot["y"] + (pivot["height"] or 0) / 2
+        # The media starts on the same frame as the tween. The small
+        # negative offset avoids a float comparison excluding the first frame.
+        start = max(0.0, (clip_start - 0.01) / fps)
+        html.append(
+            f'<div data-hf-el="{tween.target}" style="position:absolute;inset:0;'
+            f'transform-origin:{origin_x:g}px {origin_y:g}px">'
+            f'<video id="avatar-{position}" class="clip" src="{media}" muted playsinline '
+            f'data-start="{start:.8f}" data-duration="{frames / fps:.8f}" '
+            f'data-track-index="1" data-volume="0" '
+            f'style="position:absolute;left:{x / scale:g}px;top:{y / scale:g}px;'
+            f'width:{width / scale:g}px;height:{height / scale:g}px;'
+            f'border-radius:{radius / scale:g}px;object-fit:cover"></video></div>'
+        )
+        clip_segments.append(replace(segment, clip_start_frame=clip_start, clip_frames=frames))
+        clip_tweens.append([tween])
+        motion[position] = AvatarMotionClip(clip_path, clip_start, frames)
+        clip_start += frames
+
+    if motion:
+        write_hyperframes_project(
+            project_dir,
+            build_composition_slides(clip_segments, html, clip_tweens, fps),
+            width=options.width,
+            height=options.height,
+            gsap_path=str(gsap_script_path()),
+            transparent=True,
+        )
+        await render_hyperframes_project(project_dir, clip_path, fps=fps, output_format="mov")
+    return motion
+
+
 async def _render_animated_clip(
     *,
     sql_session: AsyncSession,
@@ -1514,6 +1613,18 @@ async def _render_animated_clip(
 
     segments = plan_animated_segments(timings, entrance, options.fps)
     chart_scripts = composition.get("chart_scripts") or None
+    try:
+        avatar_motion = await _render_avatar_motion_clip(
+            composed=composed,
+            segments=segments,
+            timings=timings,
+            tweens=tweens,
+            options=options,
+            tmp_dir=tmp_dir,
+        )
+    except (FFmpegRuntimeError, HyperFramesRenderError, HyperFramesUnavailableError) as exc:
+        LOGGER.warning("Could not render avatar entrance: %s", getattr(exc, "stderr_tail", ""))
+        raise AnimatedVideoUnavailableError(f"Could not render avatar entrance: {exc}") from exc
 
     layers = {
         position: parts
@@ -1536,6 +1647,8 @@ async def _render_animated_clip(
                 tmp_dir=tmp_dir,
             )
         except AvatarLayersUnavailableError as exc:
+            if avatar_motion.keys() & layers.keys():
+                raise AnimatedVideoUnavailableError(str(exc)) from exc
             LOGGER.warning(
                 "Avatar layers unavailable for %s, drawing avatars on top: %s",
                 presentation.id,
@@ -1577,6 +1690,7 @@ async def _render_animated_clip(
         over_avatar_clip=over_clip,
         over_avatar_slots=over_slots,
         over_avatar_failure=over_failure,
+        avatar_motion=avatar_motion,
     )
 
 
@@ -1643,6 +1757,7 @@ def _timing_presenter(
             "avatar_fit": AVATAR_FIT,
             "avatar_radius": avatar_border_radius(slide),
             "avatar_layers_above": items_above_video_placeholder(slide.ui),
+            "avatar_animation_tweens": slide.animation.get("tweens") if isinstance(slide.animation, dict) else None,
         }
     return {"actor": "voice" if audio_path else "none"}
 
@@ -2044,6 +2159,7 @@ async def generate_presentation_video(
                     speaker_indicator=speaker_indicator,
                     over_avatar_clip=animated_render.over_avatar_clip,
                     over_avatar_slots=animated_render.over_avatar_slots,
+                    avatar_motion=animated_render.avatar_motion,
                 )
             else:
                 ffmpeg_args = build_ffmpeg_args(

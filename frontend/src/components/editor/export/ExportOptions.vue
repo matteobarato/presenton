@@ -1,21 +1,25 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, reactive, ref, type Component } from 'vue'
+import { computed, reactive, ref, watch, type Component } from 'vue'
 import { FileText, Film, Presentation as PresentationIcon } from 'lucide-vue-next'
+import type { ExportFormat } from '@/api/exports'
 import type { Presentation } from '@/api/types'
 import FileExportCard from './FileExportCard.vue'
 import VideoExportCard from './VideoExportCard.vue'
 
 /** `videoNote` is a hint shown above the video export's options (the wizard says what narration is still missing). */
-defineProps<{ presentationId: string; presentation: Presentation; videoNote?: string }>()
+const props = withDefaults(
+  defineProps<{ presentationId: string; presentation: Presentation; videoNote?: string; initialFormat?: ExportFormat }>(),
+  { initialFormat: 'pptx' },
+)
 
-type Format = 'pptx' | 'pdf' | 'mp4'
-const formats: { id: Format; icon: Component }[] = [
+const formats: { id: ExportFormat; icon: Component }[] = [
   { id: 'pptx', icon: PresentationIcon },
   { id: 'pdf', icon: FileText },
   { id: 'mp4', icon: Film },
 ]
-const format = ref<Format>('pptx')
+const format = ref(props.initialFormat)
+watch(() => props.initialFormat, (initialFormat) => { format.value = initialFormat })
 
 const running = reactive({ pptx: false, pdf: false })
 const anyRunning = computed(() => running.pptx || running.pdf)

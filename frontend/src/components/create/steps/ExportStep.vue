@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
+import { exportFormats } from '@/api/exports'
 import { isTemplateHidden, saveTemplate, templatesKey } from '@/api/templates'
 import { readDeckLook } from '@/composables/useDeckLook'
 import { describeError } from '@/components/create/wizard/errorCopy'
@@ -21,6 +22,7 @@ const { t } = useI18n()
 const props = defineProps<{ presentation: Presentation; progress: DeckProgress }>()
 
 const route = useRoute()
+const initialFormat = computed(() => exportFormats.find((format) => format === route.query.format))
 const id = computed(() => props.presentation.id)
 const heading = computed(() =>
   t('create.export.heading', { title: props.presentation.title?.trim() || t('create.export.headingFallback'), count: props.presentation.slides.length }, props.presentation.slides.length),
@@ -97,7 +99,7 @@ async function saveLook() {
       <span class="text-tx-c9b99f">{{ t('create.export.canExportNow') }}</span>
     </p>
     <section class="rounded-card border border-ov/[0.06] bg-ov/[0.015] p-4">
-      <ExportOptions :presentation-id="id" :presentation="presentation" :video-note="videoNote" />
+      <ExportOptions :presentation-id="id" :presentation="presentation" :video-note="videoNote" :initial-format="initialFormat" />
     </section>
     <div v-if="lookState !== 'none'" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-tx-9aabb4">
       <span v-if="lookState === 'saved'" role="status" data-testid="look-saved">{{ t('create.export.lookSaved') }}</span>

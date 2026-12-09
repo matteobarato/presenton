@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
 import type { Presentation, Slide } from '@/api/types'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import SlideView from '@/render/SlideView.vue'
@@ -12,6 +13,9 @@ const { t } = useI18n()
  * `closed` fires when the dialog would restore focus, so the caller can return it to the thumb that opened it.
  */
 const props = defineProps<{
+  imported: boolean
+  regenerationDisabled: boolean
+  regenerating: string | null
   slides: Slide[]
   theme?: Presentation['theme']
   fonts?: Presentation['fonts']
@@ -20,7 +24,7 @@ const props = defineProps<{
   videoSrcFor?: (slideId: string | null | undefined) => string | null
 }>()
 const index = defineModel<number | null>('index', { required: true })
-const emit = defineEmits<{ closed: [] }>()
+const emit = defineEmits<{ closed: []; regenerate: [slideId: string] }>()
 
 const open = computed(() => index.value !== null)
 const current = computed(() => (index.value === null ? undefined : props.slides[index.value]))
@@ -62,7 +66,7 @@ function onCloseAutoFocus(e: Event) {
         <div class="overflow-hidden rounded-[9px] bg-sx-101416">
           <SlideView v-if="current" :key="current.id ?? index ?? 0" :slide="current" :theme="theme" :fonts="fonts" :video-src="videoSrcFor?.(current.id) ?? null" fit="width" />
         </div>
-        <div class="mt-3 flex items-center justify-center gap-4 text-[12px] text-tx-9eb7c7 tabular-nums">
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-[12px] text-tx-9eb7c7 tabular-nums">
           <button
             type="button"
             :aria-label="t('create.preview.lightbox.previous')"
@@ -82,6 +86,17 @@ function onCloseAutoFocus(e: Event) {
           >
             <ChevronRight class="size-5" aria-hidden="true" />
           </button>
+          <Button
+            v-if="!imported && current?.id"
+            variant="outline"
+            size="sm"
+            :disabled="regenerationDisabled || !!regenerating"
+            @click="emit('regenerate', current.id)"
+          >
+            <RefreshCw class="size-4" :class="regenerating === current.id && 'animate-spin motion-reduce:animate-none'" aria-hidden="true" />
+            {{ t(regenerating === current.id ? 'create.preview.lightbox.regenerating' : 'create.preview.lightbox.regenerate') }}
+          </Button>
+          <span v-if="imported">{{ t('create.preview.lightbox.imported') }}</span>
         </div>
       </div>
     </DialogContent>

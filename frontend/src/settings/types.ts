@@ -167,17 +167,17 @@ export const OAUTH_MANAGED_FIELDS: readonly string[] = [
 export type ProviderSection = 'text' | 'images' | 'web-search'
 /** Account-management sections. `users` is admin-only; `api-keys` is every key for admins, your own for members. */
 export type AdminSection = 'users' | 'api-keys'
-export type SettingsSection = ProviderSection | AdminSection | 'account'
+export type SettingsSection = ProviderSection | AdminSection | 'ai-activity' | 'account'
 
 export const PROVIDER_SECTIONS: ProviderSection[] = ['text', 'images', 'web-search']
 export const ADMIN_SECTIONS: AdminSection[] = ['users', 'api-keys']
 /** Every routable section. Which ones a viewer sees is decided by `visibleSettingsSections`. */
-export const SETTINGS_SECTIONS: SettingsSection[] = [...PROVIDER_SECTIONS, ...ADMIN_SECTIONS, 'account']
+export const SETTINGS_SECTIONS: SettingsSection[] = [...PROVIDER_SECTIONS, ...ADMIN_SECTIONS, 'ai-activity', 'account']
 /**
  * What a non-admin sees. Provider choices are an administrator's concern; API keys here are the
  * member's own (they can only act as themselves).
  */
-export const MEMBER_SECTIONS: SettingsSection[] = ['api-keys', 'account']
+export const MEMBER_SECTIONS: SettingsSection[] = ['api-keys', 'ai-activity', 'account']
 
 export function isProviderSection(section: SettingsSection): section is ProviderSection {
   return (PROVIDER_SECTIONS as SettingsSection[]).includes(section)
@@ -185,7 +185,7 @@ export function isProviderSection(section: SettingsSection): section is Provider
 
 export function visibleSettingsSections(isAdmin: boolean, authDisabled = false): SettingsSection[] {
   // Without accounts there are no users or keys to manage: the endpoints need a real session.
-  if (authDisabled) return [...PROVIDER_SECTIONS, 'account']
+  if (authDisabled) return [...PROVIDER_SECTIONS, 'ai-activity', 'account']
   return isAdmin ? SETTINGS_SECTIONS : MEMBER_SECTIONS
 }
 

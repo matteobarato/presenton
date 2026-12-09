@@ -19,7 +19,7 @@ const json = (body: unknown, status = 200): Handler => (route) =>
 async function mockApi(page: Page, overrides: Record<string, Handler> = {}) {
   const unexpected: string[] = []
   const routes: Record<string, Handler> = {
-    'GET /api/v1/auth/status': json({ configured: true, authenticated: true, username: 'e2e', role: 'admin' }),
+    'GET /api/v1/auth/status': json({ configured: true, authenticated: true, username: 'e2e', user_id: 'e2e-admin', role: 'admin' }),
     'GET /api/runtime-config': json({ configured: true, config: { PRESENTATION_GENERATION_MODE: 'standard' } }),
     'GET /api/v1/ppt/presentation/all': json(decks),
     [`GET /api/v1/ppt/presentation/${DECK_ID}`]: json(deck),
@@ -63,6 +63,115 @@ async function mockApi(page: Page, overrides: Record<string, Handler> = {}) {
 }
 
 test.describe('mocked backend', () => {
+  test('export jobs share server status and history across browsers', async ({ page, browser }) => {
+    let owner = 'e2e-admin'
+    let videoCompleted = false
+    let pptxStatus: string | undefined
+    let pdfFailed = false
+    let finishPptx!: () => void
+    const pptxResponse = new Promise<void>((resolve) => { finishPptx = resolve })
+    const exportApi: Record<string, Handler> = {
+      'GET /api/v1/auth/status': (route) => json({ configured: true, authenticated: true, username: 'e2e', user_id: owner })(route),
+      'GET /api/v1/async-tasks': (route) => {
+        const types = new URL(route.request().url()).searchParams.get('type')?.split(',') ?? []
+        if (owner !== 'e2e-admin') return json([])(route)
+        const rows: unknown[] = []
+        for (const type of types) {
+          const base = { id: type, type, created_at: '2026-11-05T10:00:00Z', updated_at: '2026-11-05T10:01:00Z' }
+          switch (type) {
+          case 'presentation.export.pptx':
+            if (pptxStatus) rows.push({ ...base, status: pptxStatus, data: {
+              presentation_id: DECK_ID,
+              path: pptxStatus === 'completed' ? '/app_data/exports/quarterly.pptx' : undefined,
+            } })
+            break
+          case 'presentation.export.pdf':
+            if (pdfFailed) rows.push({ ...base, status: 'error', data: { presentation_id: DECK_ID }, error: { detail: 'PDF renderer failed' } })
+            break
+          default:
+            expect(type).toBe('presentation.video')
+            rows.push({ ...base, status: videoCompleted ? 'completed' : 'pending',
+              data: { presentation_id: DECK_ID, language: 'en', phase: 'encode', completed: 3, total: 4 },
+            })
+          }
+        }
+        return json(rows)(route)
+      },
+      [`GET /api/v1/ppt/presentation/${DECK_ID}/narration/voice`]: json({ voice: null }),
+      'GET /api/v1/ppt/presentation/speaker-notes/tts/voices': json([]),
+      'GET /api/v1/ppt/template/modern': json({ detail: 'Built-in template' }, 404),
+      [`GET /api/v1/ppt/presentation/${DECK_ID}/video-export`]: json({ detail: 'No video' }, 404),
+      [`POST /api/v1/ppt/presentation/${DECK_ID}/export`]: async (route) => {
+        if (route.request().postDataJSON().export_as === 'pdf') {
+          pdfFailed = true
+          return json({ detail: 'PDF renderer failed' }, 500)(route)
+        }
+        pptxStatus = 'pending'
+        await pptxResponse
+        pptxStatus = 'completed'
+        return json({ path: '/app_data/exports/quarterly.pptx' })(route)
+      },
+    }
+    const unexpected = await mockApi(page, exportApi)
+
+    await page.goto(`/p/${DECK_ID}`)
+    await page.getByRole('button', { name: 'Export', exact: true }).click()
+    await page.getByTestId('format-pdf').click()
+    await page.getByTestId('export-pdf-button').click()
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('PDF renderer failed')
+    await page.getByTestId('format-pptx').click()
+    await page.getByTestId('export-pptx-button').click()
+    await page.keyboard.press('Escape')
+    await page.getByRole('link', { name: 'Exports', exact: true }).click()
+
+    const all = page.getByRole('table', { name: 'Export history', exact: true })
+    await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    for (const format of ['MP4', 'PPTX', 'PDF']) {
+      await expect(all.getByRole('cell', { name: format, exact: true })).toBeVisible()
+    }
+    await expect(all.locator('[data-slide-id]')).toHaveCount(3)
+    const video = all.getByRole('row').filter({ has: page.getByRole('cell', { name: 'MP4', exact: true }) })
+    await expect(video).toContainText('Quarterly Review')
+    await expect(video).toContainText('Encoding video · 75%')
+    const otherDevice = await browser.newPage({ baseURL: 'http://localhost:5173', viewport: { width: 390, height: 844 } })
+    try {
+      const otherUnexpected = await mockApi(otherDevice, exportApi)
+      await otherDevice.goto('/exports')
+      await otherDevice.getByRole('button', { name: 'PPTX', exact: true }).click()
+      const pptx = otherDevice.getByRole('table', { name: 'PPTX export history' })
+      await expect(pptx).toContainText('In progress')
+      finishPptx()
+      videoCompleted = true
+      await expect(pptx).toContainText('Completed', { timeout: 10_000 })
+      await expect(pptx.getByRole('link', { name: 'Download PPTX' })).toHaveAttribute('href', '/app_data/exports/quarterly.pptx')
+      await otherDevice.getByRole('button', { name: 'PDF', exact: true }).click()
+      const pdf = otherDevice.getByRole('table', { name: 'PDF export history' })
+      await expect(pdf).toContainText('Failed')
+      await expect(pdf).toContainText('PDF renderer failed')
+      await expect(video).toContainText('Completed', { timeout: 10_000 })
+
+      owner = 'other-account'
+      await otherDevice.reload()
+      await otherDevice.getByRole('button', { name: 'PPTX', exact: true }).click()
+      await expect(otherDevice.getByText('No PPTX exports yet.')).toBeVisible()
+      expect(otherUnexpected, 'API calls without a mock on the second device').toEqual([])
+    } finally {
+      finishPptx()
+      await otherDevice.close()
+    }
+
+    owner = 'e2e-admin'
+    for (const format of ['pptx', 'pdf', 'mp4']) {
+      const row = all.getByRole('row').filter({ has: page.getByRole('cell', { name: format.toUpperCase(), exact: true }) })
+      await row.getByRole('link', { name: /Quarterly Review/ }).click()
+      await expect(page).toHaveURL(`/p/${DECK_ID}/create/export?format=${format}`)
+      await expect(page.getByTestId(`format-${format}`)).toHaveAttribute('aria-checked', 'true')
+      await expect(page.getByTestId(`export-${format}`)).toBeVisible()
+      await page.goBack()
+    }
+    expect(unexpected, 'API calls without a mock').toEqual([])
+  })
+
   test('library to editor to present and back', async ({ page }) => {
     const unexpected = await mockApi(page)
 
@@ -1409,7 +1518,10 @@ async function wizardApi(page: Page) {
       return handler(route)
     }
   const unexpected = await mockApi(page, {
+    [`GET ${PROVIDER_SETTINGS}`]: json(ADMIN_CONFIG),
     'GET /api/v1/ppt/template/c1': json(fixture('template')),
+    [`GET /api/v1/ppt/presentation/${DECK_ID}/narration/voice`]: json({ voice: null }),
+    'GET /api/v1/ppt/presentation/speaker-notes/tts/voices': json({ voices: [] }),
     'POST /api/v1/ppt/presentation/create': record('create', (route) => json(deckNow())(route)),
     [`GET /api/v1/ppt/presentation/${DECK_ID}`]: (route) => json(deckNow())(route),
     [`GET /api/v1/ppt/outlines/${DECK_ID}`]: json({ slides: [] }),
@@ -1420,7 +1532,11 @@ async function wizardApi(page: Page) {
     'POST /api/v1/ppt/presentation/prepare': record('prepare', (route) => json(deckNow())(route)),
     [`GET /api/v1/ppt/presentation/stream/${DECK_ID}`]: record('stream', (route) => {
       state.generated = true
-      return sse([{ type: 'complete', presentation: deckNow() }])(route)
+      return sse([
+        { type: 'generation_metrics', model: 'mock-model', total_tokens: 150, estimated: true },
+        { type: 'generation_metrics', model: 'mock-model', total_tokens: 120, estimated: false },
+        { type: 'complete', presentation: deckNow() },
+      ])(route)
     }),
     [`POST /api/v1/ppt/presentation/${DECK_ID}/speaker-notes`]: record('notes', (route) => {
       state.notes = true
@@ -1513,6 +1629,36 @@ test.describe('create wizard (mocked)', () => {
     await expect(page.getByTestId('export-options').getByRole('radio', { name: /PowerPoint/ })).toBeVisible()
 
     expect(requests).toEqual(['create', 'prepare', 'stream', 'notes', 'tts', 'avatars'])
+    expect(unexpected, 'API calls without a mock').toEqual([])
+  })
+
+  test('AI activity persists available usage and filters requests by date, type, and account', async ({ page }) => {
+    const { unexpected } = await wizardApi(page)
+
+    await page.goto(`/p/${DECK_ID}/create/outline?template=c1`)
+    await expect(page.getByTestId('outline-count')).toHaveText('2 slides · max 100')
+    await page.getByRole('button', { name: 'Generate slides' }).click()
+    await expect(page.getByTestId('preview-grid').getByRole('button', { name: /Open slide/ })).toHaveCount(2)
+    await expect(page).not.toHaveURL(/stream=/)
+
+    await page.goto('/settings/ai-activity')
+    const log = page.getByRole('table', { name: 'Request log' })
+    await expect(log.getByRole('row')).toHaveCount(4)
+    await expect(log.getByRole('row', { name: /Presentation generation.*mock-model.*120.*Completed/ })).toBeVisible()
+    await expect(log.getByRole('row', { name: /Presentation planning.*Completed/ })).toBeVisible()
+    await expect(page.getByText('1 of 3 requests include tokens')).toBeVisible()
+    await expect(page.getByRole('table', { name: 'Daily totals' }).getByRole('cell', { name: '120', exact: true })).toBeVisible()
+    await page.getByLabel('Request type').selectOption('outline')
+    await expect(log.getByRole('row')).toHaveCount(2)
+    await expect(log.getByRole('row', { name: /Outline generation/ })).toBeVisible()
+    await page.getByLabel('From date').fill('')
+    await page.getByLabel('Through date').fill('2000-01-01')
+    await expect(page.getByText('No generation requests match these filters.')).toBeVisible()
+
+    // A different account on the same origin sees its own history.
+    await page.route('**/api/v1/auth/status', json({ configured: true, authenticated: true, username: 'e2e', user_id: 'e2e-member', role: 'user' }))
+    await page.reload()
+    await expect(page.getByText('No generation requests match these filters.')).toBeVisible()
     expect(unexpected, 'API calls without a mock').toEqual([])
   })
 

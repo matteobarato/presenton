@@ -47,7 +47,8 @@ async def list_async_tasks(
 ):
     statement = select(AsyncTaskModel)
     if task_type is not None:
-        statement = statement.where(AsyncTaskModel.type == task_type)
+        # A combined history can page through several task types in one query.
+        statement = statement.where(AsyncTaskModel.type.in_(task_type.split(",")))
     if status is not None:
         statement = statement.where(AsyncTaskModel.status == status)
     created_at_start = created_at_from or created_at
@@ -58,7 +59,8 @@ async def list_async_tasks(
 
     order_column = getattr(AsyncTaskModel, order_by)
     statement = statement.order_by(
-        order_column.asc() if order == "asc" else order_column.desc()
+        order_column.asc() if order == "asc" else order_column.desc(),
+        AsyncTaskModel.id.asc() if order == "asc" else AsyncTaskModel.id.desc(),
     )
     statement = statement.offset(offset).limit(limit)
 

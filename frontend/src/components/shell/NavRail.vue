@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import { CircleHelp, FolderOpen, LayoutTemplate, Plus, Presentation } from 'lucide-vue-next'
+import { Files, CircleHelp, FolderOpen, LayoutTemplate, Plus } from 'lucide-vue-next'
 import { useHelpDialog } from '@/composables/useHelpDialog'
 import UserMenu from './UserMenu.vue'
 
@@ -17,6 +17,7 @@ const active = 'bg-sx-222b30 text-tx-c2e5f5'
 const libraryActive = computed(() => route.name === 'library' || route.name === 'editor')
 const newActive = computed(() => route.name === 'new' || route.name === 'create')
 const templatesActive = computed(() => route.name === 'templates' || route.name === 'template')
+const exportsActive = computed(() => route.name === 'exports')
 </script>
 
 <template>
@@ -47,6 +48,9 @@ const templatesActive = computed(() => route.name === 'templates' || route.name 
       </RouterLink>
       <RouterLink :to="{ name: 'templates' }" :class="[link, templatesActive && active]" :aria-current="templatesActive ? 'page' : undefined">
         <LayoutTemplate class="size-[19px] stroke-[1.5]" aria-hidden="true" />{{ t('shell.nav.templates') }}
+      </RouterLink>
+      <RouterLink :to="{ name: 'exports' }" :class="[link, exportsActive && active]" :aria-current="exportsActive ? 'page' : undefined">
+        <Files class="size-[19px] stroke-[1.5]" aria-hidden="true" />{{ t('exports.nav') }}
       </RouterLink>
     </div>
 

@@ -63,8 +63,32 @@ describe('TemplateSlideHost avatar video', () => {
     const video = shadowOf(wrapper).querySelector('video')!
     expect(video.getAttribute('src')).toBe('/app_data/videos/s1.mp4#t=0.1')
     expect(video.style.objectFit).toBe('cover')
+    expect(video.closest('[data-hf-el]')?.getAttribute('data-hf-kind')).toBe('video')
     expect(shadowOf(wrapper).querySelector('img[src="/p.png"]')).toBeNull()
     wrapper.unmount()
+  })
+
+  it('keeps the live avatar in its Motion layer when playback pauses and resumes', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const wrapper = mount(TemplateSlideHost, {
+      props: { ui: ui(), annotate: true, videoSrc: '/avatar.mp4', videoPlaying: true },
+    })
+    try {
+      const video = wrapper.vm.layerFor({ kind: 'component', index: 1 })?.querySelector('video')
+      expect(video?.getAttribute('src')).toBe('/avatar.mp4')
+      expect(video?.muted).toBe(true)
+      expect(play).toHaveBeenCalledOnce()
+      await wrapper.setProps({ videoPlaying: false })
+      expect(pause).toHaveBeenCalledOnce()
+      await wrapper.setProps({ videoPlaying: true })
+      expect(play).toHaveBeenCalledTimes(2)
+      expect(wrapper.vm.shadowRoot()?.querySelector('video')).toBe(video)
+    } finally {
+      wrapper.unmount()
+      play.mockRestore()
+      pause.mockRestore()
+    }
   })
 
   it('draws the slot as an opaque presenter placeholder by default, in every preview', () => {

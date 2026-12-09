@@ -95,7 +95,7 @@ from models.sql.presentation import PresentationModel, PresentationVersion
 from services.pptx_import.guards import ensure_not_imported
 from models.sql.template_v2 import TemplateV2
 from models.sql.async_task import AsyncTaskModel
-from utils.asset_directory_utils import get_images_directory
+from utils.asset_directory_utils import app_data_file_url, get_images_directory
 from utils.image_target import (
     enforce_media_targets,
     log_media_targets,
@@ -153,6 +153,7 @@ from services.community_presentations import (
     normalize_community_ids,
 )
 from utils.llm_calls.generate_smart_presentation import (
+    extract_smart_slide_text,
     generate_smart_presentation,
     resolve_smart_slide_count,
     smart_slide_type,
@@ -3020,12 +3021,38 @@ async def export_existing_presentation(
     if not presentation:
         raise HTTPException(404, "Presentation not found")
 
-    presentation_and_path = await export_presentation(
-        presentation.id,
-        presentation.title or str(uuid.uuid4()),
-        export_as,
-        cookie_header=build_export_cookie_header(request_http),
+    title = presentation.title
+    task_data = {"presentation_id": str(id), "title": title}
+    task = AsyncTaskModel(
+        type=f"presentation.export.{export_as}",
+        status=AsyncTaskStatus.PENDING,
+        data=task_data,
     )
+    sql_session.add(task)
+    await sql_session.commit()
+
+    try:
+        presentation_and_path = await export_presentation(
+            id,
+            title or str(uuid.uuid4()),
+            export_as,
+            cookie_header=build_export_cookie_header(request_http),
+        )
+    except (Exception, asyncio.CancelledError) as exc:
+        task.status = AsyncTaskStatus.ERROR
+        task.message = (
+            "Export interrupted"
+            if isinstance(exc, asyncio.CancelledError)
+            else "Export failed"
+        )
+        if isinstance(exc, HTTPException) and isinstance(exc.detail, str):
+            task.error = APIErrorModel.from_exception(exc).model_dump(mode="json")
+        await sql_session.commit()
+        raise
+
+    task.status = AsyncTaskStatus.COMPLETED
+    task.data = {**task_data, "path": app_data_file_url(presentation_and_path.path)}
+    await sql_session.commit()
 
     return PresentationPathAndEditPath(
         **presentation_and_path.model_dump(),
@@ -4151,6 +4178,7 @@ async def stream_presentation(
                 layout_group=layout.name,
                 layout=slide_layout.id,
                 index=i,
+                properties={"outline_index": i},
                 speaker_note="",
                 content=slide_content,
                 ui=_template_slide_ui(presentation.layout, slide_layout.id),
@@ -4396,6 +4424,76 @@ async def update_presentation(
         **_presentation_response_data(presentation),
         slides=response_slides,
     )
+
+
+@PRESENTATION_ROUTER.post("/{id}/slides/{slide_id}/regenerate", response_model=SlideModel)
+async def regenerate_presentation_slide(
+    id: uuid.UUID,
+    slide_id: uuid.UUID,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    slide = await sql_session.get(SlideModel, slide_id)
+    if slide is None or slide.presentation != id:
+        raise HTTPException(status_code=404, detail="Slide not found")
+    presentation = await sql_session.get(PresentationModel, id)
+    if presentation is None:
+        raise HTTPException(status_code=404, detail="Presentation not found")
+    ensure_not_imported(presentation)
+
+    if presentation.generation_mode == "smart":
+        kind = smart_slide_type(slide.html_content or "")
+        references = await load_community_references(presentation.community_design_ids)
+        result = await generate_smart_presentation(
+            content=f"Rebuild slide {slide.index + 1} of {presentation.title or 'the presentation'} "
+                    f"from scratch. Cover this material:\n{extract_smart_slide_text(slide.html_content or '')}",
+            n_slides=1,
+            language=presentation.language,
+            tone=presentation.tone,
+            verbosity=presentation.verbosity,
+            instructions=presentation.instructions,
+            include_title_slide=kind == "title",
+            include_table_of_contents=kind in {"toc", "table_of_contents"},
+            source_context=presentation.content,
+            community_design_context=build_community_design_context(references),
+            fonts=presentation.fonts,
+        )
+        generated = result["slides"][0]
+        slide.content = {"title": generated["title"]}
+        slide.html_content = generated["html"]
+    else:
+        outlines = presentation.get_presentation_outline()
+        outline_index = (slide.properties or {}).get("outline_index", slide.index)
+        if (not presentation.layout or not outlines or type(outline_index) is not int
+                or not 0 <= outline_index < len(outlines.slides)):
+            raise HTTPException(status_code=409, detail="This slide has no generation outline.")
+        layout = _get_presentation_stream_layout(presentation)
+        slide_layout = next((item for item in layout.slides if item.id == slide.layout), None)
+        if slide_layout is None:
+            raise HTTPException(status_code=409, detail="This slide has no generation layout.")
+        outline = outlines.slides[outline_index]
+        content = await get_slide_content_from_type_and_outline(
+            slide_layout, outline, presentation.language, presentation.tone,
+            presentation.verbosity, presentation.instructions, slide_number=slide.index + 1,
+        )
+        has_presenter = find_video_placeholder(slide.ui) is not None
+        slide.content = content
+        slide.html_content = None
+        slide.ui = _template_slide_ui(presentation.layout, slide_layout.id)
+        process_slide_add_placeholder_assets(slide)
+        assets = await process_slide_and_fetch_assets(
+            ImageGenerationService(get_images_directory()), slide,
+            outline_image_urls=get_images_for_slides_from_outline([outline])[0],
+            icon_weight=layout.icon_weight, allow_image_fallback=True,
+        )
+        slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
+        if has_presenter:
+            _add_presenter_slot(slide)
+        sql_session.add_all(assets)
+
+    slide.animation = None
+    await sql_session.commit()
+    await sql_session.refresh(slide)
+    return slide
 
 
 @PRESENTATION_ROUTER.patch("/slide_update", response_model=SlideModel)
@@ -4873,6 +4971,7 @@ async def generate_presentation_handler(
                     layout_group=layout_model.name,
                     layout=slide_layout.id,
                     index=i,
+                    properties={"outline_index": i},
                     speaker_note="",
                     content=slide_content,
                     ui=_template_slide_ui(layout_payload, slide_layout.id),

@@ -22,6 +22,12 @@ export function duplicatePresentation(id: string): Promise<Presentation> {
   return unwrap(api.POST('/api/v1/ppt/presentation/{id}/duplicate', { params: { path: { id } } }))
 }
 
+export function regenerateSlide(id: string, slideId: string): Promise<Slide> {
+  return unwrap(api.POST('/api/v1/ppt/presentation/{id}/slides/{slide_id}/regenerate', {
+    params: { path: { id, slide_id: slideId } },
+  }))
+}
+
 export async function deletePresentation(id: string): Promise<void> {
   await unwrap(api.DELETE('/api/v1/ppt/presentation/{id}', { params: { path: { id } } }))
 }

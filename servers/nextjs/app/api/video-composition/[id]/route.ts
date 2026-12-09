@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 import {
@@ -99,12 +100,17 @@ export async function GET(
     const renderable = hasTemplateV2RenderableUi(ui);
     const options = { fonts: presentation.fonts, annotateElements: true };
     const html = renderable ? templateV2UiToHtmlFragment(ui, options) : null;
+    const elements = html ? templateV2AnimationTargets(ui) : [];
+    const legacyHtml = elements.some(({ kind }) => kind === "video")
+      ? templateV2UiToHtmlFragment(ui, { ...options, legacyAnimationAnnotations: true })
+      : null;
     if (html && templateV2UiHasChart(ui)) hasChart = true;
     return {
       id: slide.id ?? null,
       index: slide.index ?? null,
       html,
-      elements: html ? templateV2AnimationTargets(ui) : [],
+      elements,
+      legacy_html_hash: legacyHtml ? createHash("sha256").update(legacyHtml).digest("hex") : null,
       avatar_layers: html ? templateV2AvatarLayersHtmlFragments(ui, options) : null,
     };
   });

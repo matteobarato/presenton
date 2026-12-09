@@ -1,0 +1,24 @@
+{
+  "nav": "Exports",
+  "title": "Export jobs",
+  "format": "Export format",
+  "all": "All",
+  "historyAll": "Export history",
+  "history": "{format} export history",
+  "refresh": "Refresh",
+  "loadFailed": "Could not load export history.",
+  "empty": "No {format} exports yet.",
+  "emptyAll": "No exports yet.",
+  "presentation": "Presentation",
+  "started": "Started",
+  "status": "Status",
+  "statusLabels": {
+    "pending": "In progress",
+    "completed": "Completed",
+    "error": "Failed",
+    "unknown": "Status unavailable"
+  },
+  "download": "Download {format}",
+  "previous": "Previous",
+  "page": "Page {page}"
+}

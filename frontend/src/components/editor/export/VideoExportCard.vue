@@ -4,7 +4,7 @@ import { computed, onMounted, reactive, ref, toRef, watch } from 'vue'
 import { Captions, CaptionsOff, Download, Film, Loader2, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { extractApiErrorMessage } from '@/api/errors'
-import { deleteVideoExport, getVideoExport, startVideoExport, toDownloadUrl, type VideoExport, type VideoRequest } from '@/api/exports'
+import { deleteVideoExport, getVideoExport, readVideoExportProgress, startVideoExport, toDownloadUrl, type VideoExport, type VideoRequest } from '@/api/exports'
 import { listTtsLanguages, type TtsLanguage } from '@/api/tts'
 import { Button } from '@/components/ui/button'
 import {
@@ -89,21 +89,12 @@ const { task, status, error, start, clear } = useAsyncTask(taskId, {
   },
 })
 
-type VideoTaskData = { phase?: string; completed?: number; total?: number }
-const VIDEO_PHASES = ['queued', 'animation-plan', 'narration', 'render', 'animate', 'encode']
-
-function progressPercent(): number {
-  const d = task.value?.data as VideoTaskData | null | undefined
-  return d?.total ? Math.min(100, Math.max(0, Math.round(((d.completed ?? 0) / d.total) * 100))) : 0
-}
-
-/** "Encoding video · 42%": the phase and a whole-number percentage instead of the backend's raw "12.3456 of 63.2". */
-function progressMessage(): string {
-  const d = task.value?.data as VideoTaskData | null | undefined
-  if (!d?.total) return task.value?.message || t('editor.export.video.queued')
-  const phase = d.phase && VIDEO_PHASES.includes(d.phase) ? t(`editor.export.video.phases.${d.phase}`) : t('editor.export.video.phases.working')
-  return `${phase} · ${progressPercent()}%`
-}
+const progress = computed(() => readVideoExportProgress(task.value))
+const progressMessage = computed(() => {
+  const { phase, percent } = progress.value
+  if (percent === null) return task.value?.message || t('editor.export.video.queued')
+  return `${t(`editor.export.video.phases.${phase}`)} · ${percent}%`
+})
 
 async function run() {
   starting.value = true
@@ -163,8 +154,8 @@ onMounted(async () => {
     <p v-if="startError" role="alert" class="text-[11px] text-danger-text" data-testid="mp4-start-error">{{ startError }}</p>
 
     <div v-if="status === 'pending'" class="flex flex-col gap-1.5" data-testid="mp4-progress">
-      <Progress :model-value="progressPercent()" />
-      <p class="text-[11px] text-muted" data-testid="mp4-message">{{ progressMessage() }}</p>
+      <Progress :model-value="progress.percent ?? 0" />
+      <p class="text-[11px] text-muted" data-testid="mp4-message">{{ progressMessage }}</p>
     </div>
     <div v-if="status === 'error'" role="alert" class="text-[11px] text-danger-text" data-testid="mp4-task-error">
       {{ error }}
