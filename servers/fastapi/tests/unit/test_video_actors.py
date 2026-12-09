@@ -1,6 +1,7 @@
 from utils.speaker_indicator import SpeakerIndicatorFrames
 from utils.video_actors import (
     ActorSpan,
+    AvatarMotionClip,
     actor_input_args,
     actor_input_count,
     actor_overlay_filters,
@@ -102,6 +103,43 @@ def test_avatar_audio_is_never_read():
     _, avatar = plan_actor_segments(SPANS, [8, 8, 8])
 
     assert actor_input_args([avatar], None, 30) == ["-threads", "1", "-an", "-i", "/a.mp4"]
+
+
+def test_motion_entrance_hands_off_to_the_original_avatar_at_the_same_frame():
+    motion = AvatarMotionClip("/motion.mov", 12, 21)
+    spans = [
+        ActorSpan("voice", 0, 60),
+        ActorSpan("video", 60, 90, avatar_path="/a.mp4", lead_in_frames=12, motion=motion),
+    ]
+    bubble, avatar = plan_actor_segments(spans, [6], INDICATOR, [12])
+    assert (bubble.fade_out_frames, avatar.fade_in_frames, avatar.play_from_frame) == (12, 12, 18)
+    assert actor_input_count(avatar) == 2
+    assert actor_input_args([avatar], None, 30).count("-i") == 2
+    graph = ";".join(
+        actor_overlay_filters([avatar], first_input_index=0, indicator=None, fps=30,
+                              video_label="base", output_label="out")
+    )
+    assert "[1:v]trim=end_frame=21" in graph
+    assert "tpad=start=6:start_mode=clone" in graph
+    assert "setpts=N+54,fade=t=in:s=0:n=12:alpha=1,trim=start_frame=27" in graph
+
+
+def test_the_motion_clip_covers_a_slide_shorter_than_its_tween():
+    motion = AvatarMotionClip("/motion.mov", 0, 12)
+    spans = [
+        ActorSpan("video", 0, 12, avatar_path="/a.mp4", motion=motion),
+        ActorSpan("none", 12, 60),
+    ]
+    (avatar,) = plan_actor_segments(spans, [4])
+    assert avatar.motion_covers_slide
+    assert actor_input_count(avatar) == 1
+    assert "/a.mp4" not in actor_input_args([avatar], None, 30)
+    graph = ";".join(
+        actor_overlay_filters([avatar], first_input_index=0, indicator=None, fps=30,
+                              video_label="base", output_label="out")
+    )
+    assert "stop=4:stop_mode=clone" in graph
+    assert "fade=t=out:s=8:n=8:alpha=1" in graph
 
 
 def test_a_morphing_avatar_reads_one_input_per_piece():

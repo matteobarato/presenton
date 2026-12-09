@@ -4,21 +4,24 @@ import { nextTick } from 'vue'
 import PresentStage from '@/components/present/PresentStage.vue'
 import type { AnimationTween } from '@/api/types'
 
-const m = vi.hoisted(() => ({ createPreview: vi.fn(), play: vi.fn(), dispose: vi.fn() }))
+const m = vi.hoisted(() => ({ createPreview: vi.fn(), play: vi.fn(), pause: vi.fn(), seek: vi.fn(), dispose: vi.fn() }))
 vi.mock('@/motion/preview', () => ({
   createPreview: (...args: unknown[]) => {
     m.createPreview(...args)
-    return { play: m.play, dispose: m.dispose }
+    return { play: m.play, pause: m.pause, seek: m.seek, dispose: m.dispose, time: () => 0 }
   },
 }))
 // A stand-in slide: a [data-slide-stage] holding one host with an open shadow root, like the real one.
 vi.mock('@/render/SlideView.vue', () => ({
   default: {
-    props: ['slide', 'annotate', 'showPlaceholders'],
+    props: ['slide', 'annotate', 'showPlaceholders', 'videoSrc'],
     emits: ['rendered'],
     mounted() {
-      const host = (this as { $el: HTMLElement }).$el.querySelector('[data-host]') as HTMLElement
-      host.attachShadow({ mode: 'open' })
+      const { $el, videoSrc } = this as unknown as { $el: HTMLElement; videoSrc?: string }
+      const root = $el.querySelector('[data-host]')?.attachShadow({ mode: 'open' })
+      if (root && videoSrc) {
+        root.innerHTML = '<div data-hf-el="e0"><video data-avatar /></div>'
+      }
     },
     template: '<div :data-annotate="annotate" :data-placeholders="showPlaceholders"><div data-slide-stage><div data-host /></div><button data-render @click="$emit(\'rendered\')" /></div>',
   },
@@ -52,7 +55,7 @@ describe('PresentStage: entrance motion', () => {
   it('annotates the slide only when there is a plan, and does nothing without one', async () => {
     const w = mountStage({ tweens: [] })
     expect(w.get('[data-annotate]').attributes('data-annotate')).toBe('false')
-    // The avatar plays in its own layer: the slide never draws the placeholder, with a plan or without.
+    // Empty placeholders are hidden in the player.
     expect(w.get('[data-placeholders]').attributes('data-placeholders')).toBe('false')
     await w.get('[data-render]').trigger('click')
     expect(m.createPreview).not.toHaveBeenCalled()
@@ -65,6 +68,27 @@ describe('PresentStage: entrance motion', () => {
     await w.get('[data-render]').trigger('click') // annotate re-renders the host
     expect(m.createPreview).toHaveBeenCalled()
     expect(m.play).toHaveBeenCalled()
+  })
+
+  it('pauses the entrance of an inline avatar with playback and resumes it on Play', async () => {
+    const w = mountStage({
+      slide: {
+        id: 's1',
+        index: 0,
+        ui: { elements: [{ type: 'image', video_placeholder: true }] },
+      },
+      avatar: { src: '/avatar.mp4', rect: { x: 0, y: 0, width: 100, height: 100 } },
+      tweens: [rise],
+    })
+    await w.get('[data-render]').trigger('click')
+    expect(m.seek).toHaveBeenCalledWith(0)
+    expect(m.pause).toHaveBeenCalledOnce()
+    expect(m.play).not.toHaveBeenCalled()
+    await w.setProps({ playing: true })
+    expect(m.play).toHaveBeenCalledOnce()
+    await w.setProps({ playing: false })
+    expect(m.pause).toHaveBeenCalledTimes(2)
+    w.unmount()
   })
 
   it('passes reduced motion through, and restores the slide on change and unmount', async () => {

@@ -48,6 +48,15 @@ Collapse = tuple[float, float, int]
 
 
 @dataclass(frozen=True)
+class AvatarMotionClip:
+    """The avatar's full-stage alpha entrance and its slot in the render."""
+
+    path: str
+    start_frame: int
+    frames: int
+
+
+@dataclass(frozen=True)
 class ActorSpan:
     """One slide's presenter, in output frames."""
 
@@ -61,6 +70,7 @@ class ActorSpan:
     lead_in_frames: int = 0
     # The placeholder's corner radius, in output pixels.
     radius: float = 0.0
+    motion: Optional[AvatarMotionClip] = None
 
 
 @dataclass(frozen=True)
@@ -93,6 +103,12 @@ class ActorSegment:
     morph_out_frames: int = 0
     # The bubble the avatar morphs with: its centre and diameter.
     collapse_to: Optional[Collapse] = None
+    motion: Optional[AvatarMotionClip] = None
+
+    @property
+    def motion_covers_slide(self) -> bool:
+        slide_frames = self.frames - self.fade_in_frames // 2 - self.fade_out_frames // 2
+        return self.motion is not None and self.motion.frames >= slide_frames
 
 
 def _even(value: float) -> int:
@@ -172,6 +188,10 @@ def plan_actor_segments(
             return False
         if half_fades[boundary] <= 0 or morph_halves[boundary] <= 0:
             return False
+        # A stage-sized entrance already animates the avatar's position and
+        # shape. Use the slide's normal alpha crossfade at these boundaries.
+        if spans[boundary].motion or spans[boundary + 1].motion:
+            return False
         kinds = {spans[boundary].kind, spans[boundary + 1].kind}
         return kinds == {"voice", "video"}
 
@@ -230,6 +250,7 @@ def plan_actor_segments(
                     box=span.box,
                     fit=span.fit,
                     radius=span.radius,
+                    motion=span.motion,
                     play_from_frame=fade_in + span.lead_in_frames,
                     morph_in_frames=2 * fade_in if morph_in else 0,
                     morph_out_frames=2 * fade_out if morph_out else 0,
@@ -266,8 +287,16 @@ def actor_input_args(
             # `actor_input_count`). One decoder thread each: a thread per core
             # holds a frame per thread for every avatar input, and decoding
             # the clip is far faster than the encode anyway.
-            for _ in range(actor_input_count(segment)):
+            original_inputs = actor_input_count(segment) - int(segment.motion is not None)
+            for _ in range(original_inputs):
                 args.extend(["-threads", "1", "-an", "-i", str(segment.avatar_path)])
+            if segment.motion is not None:
+                motion = segment.motion
+                seek = max(0.0, (motion.start_frame - 0.5) / fps)
+                args.extend([
+                    "-threads", "1", "-ss", f"{seek:.6f}",
+                    "-t", f"{(motion.frames + 1) / fps:.6f}", "-an", "-i", motion.path,
+                ])
     return args
 
 
@@ -296,6 +325,8 @@ def actor_input_count(segment: ActorSegment) -> int:
     used.
     """
     if segment.kind == "avatar":
+        if segment.motion is not None:
+            return 1 if segment.motion_covers_slide else 2
         return max(1, len(_avatar_pieces(segment)))
     return 1
 
@@ -455,6 +486,26 @@ def actor_overlay_filters(
             f"stop=-1:stop_mode=clone,trim=end_frame={segment.frames}"
         )
         rounded = _rounded_mask(width, height, segment.radius)
+        if segment.motion is not None:
+            motion = segment.motion
+            alpha_input = input_index - 1
+            before = segment.fade_in_frames // 2
+            after = segment.fade_out_frames // 2 if segment.motion_covers_slide else 0
+            parts.append(
+                f"[{alpha_input}:v]trim=end_frame={motion.frames},format=yuva420p,"
+                f"tpad=start={before}:start_mode=clone:stop={after}:stop_mode=clone,"
+                f"{shift}{_fades(segment)}[entrance{number}]"
+            )
+            overlay(f"entrance{number}", "0", "0")
+            if not segment.motion_covers_slide:
+                # Trim after rebuilding timestamps and applying the fade so
+                # both still refer to the uncut actor's frame count.
+                parts.append(
+                    f"[{segment_input}:v]{fitted}{rounded},{shift}{_fades(segment)},"
+                    f"trim=start_frame={before + motion.frames}[actor{number}]"
+                )
+                overlay(f"actor{number}", str(x), str(y))
+            continue
         pieces = _avatar_pieces(segment)
         if not pieces:
             parts.append(

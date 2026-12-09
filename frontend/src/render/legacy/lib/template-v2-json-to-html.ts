@@ -259,8 +259,7 @@ export function templateV2AvatarLayersHtmlFragments(
 
 /**
  * The elements `annotateElements` wraps, in the same order and with the same
- * ids, described for whoever decides how each one animates in. A video
- * placeholder is rendered but never listed: the avatar video plays in it.
+ * ids, described for whoever decides how each one animates in.
  */
 export function templateV2AnimationTargets(
   ui: unknown
@@ -270,11 +269,12 @@ export function templateV2AnimationTargets(
 
   const targets: TemplateV2AnimationTarget[] = [];
   payload.items.map(readRecord).forEach((item, index) => {
-    if (isVideoPlaceholderLayer(item) || !renderItem(item, "absolute")) return;
-    const box = readBox(item);
+    if (!renderItem(item, "absolute")) return;
+    const kind = animationTargetKind(item);
+    const box = kind === "video" ? renderedBox(item) : readBox(item);
     targets.push({
       id: animationTargetId(index),
-      kind: animationTargetKind(item),
+      kind,
       box: {
         x: box.x,
         y: box.y,
@@ -302,6 +302,7 @@ function animationTargetId(index: number): string {
 }
 
 function animationTargetKind(item: JsonRecord): string {
+  if (isVideoPlaceholderLayer(item)) return "video";
   if (isComponent(item)) return "group";
   return readString(item.type) ?? "group";
 }
@@ -520,7 +521,7 @@ function renderSlideRoot(
     .map((item, index) => {
       if (!include(index)) return "";
       const html = renderItem(item, "absolute");
-      return annotateElements && !isVideoPlaceholderLayer(item)
+      return annotateElements
         ? annotateAnimationTarget(html, item, index, width, height)
         : html;
     })

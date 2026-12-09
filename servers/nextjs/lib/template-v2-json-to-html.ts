@@ -114,6 +114,7 @@ interface TemplateV2HtmlOptions {
   // Wrap every top-level element in a `data-hf-el="e{n}"` layer so a video
   // render can animate it as one unit. Off for every on-screen render.
   annotateElements?: boolean;
+  legacyAnimationAnnotations?: boolean;
 }
 
 export interface TemplateV2AnimationTarget {
@@ -201,7 +202,9 @@ export function templateV2UiToHtmlFragment(
     payload.height,
     payload.fonts,
     payload.background,
-    options.annotateElements === true
+    options.annotateElements === true,
+    undefined,
+    options.legacyAnimationAnnotations
   );
 }
 
@@ -255,8 +258,7 @@ export function templateV2AvatarLayersHtmlFragments(
 
 /**
  * The elements `annotateElements` wraps, in the same order and with the same
- * ids, described for whoever decides how each one animates in. A video
- * placeholder is rendered but never listed: the avatar video plays in it.
+ * ids, described for whoever decides how each one animates in.
  */
 export function templateV2AnimationTargets(
   ui: unknown
@@ -266,11 +268,12 @@ export function templateV2AnimationTargets(
 
   const targets: TemplateV2AnimationTarget[] = [];
   payload.items.map(readRecord).forEach((item, index) => {
-    if (isVideoPlaceholderLayer(item) || !renderItem(item, "absolute")) return;
-    const box = readBox(item);
+    if (!renderItem(item, "absolute")) return;
+    const kind = animationTargetKind(item);
+    const box = animationTargetBox(item);
     targets.push({
       id: animationTargetId(index),
-      kind: animationTargetKind(item),
+      kind,
       box: {
         x: box.x,
         y: box.y,
@@ -298,8 +301,17 @@ function animationTargetId(index: number): string {
 }
 
 function animationTargetKind(item: JsonRecord): string {
+  if (isVideoPlaceholderLayer(item)) return "video";
   if (isComponent(item)) return "group";
   return readString(item.type) ?? "group";
+}
+
+function animationTargetBox(item: JsonRecord): Box {
+  const box = readBox(item);
+  if (isVideoPlaceholderLayer(item) && isComponent(item)) {
+    return { ...box, ...childrenBounds(readArray(item.elements).map(readRecord)) };
+  }
+  return box;
 }
 
 function animationTargetText(item: JsonRecord): string {
@@ -339,7 +351,7 @@ function annotateAnimationTarget(
   height: number
 ): string {
   if (!html) return html;
-  const box = readBox(item);
+  const box = animationTargetBox(item);
   const originX = box.x + (box.width ?? 0) / 2;
   const originY = box.y + (box.height ?? 0) / 2;
   // The layer covers the whole slide at its origin, so the absolutely
@@ -443,7 +455,8 @@ function jsonToHtmlFragment(
   fonts: unknown = {},
   background = "#FFFFFF",
   annotateElements = false,
-  include?: (index: number) => boolean
+  include?: (index: number) => boolean,
+  legacyAnimationAnnotations = false
 ): string {
   const records = items.map(readRecord);
   const bg = escapeCssColor(background);
@@ -454,7 +467,8 @@ function jsonToHtmlFragment(
     height,
     bg,
     annotateElements,
-    include
+    include,
+    legacyAnimationAnnotations
   )}`;
 }
 
@@ -466,13 +480,14 @@ function renderSlideRoot(
   annotateElements = false,
   // Only the top-level items whose index passes are drawn; indexes, and so
   // annotation ids, stay those of the whole slide.
-  include: (index: number) => boolean = () => true
+  include: (index: number) => boolean = () => true,
+  legacyAnimationAnnotations = false
 ): string {
   const content = records
     .map((item, index) => {
       if (!include(index)) return "";
       const html = renderItem(item, "absolute");
-      return annotateElements && !isVideoPlaceholderLayer(item)
+      return annotateElements && !(legacyAnimationAnnotations && isVideoPlaceholderLayer(item))
         ? annotateAnimationTarget(html, item, index, width, height)
         : html;
     })

@@ -25,14 +25,17 @@ def test_resolve_runner_path_needs_installed_producer(tmp_path, monkeypatch):
     assert runner.resolve_runner_path() == script
 
 
-def test_runner_env_reuses_the_app_browser_and_ffmpeg(monkeypatch):
+def test_runner_env_reuses_the_app_browser_and_ffmpeg_tools(monkeypatch):
     monkeypatch.delenv("HYPERFRAMES_BROWSER_PATH", raising=False)
     monkeypatch.delenv("HYPERFRAMES_FFMPEG_PATH", raising=False)
+    monkeypatch.delenv("HYPERFRAMES_FFPROBE_PATH", raising=False)
     monkeypatch.setenv("PUPPETEER_EXECUTABLE_PATH", "/usr/bin/chromium")
     monkeypatch.setattr(runner, "get_ffmpeg_binary", lambda: "/opt/ffmpeg")
+    monkeypatch.setattr(runner, "get_ffprobe_binary", lambda: "/opt/ffprobe")
     env = runner._runner_env()
     assert env["HYPERFRAMES_BROWSER_PATH"] == "/usr/bin/chromium"
     assert env["HYPERFRAMES_FFMPEG_PATH"] == "/opt/ffmpeg"
+    assert env["HYPERFRAMES_FFPROBE_PATH"] == "/opt/ffprobe"
 
 
 def test_render_asks_the_runner_for_the_output_format(tmp_path, monkeypatch):

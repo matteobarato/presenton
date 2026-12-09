@@ -95,6 +95,26 @@ def test_plan_status(source, entry_html, entry_elements, expected):
     assert plan_status(stored, entry) == expected
 
 
+def test_video_annotation_preserves_existing_plan_and_checks_layout():
+    stored = _plan("llm", _OLD_HTML, _ELS)
+    video = _elements("e2", kind="video")
+    entry = _entry(uuid.uuid4(), 0, _NEW_HTML, _ELS + video)
+    assert plan_status(stored, entry) == "stale_content"
+    assert plan_status(stored, {**entry, "legacy_html_hash": _hash(_OLD_HTML)}) == "fresh"
+    assert plan_status(stored, {**entry, "elements": _ELS[:1] + video}) == "stale_layout"
+
+
+def test_video_target_can_be_generated_and_saved_manually():
+    slide = SlideModel(id=uuid.uuid4(), index=0, layout="template-v2")
+    video = _elements("e0", kind="video")
+    entry = _entry(slide.id, 0, _NEW_HTML, video)
+    (generated,) = fallback_slide_animation(video)
+    assert generated.target == "e0"
+    saved = set_user_animation(slide, entry, [generated.to_dict()])
+    assert saved["tweens"] == [generated.to_dict()]
+    assert plan_status(slide.animation, entry) == "fresh"
+
+
 @pytest.mark.parametrize(
     "entry_html, expected",
     [(_OLD_HTML, "missing"), ("", "unsupported"), (None, "unsupported")],

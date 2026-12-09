@@ -2,6 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { AnimationTween, Slide } from '@/api/types'
 import { createPreview, type MotionPreview } from '@/motion/preview'
+import { MOTION_WINDOW } from '@/motion/effects'
+import { findVideoPlaceholder } from '@/render/legacy/components/slide-editor/video/video-placeholder'
+import { slideKind } from '@/render/slide-kind'
 import SlideView from '@/render/SlideView.vue'
 import AvatarLayer from './AvatarLayer.vue'
 
@@ -24,6 +27,9 @@ const box = ref({ width: window.innerWidth, height: window.innerHeight })
 
 /** The largest 16:9 stage that fits the screen; the slide and the avatar share this factor. */
 const scale = computed(() => Math.min(box.value.width / STAGE_W, box.value.height / STAGE_H) || 1)
+const inlineAvatar = computed(() =>
+  slideKind(props.slide) === 'template' && findVideoPlaceholder(props.slide.ui) ? props.avatar : null,
+)
 
 let observer: ResizeObserver | undefined
 function measure() {
@@ -50,10 +56,12 @@ const slideView = ref<{ $el: HTMLElement } | null>(null)
 // Counts renders of the current slide: turning on `annotate` (when the plan arrives) re-renders the host.
 const renders = ref(0)
 let motion: MotionPreview | null = null
+let followsPlayback = false
 
 function stopMotion() {
   motion?.dispose()
   motion = null
+  followsPlayback = false
 }
 
 function startMotion() {
@@ -63,9 +71,22 @@ function startMotion() {
   const host = stage ? Array.from(stage.querySelectorAll<HTMLElement>('*')).find((el) => el.shadowRoot) : undefined
   if (!host?.shadowRoot) return
   motion = createPreview(host.shadowRoot, props.tweens, { reducedMotion: props.reducedMotion })
-  motion.play()
+  const video = host.shadowRoot.querySelector<HTMLVideoElement>('video[data-avatar]')
+  const target = video?.closest('[data-hf-el]')?.getAttribute('data-hf-el')
+  followsPlayback = !!target && props.tweens.some((tween) => tween.target === target)
+  if (followsPlayback && video) {
+    motion.seek(video.currentTime)
+    syncMotion()
+  } else motion.play()
 }
 
+function syncMotion() {
+  if (!followsPlayback || !motion || motion.time() >= MOTION_WINDOW) return
+  if (props.playing) motion.play()
+  else motion.pause()
+}
+
+watch(() => props.playing, syncMotion)
 watch(
   () => props.slide.id ?? props.slide.index,
   () => {
@@ -94,11 +115,13 @@ watch([renders, () => props.tweens], startMotion)
           :scale="scale"
           :annotate="tweens.length > 0"
           :show-placeholders="false"
+          :video-src="inlineAvatar?.src"
+          :video-playing="playing"
           class="absolute inset-0"
           @rendered="renders++"
         />
       </Transition>
-      <AvatarLayer v-if="avatar" :src="avatar.src" :rect="avatar.rect" :scale="scale" :playing="playing" />
+      <AvatarLayer v-if="avatar && !inlineAvatar" :src="avatar.src" :rect="avatar.rect" :scale="scale" :playing="playing" />
     </div>
   </div>
 </template>

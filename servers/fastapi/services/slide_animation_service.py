@@ -133,11 +133,17 @@ def plan_status(stored: Optional[dict[str, Any]], entry: dict[str, Any]) -> Plan
         return "unsupported"
     if not _is_plan(stored):
         return "missing"
-    if stored["html_hash"] == html_hash(html):
+    if stored["html_hash"] in (html_hash(html), entry.get("legacy_html_hash")):
         return "fresh"
-    if stored.get("targets_signature") != targets_signature(_entry_elements(entry)):
-        return "stale_layout"
-    return "stale_content"
+    elements = _entry_elements(entry)
+    signature = stored.get("targets_signature")
+    # Older plans omitted the avatar while retaining the other DOM target IDs.
+    if signature in (
+        targets_signature(elements),
+        targets_signature([element for element in elements if element.get("kind") != "video"]),
+    ):
+        return "stale_content"
+    return "stale_layout"
 
 
 def _build_plan(
@@ -227,7 +233,9 @@ def _legacy_cache(presentation_id: uuid.UUID) -> dict[str, Any]:
 
 def _adopt_legacy(cached: Any, entry: dict[str, Any]) -> Optional[dict[str, Any]]:
     html = _entry_html(entry)
-    if html is None or not isinstance(cached, dict) or cached.get("html_hash") != html_hash(html):
+    if html is None or not isinstance(cached, dict) or not isinstance(cached.get("html_hash"), str):
+        return None
+    if cached["html_hash"] not in (html_hash(html), entry.get("legacy_html_hash")):
         return None
     try:
         tweens = [SlideTween.from_dict(item) for item in cached.get("tweens") or []]

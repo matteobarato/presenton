@@ -25,14 +25,15 @@ const props = withDefaults(
     annotate?: boolean
     /**
      * Draw the avatar slot as a presenter placeholder while it has no video, so every preview looks like the
-     * finished slide (where the video covers the slot). Only the live present view turns it off: its avatar
-     * plays in a layer of its own.
+     * finished slide (where the video covers the slot). The live present view hides empty placeholders.
      */
     showPlaceholders?: boolean
     /** The slide's avatar video: shown in the placeholder layer, in place of its picture. */
     videoSrc?: string | null
+    /** Null shows a still frame for editing. A boolean follows live playback. */
+    videoPlaying?: boolean | null
   }>(),
-  { theme: undefined, fonts: undefined, annotate: false, showPlaceholders: true, videoSrc: null },
+  { theme: undefined, fonts: undefined, annotate: false, showPlaceholders: true, videoSrc: null, videoPlaying: null },
 )
 const emit = defineEmits<{ rendered: []; error: [message: string] }>()
 const { t, locale } = useI18n()
@@ -41,6 +42,7 @@ const host = ref<HTMLElement | null>(null)
 let shadow: ShadowRoot | null = null
 let disposeCharts: (() => void) | null = null
 let generation = 0
+let liveVideo: HTMLVideoElement | null = null
 // The item sources of the ui last written to the shadow DOM, so layerFor matches the DOM.
 let renderedSources: TemplateV2ItemSource[] = []
 
@@ -50,9 +52,14 @@ function backgroundOnly(ui: unknown): string {
   return `<div style="width:${TEMPLATE_V2_HTML_WIDTH}px;height:${TEMPLATE_V2_HTML_HEIGHT}px;background:${color}"></div>`
 }
 
-// The placeholder's picture becomes a paused video at the same place, keeping its layer, so content
-// above the avatar still covers it. The first frame shows (#t); it fills the box as the export does.
-function mountVideo(root: ShadowRoot) {
+function syncVideo() {
+  if (!liveVideo) return
+  if (props.videoPlaying) void Promise.resolve(liveVideo.play()).catch(() => {})
+  else liveVideo.pause()
+}
+
+// Replace the picture in place, keeping its Motion wrapper and stacking order.
+function mountVideo(root: ShadowRoot, previous?: { src: string; time: number }) {
   const src = props.videoSrc
   if (!src) {
     // No video yet: the poster is transparent, so draw the slot as a presenter, filling it as the video will
@@ -69,6 +76,7 @@ function mountVideo(root: ShadowRoot) {
     return
   }
   root.querySelectorAll<HTMLElement>('[data-video-placeholder]').forEach((node) => {
+    if (liveVideo) return
     const img = node instanceof HTMLImageElement ? node : node.querySelector('img')
     if (!img) return
     const video = document.createElement('video')
@@ -80,12 +88,18 @@ function mountVideo(root: ShadowRoot) {
     video.style.pointerEvents = 'none'
     video.muted = true
     video.playsInline = true
-    video.preload = 'metadata'
-    video.src = `${src}#t=0.1`
+    video.preload = props.videoPlaying === null ? 'metadata' : 'auto'
+    video.src = props.videoPlaying === null ? `${src}#t=0.1` : src
     video.dataset.slideVideo = 'true'
+    if (props.videoPlaying !== null) {
+      video.dataset.avatar = ''
+      liveVideo = video
+      if (previous?.src === video.src) video.currentTime = previous.time
+    }
     if (img === node) video.dataset.videoPlaceholder = 'true'
     img.replaceWith(video)
   })
+  syncVideo()
 }
 
 function fail(error: unknown) {
@@ -99,6 +113,9 @@ function render() {
   disposeCharts = null
   const current = ++generation
   try {
+    const previous = liveVideo ? { src: liveVideo.src, time: liveVideo.currentTime } : undefined
+    liveVideo?.pause()
+    liveVideo = null
     shadow ??= el.shadowRoot ?? el.attachShadow({ mode: 'open' })
     const ui = props.ui
     const fragment = templateV2UiToHtmlFragment(ui, {
@@ -116,7 +133,7 @@ function render() {
       `<style>${fontCss.replaceAll('</style', '<\\/style')}` +
       `:host{display:block;width:${TEMPLATE_V2_HTML_WIDTH}px;height:${TEMPLATE_V2_HTML_HEIGHT}px;overflow:hidden;${vars}}</style>` +
       (fragment ?? backgroundOnly(ui))
-    mountVideo(shadow)
+    mountVideo(shadow, previous)
 
     if (templateV2UiHasChart(ui)) {
       const charts = hydrateTemplateCharts(shadow)
@@ -154,9 +171,11 @@ function shadowRoot(): ShadowRoot | null {
 defineExpose({ layerFor, shadowRoot })
 
 onMounted(render)
+watch(() => props.videoPlaying, syncVideo)
 watch(() => [props.ui, props.theme, props.fonts, props.annotate, props.showPlaceholders, props.videoSrc, locale.value], render)
 onBeforeUnmount(() => {
   generation++
+  liveVideo?.pause()
   disposeCharts?.()
 })
 </script>

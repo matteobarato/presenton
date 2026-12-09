@@ -86,7 +86,7 @@ test("animation targets describe the same elements the fragment annotates", () =
   assert.equal(targets[1].kind, "image");
 });
 
-test("placeholder is rendered but never an animation target", () => {
+test("a legacy root placeholder gets the same Motion ID as its rendered layer", () => {
   const withPlaceholder = {
     background: "#FFFFFF",
     elements: [
@@ -107,16 +107,22 @@ test("placeholder is rendered but never an animation target", () => {
   };
 
   assert.deepEqual(
-    renderer.templateV2AnimationTargets(withPlaceholder).map((t) => t.id),
-    ["e0"],
+    renderer.templateV2AnimationTargets(withPlaceholder).map(({ id, kind }) => [id, kind]),
+    [["e0", "text"], ["e1", "video"]],
   );
 
   const html = renderer.templateV2UiToHtmlFragment(withPlaceholder, {
     annotateElements: true,
   });
 
-  assert.equal((html.match(/data-hf-el=/g) ?? []).length, 1);
+  assert.match(html, /data-hf-el="e1" data-hf-kind="video"/);
   assert.match(html, /<img/);
+  const legacyHTML = renderer.templateV2UiToHtmlFragment(withPlaceholder, {
+    annotateElements: true,
+    legacyAnimationAnnotations: true,
+  });
+  assert.equal((legacyHTML.match(/data-hf-el=/g) ?? []).length, 1);
+  assert.match(legacyHTML, /video-placeholder\.png/);
 });
 
 const placeholderComponent = {
@@ -146,7 +152,7 @@ const card = (id, text) => ({
   ],
 });
 
-test("a placeholder's own component is never an animation target", () => {
+test("a placeholder's component has a video Motion target", () => {
   const layered = {
     background: "#FFFFFF",
     components: [card("below", "Below"), placeholderComponent],
@@ -154,8 +160,9 @@ test("a placeholder's own component is never an animation target", () => {
 
   assert.deepEqual(
     renderer.templateV2AnimationTargets(layered).map((t) => t.id),
-    ["e0"],
+    ["e0", "e1"],
   );
+  assert.equal(renderer.templateV2AnimationTargets(layered)[1].kind, "video");
 });
 
 test("a slide is split at its placeholder into the layers around the avatar", () => {

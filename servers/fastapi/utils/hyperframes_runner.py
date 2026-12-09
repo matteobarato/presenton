@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 from typing import Awaitable, Callable, Literal, Optional, Union
 
-from utils.ffmpeg_utils import FFmpegNotAvailableError, get_ffmpeg_binary
+from utils.ffmpeg_utils import FFmpegNotAvailableError, get_ffmpeg_binary, get_ffprobe_binary
 from utils.runtime_limits import BoundedTextBuffer
 
 LOGGER = logging.getLogger(__name__)
@@ -100,6 +100,11 @@ def _runner_env() -> dict[str, str]:
     if not env.get("HYPERFRAMES_FFMPEG_PATH"):
         try:
             env["HYPERFRAMES_FFMPEG_PATH"] = get_ffmpeg_binary()
+        except FFmpegNotAvailableError:
+            pass
+    if not env.get("HYPERFRAMES_FFPROBE_PATH"):
+        try:
+            env["HYPERFRAMES_FFPROBE_PATH"] = get_ffprobe_binary()
         except FFmpegNotAvailableError:
             pass
     return env

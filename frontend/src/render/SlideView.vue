@@ -20,8 +20,9 @@ const props = withDefaults(
     annotate?: boolean
     showPlaceholders?: boolean
     videoSrc?: string | null
+    videoPlaying?: boolean | null
   }>(),
-  { theme: undefined, fonts: undefined, fit: 'contain', scale: undefined, lazy: false, annotate: false, showPlaceholders: true, videoSrc: null },
+  { theme: undefined, fonts: undefined, fit: 'contain', scale: undefined, lazy: false, annotate: false, showPlaceholders: true, videoSrc: null, videoPlaying: null },
 )
 const emit = defineEmits<{ rendered: []; error: [message: string] }>()
 
@@ -138,6 +139,7 @@ onBeforeUnmount(() => {
           :annotate="annotate"
           :show-placeholders="showPlaceholders"
           :video-src="videoSrc"
+          :video-playing="videoPlaying"
           @rendered="onRendered"
           @error="onFailed"
         />
