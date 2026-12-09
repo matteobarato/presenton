@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import { CircleArrowOutUpRight, CircleHelp, FolderOpen, LayoutTemplate, Plus } from 'lucide-vue-next'
+import { Files, CircleHelp, FolderOpen, LayoutTemplate, Plus } from 'lucide-vue-next'
 import { useHelpDialog } from '@/composables/useHelpDialog'
 import UserMenu from './UserMenu.vue'
 
@@ -50,7 +50,7 @@ const exportsActive = computed(() => route.name === 'exports')
         <LayoutTemplate class="size-[19px] stroke-[1.5]" aria-hidden="true" />{{ t('shell.nav.templates') }}
       </RouterLink>
       <RouterLink :to="{ name: 'exports' }" :class="[link, exportsActive && active]" :aria-current="exportsActive ? 'page' : undefined">
-        <CircleArrowOutUpRight class="size-[19px] stroke-[1.5]" aria-hidden="true" />{{ t('exports.nav') }}
+        <Files class="size-[19px] stroke-[1.5]" aria-hidden="true" />{{ t('exports.nav') }}
       </RouterLink>
     </div>
 
