@@ -154,6 +154,9 @@ _RESOLUTIONS: dict[str, tuple[int, int]] = {
 _FPS_CHOICES = (24, 30)
 _SUBTITLES_MODES = ("soft", "burned", "none")
 
+# Bump when a slide rendering change requires rebuilding cached videos.
+_VIDEO_EXPORT_LAYOUT_VERSION = 1
+
 _MAX_SLIDE_SECONDS = 3600.0
 
 # Captured after a slide's last tween ends, so its final frame (the one held
@@ -351,7 +354,7 @@ def compute_video_source_hash(
     processes and Python versions (no `hash()`, no dict iteration order).
     """
     hasher = hashlib.sha256()
-    lines: list[str] = []
+    lines = [f"export_layout={_VIDEO_EXPORT_LAYOUT_VERSION}"]
     for timing in timings:
         lines.append(
             "slide|"

@@ -11,6 +11,7 @@
   "emptyAll": "Nessuna esportazione.",
   "presentation": "Presentazione",
   "started": "Avvio",
+  "actions": "Azioni",
   "status": "Stato",
   "statusLabels": {
     "pending": "In corso",
@@ -19,6 +20,11 @@
     "unknown": "Stato non disponibile"
   },
   "download": "Scarica {format}",
+  "downloadFor": "Scarica {format} di {title}",
+  "deleteFor": "Elimina esportazione {format} di {title}",
+  "deleteTitle": "Eliminare questa esportazione?",
+  "deleteDescription": "La voce verrà rimossa dalla cronologia delle esportazioni. Anche i file PPTX e PDF vengono eliminati. Un video già generato resta con la sua presentazione.",
+  "deleteFailed": "Impossibile eliminare l'esportazione.",
   "previous": "Precedente",
   "page": "Pagina {page}"
 }

@@ -73,6 +73,41 @@ test.after(async () => {
   }
 });
 
+test("matches the preview width for text in a Template V2 container", () => {
+  const renderCard = (textFields) =>
+    renderer.templateV2UiToHtmlFragment({
+      background: { color: "FFFFFF" },
+      components: [
+        {
+          id: "c-card",
+          position: { x: 100, y: 80 },
+          elements: [
+            {
+              type: "container",
+              position: { x: 0, y: 0 },
+              size: { width: 566.86, height: 94.58 },
+              padding: { top: 20, right: 27, bottom: 18, left: 27.2 },
+              child: {
+                type: "text",
+                font: { family: "Lato", size: 14 },
+                runs: [{ text: "A long callout sentence that must wrap within the card." }],
+                ...textFields,
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+  assert.match(renderCard({}), /width:512\.66px;/);
+  const explicitWidth = renderCard({ size: { width: 200, height: 40 } });
+  assert.match(explicitWidth, /width:200px;/);
+  assert.doesNotMatch(explicitWidth, /width:512\.66px;/);
+  const absolute = renderCard({ position: { x: 43, y: 17 } });
+  assert.match(absolute, /position:absolute;left:43px;top:17px;/);
+  assert.doesNotMatch(absolute, /width:512\.66px;/);
+});
+
 test("preserves text-list item and marker gaps when importing Template V2", () => {
   const slide = importer.adaptTemplateV2LayoutToSlide({
     id: "renderer-fields",

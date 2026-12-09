@@ -11,6 +11,7 @@ from sqlalchemy.dialects import sqlite
 from api.v1.async_tasks.router import (
     API_V1_ASYNC_TASKS_ROUTER,
     check_async_task_status,
+    delete_export_task,
     list_async_tasks,
 )
 from enums.async_task_status import AsyncTaskStatus
@@ -32,9 +33,17 @@ class _FakeAsyncSession:
     def __init__(self, get_results: dict[Any, Any] | None = None):
         self._get_results = get_results or {}
         self.executed_statement = None
+        self.deleted = None
+        self.committed = False
 
     async def get(self, _model: Any, key: Any):
         return self._get_results.get(key)
+
+    async def delete(self, task: Any):
+        self.deleted = task
+
+    async def commit(self):
+        self.committed = True
 
     async def execute(self, statement: Any):
         self.executed_statement = statement
@@ -218,3 +227,86 @@ def test_list_async_tasks_filters_and_orders_tasks(task_types):
     assert "async_tasks.created_at <= '2026-06-30 00:00:00.000000'" in compiled
     assert "ORDER BY async_tasks.updated_at ASC" in compiled
     assert "LIMIT 25 OFFSET 5" in compiled
+
+
+def _delete(task_id: str, session: _FakeAsyncSession):
+    return asyncio.run(delete_export_task(id=task_id, sql_session=session))
+
+
+def test_delete_export_task_removes_row_and_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    exports = tmp_path / "exports"
+    exports.mkdir()
+    file = exports / "deck.pptx"
+    file.write_bytes(b"pptx")
+    task = AsyncTaskModel(
+        type="presentation.export.pptx",
+        status="completed",
+        data={"path": "/app_data/exports/deck.pptx"},
+    )
+    session = _FakeAsyncSession({task.id: task})
+
+    _delete(task.id, session)
+
+    assert session.deleted is task and session.committed
+    assert not file.exists()
+
+
+def test_delete_export_task_keeps_video_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    video = tmp_path / "videos" / "deck" / "video.mp4"
+    video.parent.mkdir(parents=True)
+    video.write_bytes(b"mp4")
+    task = AsyncTaskModel(
+        type="presentation.video",
+        status="completed",
+        data={"video": {"url": "/app_data/videos/deck/video.mp4"}},
+    )
+    session = _FakeAsyncSession({task.id: task})
+
+    _delete(task.id, session)
+
+    assert session.deleted is task
+    assert video.exists()
+
+
+def test_delete_export_task_keeps_file_shared_with_another_task(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    exports = tmp_path / "exports"
+    exports.mkdir()
+    file = exports / "deck.pdf"
+    file.write_bytes(b"pdf")
+    data = {"path": "/app_data/exports/deck.pdf"}
+    old = AsyncTaskModel(type="presentation.export.pdf", status="completed", data=data)
+    new = AsyncTaskModel(type="presentation.export.pdf", status="completed", data=data)
+    session = _FakeAsyncSession({old.id: old, new.id: new})
+
+    _delete(old.id, session)
+
+    assert session.deleted is old
+    assert file.exists()
+
+
+@pytest.mark.parametrize(
+    ("task_type", "status", "code"),
+    [
+        ("presentation.export.pdf", "pending", 409),
+        ("template.create", "completed", 400),
+    ],
+)
+def test_delete_export_task_rejects_unsafe_tasks(task_type, status, code):
+    task = AsyncTaskModel(type=task_type, status=status)
+    session = _FakeAsyncSession({task.id: task})
+
+    with pytest.raises(HTTPException) as exc:
+        _delete(task.id, session)
+
+    assert exc.value.status_code == code
+    assert session.deleted is None
+
+
+def test_delete_export_task_returns_404_for_missing_task():
+    with pytest.raises(HTTPException) as exc:
+        _delete("task-missing", _FakeAsyncSession())
+
+    assert exc.value.status_code == 404

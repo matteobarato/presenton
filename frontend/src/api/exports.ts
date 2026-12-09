@@ -63,6 +63,11 @@ export function listExportTasks(format: ExportFormat | 'all', limit: number, off
   }))
 }
 
+/** Remove a finished export from the history (and its PPTX/PDF file; a rendered MP4 stays with the deck). */
+export async function deleteExportTask(id: string): Promise<void> {
+  await unwrap(api.DELETE('/api/v1/async-tasks/{id}', { params: { path: { id } } }))
+}
+
 const VIDEO_PHASES = ['queued', 'animation-plan', 'narration', 'render', 'animate', 'encode']
 
 export function readVideoExportProgress(task?: AsyncTask | null) {

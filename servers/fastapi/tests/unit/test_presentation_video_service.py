@@ -1220,6 +1220,45 @@ def test_animated_render_failure_falls_back_to_stills_and_retries(tmp_path, monk
     assert second.reused is False
 
 
+@pytest.mark.parametrize("animate", [False, True])
+def test_export_layout_version_rebuilds_cached_video_once(tmp_path, monkeypatch, animate):
+    _make_env(tmp_path, monkeypatch)
+    deck = _Deck(tmp_path)
+    calls, _ = _patched(monkeypatch, tmp_path)
+    if animate:
+        _patched_animation(monkeypatch, tmp_path, deck)
+    options = VideoRenderOptions(animate=animate)
+
+    async def scenario():
+        await deck.seed()
+        async with deck.session_maker() as session:
+            presentation = await session.get(PresentationModel, deck.presentation_id)
+            slides = [await session.get(SlideModel, sid) for sid in deck.slide_ids]
+            inputs = dict(
+                presentation=presentation,
+                slides=slides,
+                language="en",
+                sql_session=session,
+                options=options,
+            )
+            with monkeypatch.context() as previous_layout:
+                previous_layout.setattr(
+                    pvs, "_VIDEO_EXPORT_LAYOUT_VERSION", pvs._VIDEO_EXPORT_LAYOUT_VERSION - 1
+                )
+                previous = await generate_presentation_video(**inputs)
+                previous_hash = previous.video.source_hash
+
+            rebuilt = await generate_presentation_video(**inputs)
+            reused = await generate_presentation_video(**inputs)
+            assert rebuilt.reused is False
+            assert rebuilt.video.source_hash != previous_hash
+            assert reused.reused is True
+            assert reused.video.id == rebuilt.video.id == previous.video.id
+
+    asyncio.run(scenario())
+    assert len(calls) == 2
+
+
 @pytest.mark.skipif(not pvs.ffmpeg_available(), reason="needs a real ffmpeg")
 def test_animated_encode_holds_every_slide_for_its_narration_with_real_ffmpeg(tmp_path):
     """Run the real filter graph: every slide must last as long as its audio.

@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
-import { Download, FileText, Film, Presentation as PresentationIcon, RefreshCw } from 'lucide-vue-next'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Download, FileText, Film, Presentation as PresentationIcon, RefreshCw, Trash2 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { toast } from 'vue-sonner'
 import { extractApiErrorMessage } from '@/api/errors'
-import { exportFormats, exportTaskFormat, listExportTasks, readVideoExportProgress, toDownloadUrl, type ExportFormat } from '@/api/exports'
+import { deleteExportTask, exportFormats, exportTaskFormat, listExportTasks, readVideoExportProgress, toDownloadUrl, type ExportFormat } from '@/api/exports'
 import { listPresentations } from '@/api/presentations'
 import { coverSlide, deckTitle } from '@/components/library/deckMeta'
 import PageHeader from '@/components/shell/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useSessionStore } from '@/stores/session'
 import SlideView from '@/render/SlideView.vue'
 
@@ -40,6 +42,26 @@ const presentations = useQuery({
 const decks = computed(() => new Map(presentations.data.value?.map((deck) => [deck.id, {
   title: deckTitle(deck), cover: coverSlide(deck), theme: deck.theme, fonts: deck.fonts,
 }])))
+const queryClient = useQueryClient()
+const pendingDelete = ref<{ id: string, label: string } | null>(null)
+const deleteDialogOpen = computed({
+  get: () => pendingDelete.value !== null,
+  set: (open) => { if (!open) pendingDelete.value = null },
+})
+const removal = useMutation({
+  mutationFn: deleteExportTask,
+  onSuccess: () => {
+    if (rows.value.length === 1 && page.value > 1) page.value--
+    return queryClient.invalidateQueries({ queryKey: ['export-tasks'] })
+  },
+  onError: (error) => toast.error(extractApiErrorMessage(error, t('exports.deleteFailed'))),
+})
+function confirmDelete() {
+  const target = pendingDelete.value
+  if (!target) return
+  pendingDelete.value = null
+  removal.mutate(target.id)
+}
 const hasNext = computed(() => (jobs.data.value?.length ?? 0) > pageSize)
 
 const rows = computed(() => {
@@ -52,6 +74,8 @@ const rows = computed(() => {
       : 'unknown'
     return {
       id: task.id ?? task.created_at,
+      taskId: task.id,
+      deletable: Boolean(task.id) && (status === 'completed' || status === 'error'),
       presentationId,
       deck: decks.value.get(presentationId),
       format: jobFormat,
@@ -61,22 +85,34 @@ const rows = computed(() => {
       language: typeof data.language === 'string' ? data.language : undefined,
       progress: status === 'pending' && jobFormat === 'mp4' ? readVideoExportProgress(task) : undefined,
       error: status === 'error' ? extractApiErrorMessage(task.error, task.message || '') : undefined,
-      path: status === 'completed' && typeof data.path === 'string' ? downloadPath(data.path) : undefined,
+      path: status === 'completed' ? downloadPath(jobFormat === 'mp4' ? videoUrl(data.video) : data.path) : undefined,
     }
   })
 })
 
+const downloadRoots = ['/app_data/exports/', '/app_data/videos/']
 const statusVariants = { pending: 'secondary', completed: 'default', error: 'destructive', unknown: 'outline' } as const
 const timeFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
+
+function jobLabel(job: { deck?: { title: string }, title?: string }) {
+  return job.deck?.title || job.title?.trim() || t('exports.presentation')
+}
 
 function displayTime(value: string) {
   const timestamp = Date.parse(value)
   return Number.isNaN(timestamp) ? '—' : timeFormat.value.format(timestamp)
 }
 
-function downloadPath(raw: string) {
+/** Finished video tasks keep the file under `data.video.url` (not `data.path` like PPTX/PDF). */
+function videoUrl(video: unknown) {
+  const url = (video as { url?: unknown } | null | undefined)?.url
+  return typeof url === 'string' ? url : undefined
+}
+
+function downloadPath(raw: unknown) {
+  if (typeof raw !== 'string') return undefined
   const path = toDownloadUrl(raw)
-  return path.startsWith('/app_data/exports/') ? path : undefined
+  return downloadRoots.some((root) => path.startsWith(root)) ? path : undefined
 }
 </script>
 
@@ -122,6 +158,7 @@ function downloadPath(raw: string) {
             <th scope="col" class="px-4 py-3 font-medium">{{ t('exports.format') }}</th>
             <th scope="col" class="px-4 py-3 font-medium">{{ t('exports.started') }}</th>
             <th scope="col" class="px-4 py-3 font-medium">{{ t('exports.status') }}</th>
+            <th scope="col" class="px-4 py-3 text-right font-medium">{{ t('exports.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-ov/10 border-t border-ov/10">
@@ -159,9 +196,33 @@ function downloadPath(raw: string) {
                 {{ t(`editor.export.video.phases.${job.progress.phase}`) }}<template v-if="job.progress.percent !== null"> · {{ job.progress.percent }}%</template>
               </p>
               <p v-if="job.error" class="mt-1.5 max-w-[42ch] wrap-break-word text-muted">{{ job.error }}</p>
-              <a v-if="job.path && job.format" :href="job.path" download class="mt-1.5 flex w-fit items-center gap-1.5 text-accent hover:underline">
-                <Download class="size-3.5" aria-hidden="true" />{{ t('exports.download', { format: job.format.toUpperCase() }) }}
-              </a>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center justify-end gap-1.5">
+                <Button v-if="job.path && job.format" as-child size="sm" variant="secondary" class="hover:text-accent">
+                  <a
+                    :href="job.path"
+                    download
+                    :aria-label="t('exports.downloadFor', { format: job.format.toUpperCase(), title: jobLabel(job) })"
+                    :data-testid="`export-download-${job.format}`"
+                  >
+                    <Download class="size-3.5" aria-hidden="true" />{{ t('exports.download', { format: job.format.toUpperCase() }) }}
+                  </a>
+                </Button>
+                <Button
+                  v-if="job.deletable && job.taskId"
+                  size="sm"
+                  variant="ghost"
+                  class="px-2 hover:bg-danger hover:text-danger-text"
+                  :disabled="removal.isPending.value && removal.variables.value === job.taskId"
+                  :aria-label="t('exports.deleteFor', { format: job.format?.toUpperCase() ?? '', title: jobLabel(job) })"
+                  :title="t('common.actions.delete')"
+                  data-testid="export-delete"
+                  @click="pendingDelete = { id: job.taskId, label: jobLabel(job) }"
+                >
+                  <Trash2 class="size-3.5" aria-hidden="true" />
+                </Button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -173,5 +234,19 @@ function downloadPath(raw: string) {
       <span class="text-xs text-muted" aria-live="polite">{{ t('exports.page', { page }) }}</span>
       <Button size="sm" variant="secondary" :disabled="!hasNext" @click="page++">{{ t('common.actions.next') }}</Button>
     </div>
+
+    <Dialog v-model:open="deleteDialogOpen">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{{ t('exports.deleteTitle') }}</DialogTitle>
+          <DialogDescription>{{ t('exports.deleteDescription') }}</DialogDescription>
+        </DialogHeader>
+        <p v-if="pendingDelete" class="truncate text-sm text-strong">{{ pendingDelete.label }}</p>
+        <DialogFooter>
+          <Button variant="ghost" @click="pendingDelete = null">{{ t('common.actions.cancel') }}</Button>
+          <Button variant="destructive" data-testid="export-delete-confirm" @click="confirmDelete">{{ t('common.actions.delete') }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </section>
 </template>
