@@ -226,7 +226,39 @@ describe('CreateDeckView', () => {
     expect(router.currentRoute.value.fullPath).toBe('/p/p1/create/avatar')
   })
 
-  it('waits for narration and videos before judging: a fully narrated deck shows no warning', async () => {
+  it('opens Narration and Export from Preview while media status loads, then warns about gaps', async () => {
+    m.getPresentation.mockResolvedValue(deck(true))
+    let finishTts!: () => void
+    m.getTtsStatus.mockReturnValue(new Promise((resolve) => {
+      finishTts = () => resolve({ presentation_id: 'p1', language: 'en-US', audios: audios(2) })
+    }))
+    const { wrapper, router } = await mountView('/p/p1/create/preview')
+
+    expect(wrapper.get('[data-testid="step-avatar"]').attributes('data-state')).toBe('available')
+    expect(wrapper.get('[data-testid="step-export"]').attributes('data-state')).toBe('available')
+    await wrapper.get('[data-testid="step-avatar"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find(panel('avatar')).exists()).toBe(true)
+    await wrapper.get('[data-testid="step-export"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.params.step).toBe('export')
+    expect(wrapper.get('[data-testid="export-pptx-button"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('[data-testid="export-gaps"]').exists()).toBe(false)
+
+    finishTts()
+    await flushPromises()
+    expect(wrapper.get('[data-testid="export-gaps"]').text()).toContain('3 presenter slides have no video · 1 slide has no narration')
+  })
+
+  it('warns about missing narration when the deck language is unsupported', async () => {
+    m.getPresentation.mockResolvedValue({ ...deck(false), language: 'Klingon' })
+    const { wrapper } = await mountView('/p/p1/create/export')
+    expect(m.getTtsStatus).not.toHaveBeenCalled()
+    expect(wrapper.get('[data-testid="export-gaps"]').text()).toContain('3 slides have no narration')
+    expect(wrapper.get('[data-testid="export-pptx-button"]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('a fully narrated deck shows no warning', async () => {
     m.getPresentation.mockResolvedValue(deck(true))
     m.getTtsStatus.mockResolvedValue({ presentation_id: 'p1', language: 'en-US', audios: audios(3) })
     m.getVideos.mockResolvedValue({ presentation_id: 'p1', generation_available: true, portrait: null, videos: videos(3) })

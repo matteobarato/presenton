@@ -1,99 +1,87 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { NextRequest } from 'next/server'
+import { GET, POST } from '@/app/api/video-composition/[id]/route'
 
-// Golden equivalence: the ported renderer must emit byte-identical HTML to the
-// original servers/nextjs renderer for every layout of every template.
-const oldDir = resolve(process.cwd(), process.env.OLD_FRONTEND_DIR ?? '../servers/nextjs')
+import * as editor from '@new/render/legacy/lib/template-v2-json-to-html'
+import * as exporter from '@/lib/template-v2-json-to-html'
+
 const templatesDir = resolve(process.cwd(), '../templates')
-const available = existsSync(resolve(oldDir, 'lib'))
-
-// Intentional deviation: the new renderer draws `opacity` and `shadow` on vector
-// shapes (as a drop-shadow filter) and `opacity` on text, which the old renderer
-// ignores. Strip exactly those additions, only at the two places they are
-// inserted, before comparing. Anything else that differs still fails.
-const withoutVectorEffects = (html: string): string =>
-  html
-    .replace(/(?:opacity:[^;"]*;)?(?:filter:drop-shadow\([^;"]*\);)?(?=overflow:visible"><svg)/g, '')
-    .replace(/opacity:[^;"]*;(?=display:flex;align-items)/g, '')
-
-let layoutsWithEffects = 0
-
-// The old renderer has no `tint` support: feed both renderers a layout with the
-// tint flag (and the colour it drives) removed. Tint is covered by unit tests.
-const stripTint = (ui: Layout): Layout => {
-  const walk = (v: unknown): void => {
-    if (Array.isArray(v)) v.forEach(walk)
-    else if (v && typeof v === 'object') {
-      const o = v as Record<string, unknown>
-      if (o.type === 'image' && o.tint) {
-        delete o.tint
-        delete o.color
-      }
-      Object.values(o).forEach(walk)
+const templates = readdirSync(templatesDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .flatMap((entry) => {
+    try {
+      const file = resolve(templatesDir, entry.name, 'template.json')
+      const data = JSON.parse(readFileSync(file, 'utf8')) as { layouts: unknown[] }
+      return [{ name: entry.name, layouts: data.layouts }]
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+      throw error
     }
-  }
-  const copy = JSON.parse(JSON.stringify(ui)) as Layout
-  walk(copy)
-  return copy
-}
-
-type Layout = Record<string, unknown>
-const templates: { name: string; layouts: Layout[] }[] = available
-  ? readdirSync(templatesDir)
-      .filter((d) => existsSync(resolve(templatesDir, d, 'template.json')))
-      .sort()
-      .map((d) => ({
-        name: d,
-        layouts: (JSON.parse(readFileSync(resolve(templatesDir, d, 'template.json'), 'utf8')).layouts ??
-          []) as Layout[],
-      }))
-  : []
-
-describe.skipIf(!available)('template-v2 renderer golden equivalence', () => {
-  it('finds all 13 templates', () => {
-    expect(templates).toHaveLength(13)
   })
 
-  for (const t of templates) {
-    describe(t.name, () => {
-      it('has layouts', () => {
-        expect(t.layouts.length).toBeGreaterThan(0)
-      })
-      it('matches the old renderer for every layout', async () => {
-        const oldMod = await import('@/lib/template-v2-json-to-html')
-        const newMod = await import('@new/render/legacy/lib/template-v2-json-to-html')
-        const opts = { annotateElements: true }
-        t.layouts.forEach((layout, i) => {
-          const ui = stripTint(layout) as never
-          const where = `${t.name}[${i}]`
-          if (newMod.templateV2UiToHtml(ui, opts) !== oldMod.templateV2UiToHtml(ui, opts)) layoutsWithEffects++
-          expect(oldMod.templateV2UiToHtml(ui, opts), `${where} renders`).toEqual(expect.any(String))
-          expect(withoutVectorEffects(newMod.templateV2UiToHtml(ui, opts)), `${where} html`).toBe(
-            oldMod.templateV2UiToHtml(ui, opts),
+describe('Template V2 editor and export', () => {
+  for (const { name, layouts } of templates) {
+    it(`renders every ${name} layout identically`, async () => {
+      expect(layouts.length).toBeGreaterThan(0)
+      const request = new Request('http://localhost/api/video-composition/parity') as NextRequest
+      const snapshot = { slides: layouts.map((ui, index) => ({ index, ui })) }
+      const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(snapshot))
+      let composition
+      try {
+        composition = await (await GET(request, { params: Promise.resolve({ id: 'parity' }) })).json()
+      } finally {
+        fetch.mockRestore()
+      }
+      for (const [index, ui] of layouts.entries()) {
+        expect(editor.templateV2UiToHtmlFragment(ui)).toEqual(expect.any(String))
+        expect(composition.slides[index].html).toBe(editor.templateV2UiToHtmlFragment(ui, { annotateElements: true }))
+        for (const annotateElements of [false, true]) {
+          const options = { annotateElements }
+          expect(exporter.templateV2UiToHtmlFragment(ui, options)).toBe(
+            editor.templateV2UiToHtmlFragment(ui, options),
           )
-          expect(withoutVectorEffects(newMod.templateV2UiToHtml(ui)), `${where} html plain`).toBe(
-            oldMod.templateV2UiToHtml(ui),
-          )
-          expect(withoutVectorEffects(newMod.templateV2UiToHtmlFragment(ui, opts) ?? ''), `${where} fragment`).toBe(
-            oldMod.templateV2UiToHtmlFragment(ui, opts) ?? '',
-          )
-          expect(newMod.hasTemplateV2RenderableUi(ui), `${where} renderable`).toBe(
-            oldMod.hasTemplateV2RenderableUi(ui),
-          )
-          expect(newMod.templateV2UiHasChart(ui), `${where} chart`).toBe(oldMod.templateV2UiHasChart(ui))
-        })
-      })
+        }
+      }
     })
   }
 
-  it('exercises the opacity/shadow deviation on real templates', () => {
-    expect(layoutsWithEffects).toBeGreaterThan(0)
+  it('uses the visual centre as the pivot of an unsized group', () => {
+    const ui = { elements: [{ type: 'group', children: [
+      { type: 'text', position: { x: 50, y: 80 }, size: { width: 200, height: 100 }, runs: [{ text: 'Example' }] },
+    ] }] }
+    const options = { annotateElements: true }
+    expect(exporter.templateV2UiToHtmlFragment(ui, options)).toContain('transform-origin:125px 90px')
+    expect(exporter.templateV2AnimationTargets(ui)[0]?.box).toEqual({ x: 0, y: 0, width: 250, height: 180 })
   })
+})
 
-  it('compares a non-trivial number of layouts', () => {
-    const total = templates.reduce((n, t) => n + t.layouts.length, 0)
-    console.log(`golden: ${templates.length} templates, ${total} layouts`)
-    expect(total).toBeGreaterThan(50)
-  })
+it('captures a coloured empty template and a Smart slide while preserving a legacy PDF slot', async () => {
+  const ui = { background: '#112233', elements: [] }
+  const slides = [{ ui }, { ui, html_content: '<p>Smart</p>' }, { layout_group: 'general', layout: 'title' }]
+  const response = await POST(new Request('http://localhost/api/video-composition/parity', {
+    method: 'POST', body: JSON.stringify({ slides }),
+  }) as NextRequest)
+  expect(response.status).toBe(200)
+  const { slides: scenes } = await response.json()
+  expect(scenes[0].html).toBe(editor.templateV2BackgroundHtml(ui))
+  expect(scenes[0].html).toContain('#112233')
+  expect(scenes[1].html).toContain('sandbox="allow-scripts"')
+  expect(scenes[2].html).toBeNull()
+  expect(scenes.map((scene: {animatable: boolean}) => scene.animatable)).toEqual([false, false, false])
+})
+
+it('retains tint, opacity and shadow on the same saved elements', () => {
+  const box = { position: { x: 50, y: 80 }, size: { width: 200, height: 100 } }
+  const ui = { elements: [
+    { ...box, type: 'text', opacity: .35, runs: [{ text: 'Example' }] },
+    { ...box, type: 'image', data: '/static/example.png', tint: true, color: '#338855' },
+    { ...box, type: 'vector', points: [{ x: 50, y: 80 }, { x: 200, y: 150 }],
+      opacity: .5, shadow: { offsetX: 3, offsetY: 3, blur: 4, color: '#000000', opacity: .6 } },
+  ] }
+  const render = exporter.templateV2UiToHtmlFragment(ui, { annotateElements: true }) ?? ''
+  expect(render).toContain('opacity:0.35')
+  expect(render).toContain('mask:')
+  expect(render).toContain('opacity:0.5;filter:drop-shadow(')
 })

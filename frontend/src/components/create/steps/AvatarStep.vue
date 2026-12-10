@@ -26,7 +26,7 @@ type SegmentState = 'pending' | 'partial' | 'running' | 'done' | 'skipped' | 'fa
  * language and with the presenter set on the Presenter step. Export is open without it. The pipeline lives in the wizard, so it keeps going while the user looks
  * elsewhere; once it starts, this step shows a live checklist of the three jobs.
  */
-const props = defineProps<{ presentation: Presentation; progress: DeckProgress; pipeline: Pipeline }>()
+const props = defineProps<{ presentation: Presentation; progress: DeckProgress; pipeline: Pipeline; mediaReady: boolean }>()
 const emit = defineEmits<{ 'edit-setup': [] }>()
 
 // The pipeline is a plain object of refs (props don't unwrap them); it lives as long as the wizard.
@@ -55,6 +55,7 @@ const stale = computed(() => counts.value.stale)
 // From the deck's state, never from a finished run: the pipeline outlives Regenerate and language changes.
 const complete = computed(
   () =>
+    props.mediaReady &&
     !running.value &&
     stale.value === 0 &&
     (props.progress.steps.avatar.state === 'done' || (!plan.value.voice && plan.value.avatars === 0 && !plan.value.notes)),
@@ -204,15 +205,16 @@ const scope = computed(() => {
 /** The footer keeps one short scope line; the full plan sentence lives in the card (`scope`). */
 const footerStatus = computed(() => {
   if (running.value) return t('create.narration.footerRunning')
+  if (!props.mediaReady) return t('create.narration.loadingStatus')
   if (complete.value) return undefined
   if (blocker.value) return blocker.value
   return plan.value.avatars > 0 ? t('create.narration.footerVideos', { count: plan.value.avatars }, plan.value.avatars) : undefined
 })
-const showPlan = computed(() => !running.value && !complete.value && !failed.value && !!scope.value)
+const showPlan = computed(() => props.mediaReady && !running.value && !complete.value && !failed.value && !!scope.value)
 /** Skipping is safe: the editor has the same narration and presenter tools, and Export never needs narration. */
-const showSkip = computed(() => (!complete.value || !!failed.value) && !running.value)
+const showSkip = computed(() => !complete.value || !!failed.value)
 const phaseLabel = (k: WorkPhase) => t(`create.narration.phases.${k}`)
-const canGenerate = computed(() => !running.value && !blocker.value)
+const canGenerate = computed(() => props.mediaReady && !running.value && !blocker.value)
 const failed = computed(() => (phase.value === 'error' && failedPhase.value ? failedPhase.value : null))
 
 function generate() {
@@ -225,7 +227,7 @@ function retryFailed() {
 
 // ── Regenerate all ──
 /** Redoing everything only makes sense once something is saved; the primary covers a fresh deck. */
-const showRegenerate = computed(() => startedWork.value && !running.value && !blocker.value)
+const showRegenerate = computed(() => startedWork.value && canGenerate.value)
 /** Presenter videos a forced run renders again: every presenter slide, if the server and a portrait allow it. */
 const regenerateVideos = computed(() => (avatarWork.value && videos.value?.portrait ? placeholderSlides.value.length : 0))
 const confirmRegenerate = ref(false)
@@ -236,7 +238,13 @@ const actions = computed<FooterAction[]>(() => {
   const list: FooterAction[] = []
   if (!failed.value && complete.value) list.push({ key: 'editor', label: t('create.narration.fineTune'), to: { name: 'editor', params: { id: id.value } } })
   else if (blocker.value && !running.value) list.push({ key: 'setup', label: t('create.narration.setupPresenter'), onSelect: () => emit('edit-setup') })
-  if (showSkip.value) list.push({ key: 'skip', label: t('create.skipToExport'), link: true, testid: 'skip-to-export', onSelect: () => go('export') })
+  if (showSkip.value) list.push({
+    key: 'skip',
+    label: t(running.value ? 'create.narration.continueToExport' : 'create.skipToExport'),
+    link: true,
+    testid: 'skip-to-export',
+    onSelect: () => go('export'),
+  })
   return list
 })
 /** Keeps the rest of the query (template); the stream flag belongs to Preview only. */
@@ -361,7 +369,7 @@ function go(step: DeckStepKey) {
       </Button>
     </div>
     <NarrationRegenerateDialog v-model:open="confirmRegenerate" :slides="total" :videos="regenerateVideos" @confirm="regenerate" />
-    <p v-if="showSkip" class="text-[12px] leading-[1.6] text-tx-a9b8c0" data-testid="skip-reason">{{ t('create.narration.skipReason') }}</p>
+    <p v-if="showSkip && !running" class="text-[12px] leading-[1.6] text-tx-a9b8c0" data-testid="skip-reason">{{ t('create.narration.skipReason') }}</p>
   </div>
 
   <WizardStepFooter :status="footerStatus" :busy="running" :actions="actions">

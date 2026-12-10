@@ -1221,17 +1221,15 @@ export interface paths {
          * Generate Presentation Video Endpoint
          * @description Render a narrated video of a presentation, or return a cached one.
          *
-         *     The deck is exported to PDF and rendered to frames through the same
-         *     Chromium pipeline as `/export`, so it needs the same authenticated cookie
-         *     that step relies on. Narration is generated for any slide missing it
+         *     Template V2 and Smart slides are captured from their browser scene.
+         *     Legacy layouts use the authenticated PDF renderer. Narration is generated for any slide missing it
          *     unless `generate_missing_audio` is turned off. A render whose inputs
          *     exactly match a previous one is returned as-is; pass `regenerate` to force
          *     a fresh render.
          *
-         *     With `animate`, the elements of every Template-v2 slide animate in (an
-         *     LLM-planned entrance, rendered with HyperFrames) instead of the slide
-         *     appearing as a still. If that render is not possible the video is made
-         *     from stills and `animation.reason` says why.
+         *     With `animate`, HyperFrames plays the stored entrances for Template V2
+         *     elements. A failed requested animation reports a render error and
+         *     preserves the previous successful export.
          *
          *     Narrated slides carry a small animated "speaker is talking" bubble in the
          *     top-right corner; `speaker_indicator: false` leaves it out.
@@ -1271,6 +1269,23 @@ export interface paths {
          *     itself runs after this response has already been sent.
          */
         post: operations["generate_presentation_video_async_api_v1_ppt_presentation__id__video_export_async_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ppt/presentation/{id}/video-preview/{slide_id}/async": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Presentation Video Preview Async */
+        post: operations["generate_presentation_video_preview_async_api_v1_ppt_presentation__id__video_preview__slide_id__async_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2425,6 +2440,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/async-tasks/status/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check Async Task Status */
+        get: operations["check_async_task_status_api_v1_async_tasks_status__id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/async-tasks/{id}": {
         parameters: {
             query?: never;
@@ -2440,23 +2472,6 @@ export interface paths {
          * @description Remove one finished export from the history, along with its PPTX/PDF file.
          */
         delete: operations["delete_export_task_api_v1_async_tasks__id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/async-tasks/status/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Check Async Task Status */
-        get: operations["check_async_task_status_api_v1_async_tasks_status__id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -8262,6 +8277,42 @@ export interface operations {
             };
         };
     };
+    generate_presentation_video_preview_async_api_v1_ppt_presentation__id__video_preview__slide_id__async_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                slide_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresentationVideoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AsyncTaskModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_existing_presentation_api_v1_ppt_presentation__id__export_post: {
         parameters: {
             query?: never;
@@ -10390,36 +10441,6 @@ export interface operations {
             };
         };
     };
-    delete_export_task_api_v1_async_tasks__id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description ID of the export task */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_async_tasks_api_v1_async_tasks_get: {
         parameters: {
             query?: {
@@ -10482,6 +10503,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AsyncTaskModel"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_export_task_api_v1_async_tasks__id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID of the export task */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -1,4 +1,4 @@
-// Ported from servers/nextjs/lib/template-v2-json-to-html.ts @ 7cb5ab44
+// Shared Template V2 renderer for the editor and export.
 // @ts-nocheck -- verbatim port; app tsconfig noUnused* flags reject unused vars in the original
 import { resolveBackendAssetUrl } from "../utils/api";
 import { markdownToPlainChartText } from "../components/slide-editor/charts/chart-data";
@@ -15,6 +15,8 @@ import {
 } from "../components/slide-editor/layout/flowLayout";
 import { normalizeMathLatex, renderMathHtml } from "./math";
 import { buildSvgUpdateUrl } from "./svg-color";
+import { normalizeTemplateTheme } from "./template-theme";
+import { cssVarDeclarations, themeCssVars, themeFontFaceCss } from "./theme";
 import { renderParagraphsHtml } from "./text-paragraphs";
 import { normalizeInfographicIcon } from "../components/slide-editor/infographics/infographic-editing";
 import {
@@ -112,11 +114,13 @@ interface Point {
 
 interface TemplateV2HtmlOptions {
   fonts?: unknown;
+  theme?: unknown;
   width?: number;
   height?: number;
   // Wrap every top-level element in a `data-hf-el="e{n}"` layer so a video
   // render can animate it as one unit. Off for every on-screen render.
   annotateElements?: boolean;
+  legacyAnimationAnnotations?: boolean;
 }
 
 export interface TemplateV2AnimationTarget {
@@ -135,6 +139,7 @@ interface TemplateV2RenderPayload {
   width: number;
   height: number;
   fonts?: unknown;
+  theme?: unknown;
   background: string;
 }
 
@@ -176,6 +181,13 @@ const TEMPLATE_V2_MATH_CSS = `
 export const TEMPLATE_V2_HTML_WIDTH = 1280;
 export const TEMPLATE_V2_HTML_HEIGHT = 720;
 
+/** Empty template slides still carry the editor's canvas background. */
+export function templateV2BackgroundHtml(ui: unknown): string {
+  const raw = readRecord(ui).background;
+  const color = typeof raw === "string" && /^[#\w(),.%\s-]+$/.test(raw) ? raw : "#FFFFFF";
+  return `<div style="width:${TEMPLATE_V2_HTML_WIDTH}px;height:${TEMPLATE_V2_HTML_HEIGHT}px;background:${color}"></div>`;
+}
+
 export function templateV2UiToHtml(
   ui: unknown,
   options: TemplateV2HtmlOptions = {}
@@ -188,7 +200,8 @@ export function templateV2UiToHtml(
     payload.width,
     payload.height,
     payload.fonts,
-    payload.background
+    payload.background,
+    payload.theme
   );
 }
 
@@ -205,7 +218,10 @@ export function templateV2UiToHtmlFragment(
     payload.height,
     payload.fonts,
     payload.background,
-    options.annotateElements === true
+    options.annotateElements === true,
+    undefined,
+    options.legacyAnimationAnnotations,
+    payload.theme
   );
 }
 
@@ -243,7 +259,9 @@ export function templateV2AvatarLayersHtmlFragments(
       payload.fonts,
       payload.background,
       annotate,
-      (index) => index <= layer
+      (index) => index <= layer,
+      false,
+      payload.theme
     ),
     above: jsonToHtmlFragment(
       records,
@@ -252,7 +270,9 @@ export function templateV2AvatarLayersHtmlFragments(
       payload.fonts,
       "transparent",
       annotate,
-      (index) => index > layer
+      (index) => index > layer,
+      false,
+      payload.theme
     ),
   };
 }
@@ -271,7 +291,7 @@ export function templateV2AnimationTargets(
   payload.items.map(readRecord).forEach((item, index) => {
     if (!renderItem(item, "absolute")) return;
     const kind = animationTargetKind(item);
-    const box = kind === "video" ? renderedBox(item) : readBox(item);
+    const box = renderedBox(item);
     targets.push({
       id: animationTargetId(index),
       kind,
@@ -429,6 +449,7 @@ function templateV2RenderPayload(
     width,
     height,
     fonts: options.fonts,
+    theme: options.theme,
     background,
   };
 }
@@ -468,13 +489,14 @@ function jsonToHtml(
   width: number,
   height: number,
   fonts: unknown = {},
-  background = "#FFFFFF"
+  background = "#FFFFFF",
+  theme?: unknown
 ): string {
   const records = items.map(readRecord);
   const chartScripts = records.some(hasChartItem) ? renderChartScripts() : "";
-  const fontAssetTags = renderFontAssetTags(fonts);
+  const fontAssetTags = renderFontAssetTags(fonts, theme, Boolean(chartScripts));
   const bg = escapeCssColor(background);
-  const slideRoot = renderSlideRoot(records, width, height, bg);
+  const slideRoot = renderSlideRoot(records, width, height, bg, false, undefined, false, theme);
 
   return `<!doctype html>
 <html><head><meta charset="utf-8">${fontAssetTags}<style>
@@ -492,18 +514,22 @@ function jsonToHtmlFragment(
   fonts: unknown = {},
   background = "#FFFFFF",
   annotateElements = false,
-  include?: (index: number) => boolean
+  include?: (index: number) => boolean,
+  legacyAnimationAnnotations = false,
+  theme?: unknown
 ): string {
   const records = items.map(readRecord);
   const bg = escapeCssColor(background);
 
-  return `${renderFontAssetTags(fonts)}<style>${TEMPLATE_V2_MATH_CSS}</style>${renderSlideRoot(
+  return `${renderFontAssetTags(fonts, theme, records.some(hasChartItem))}<style>${TEMPLATE_V2_MATH_CSS}</style>${renderSlideRoot(
     records,
     width,
     height,
     bg,
     annotateElements,
-    include
+    include,
+    legacyAnimationAnnotations,
+    theme
   )}`;
 }
 
@@ -515,13 +541,15 @@ function renderSlideRoot(
   annotateElements = false,
   // Only the top-level items whose index passes are drawn; indexes, and so
   // annotation ids, stay those of the whole slide.
-  include: (index: number) => boolean = () => true
+  include: (index: number) => boolean = () => true,
+  legacyAnimationAnnotations = false,
+  theme?: unknown
 ): string {
   const content = records
     .map((item, index) => {
       if (!include(index)) return "";
       const html = renderItem(item, "absolute");
-      return annotateElements
+      return annotateElements && !(legacyAnimationAnnotations && isVideoPlaceholderLayer(item))
         ? annotateAnimationTarget(html, item, index, width, height)
         : html;
     })
@@ -531,14 +559,26 @@ function renderSlideRoot(
     width
   )}px;height:${cssNumber(
     height
-  )}px;overflow:hidden;background:${background};font-family:Arial,Helvetica,sans-serif">${content}</div>`;
+  )}px;overflow:hidden;background:${background};font-family:Arial,Helvetica,sans-serif;${escapeAttribute(cssVarDeclarations(themeCssVars(theme)))}">${content}</div>`;
 }
 
-function renderFontAssetTags(fonts: unknown): string {
-  const css = localFontOptionsFromUnknown(fonts)
-    .map(renderLocalFontFaceCss)
-    .join("");
-  return css ? `<style>${escapeStyleText(css)}</style>` : "";
+export function templateV2FontFaceCss(fonts: unknown, theme?: unknown, hasChart = false): string {
+  const sources = localFontOptionsFromUnknown(hasChart ? [fonts, { fontFamily: "Manrope" }] : fonts);
+  const css = sources.map(renderLocalFontFaceCss).join("") + themeFontFaceCss(theme);
+  if (sources.some(({ family }) => family.toLowerCase() === "arial") ||
+      normalizeTemplateTheme(theme)?.fonts?.textFont?.name.toLowerCase() === "arial") {
+    return css;
+  }
+  const fallback = ["Regular", "Bold", "Italic", "BoldItalic"].map((face) => {
+    const weight = face.includes("Bold") ? 700 : 400;
+    const style = face.includes("Italic") ? "italic" : "normal";
+    return `@font-face{font-family:Arial;src:url("/vendor/fonts/sans_serif/liberation/LiberationSans-${face}.ttf");font-style:${style};font-weight:${weight}}`;
+  });
+  return css + fallback.join("");
+}
+
+function renderFontAssetTags(fonts: unknown, theme: unknown, hasChart: boolean): string {
+  return `<style>${escapeStyleText(templateV2FontFaceCss(fonts, theme, hasChart))}</style>`;
 }
 
 function renderItem(item: JsonRecord, mode: RenderMode): string {
@@ -3450,7 +3490,7 @@ function hasChartItem(item: JsonRecord): boolean {
 function renderChartScripts(): string {
   return `<script src="${escapeAttribute(CHART_BROWSER_SCRIPT_URL)}"></script><script src="${escapeAttribute(
     CHART_DATALABELS_SCRIPT_URL,
-  )}"></script><script>${escapeScriptText(
+  )}"></script><script src="/vendor/presenton-chart-config.js"></script><script>${escapeScriptText(
     chartRendererScript()
   )}</script>`;
 }
@@ -3460,24 +3500,9 @@ function chartRendererScript(): string {
 (function(){
 var state=window.__PRESENTON_JSON_CHARTS__={status:"pending"};
 function finish(status,message){state.status=status;if(message)state.message=message}
-function readNumber(value){var parsed=Number(value);return Number.isFinite(parsed)?parsed:null}
-function chartValue(raw){if(typeof raw==="number")return raw;if(raw&&typeof raw==="object"){var value=raw.y!=null?raw.y:raw.value!=null?raw.value:raw.data;var numeric=readNumber(value);return numeric==null?0:numeric}var parsed=readNumber(raw);return parsed==null?0:parsed}
-var compactNumberSuffixes=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
-function formatScaledCompactNumber(value){var abs=Math.abs(value);var decimals=abs>=100?0:abs>=10?1:2;return Number(value.toFixed(decimals)).toString()}
-function formatValue(value){if(!Number.isFinite(value))return "";var abs=Math.abs(value);if(abs<1000)return abs%1===0?String(value):String(Math.round(value*10)/10).replace(/\\.0$/,"");var suffixIndex=Math.floor(Math.log10(abs)/3);if(suffixIndex>=compactNumberSuffixes.length)return value.toExponential(2).replace(/\\.?0+e/,"e");var scaled=value/Math.pow(1000,suffixIndex);var formatted=formatScaledCompactNumber(scaled);if(Math.abs(Number(formatted))>=1000&&suffixIndex<compactNumberSuffixes.length-1){suffixIndex+=1;scaled=value/Math.pow(1000,suffixIndex);formatted=formatScaledCompactNumber(scaled)}return formatted+compactNumberSuffixes[suffixIndex]}
-function formatAxisTick(value){var numeric=Number(value);return Number.isFinite(numeric)?formatValue(numeric):String(value)}
-function hydrateScales(scales){if(!scales)return;Object.keys(scales).forEach(function(key){var scale=scales[key];if(!scale)return;if(scale.ticks&&scale.ticks.presentonFormat){scale.ticks.callback=formatAxisTick;delete scale.ticks.presentonFormat}if(scale.r&&scale.r.ticks&&scale.r.ticks.presentonFormat){scale.r.ticks.callback=formatAxisTick;delete scale.r.ticks.presentonFormat}})}
-function barBorderRadius(rawValue,horizontal,radius){var value=chartValue(rawValue);if(horizontal){return value<0?{bottomLeft:radius,bottomRight:0,topLeft:radius,topRight:0}:{bottomLeft:0,bottomRight:radius,topLeft:0,topRight:radius}}return value<0?{bottomLeft:radius,bottomRight:radius,topLeft:0,topRight:0}:{bottomLeft:0,bottomRight:0,topLeft:radius,topRight:radius}}
-function hydrateBarBorderRadii(config){var datasets=config&&config.data&&Array.isArray(config.data.datasets)?config.data.datasets:[];datasets.forEach(function(dataset){var options=dataset&&dataset.presentonBarRadius;if(!options)return;var radius=readNumber(options.radius);dataset.borderRadius=function(context){return barBorderRadius(context&&context.raw,!!options.horizontal,radius==null?7:radius)};delete dataset.presentonBarRadius})}
-function datasetBackgroundColor(dataset,index){var background=dataset&&dataset.backgroundColor;var color=Array.isArray(background)?background[index]:background;return typeof color==="string"?color:null}
-function clamp(value,min,max){return Math.min(Math.max(value,min),max)}
-function parseColor(color){if(!color)return null;var hex=String(color).match(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/);if(hex){var raw=hex[1].length===3?hex[1].split("").map(function(ch){return ch+ch}).join(""):hex[1];var value=Number.parseInt(raw,16);return[(value>>16)&255,(value>>8)&255,value&255,1]}var rgb=String(color).match(/^rgba?\\(([^)]+)\\)$/i);if(!rgb)return null;var channels=rgb[1].split(",").map(function(part){return Number(part.trim())});if(channels.length<3||channels.slice(0,3).some(Number.isNaN))return null;return[clamp(channels[0],0,255),clamp(channels[1],0,255),clamp(channels[2],0,255),clamp(Number.isFinite(channels[3])?channels[3]:1,0,1)]}
-function relativeLuminance(channels){var mapped=channels.map(function(channel){var normalized=channel/255;return normalized<=0.04045?normalized/12.92:Math.pow((normalized+0.055)/1.055,2.4)});return mapped[0]*0.2126+mapped[1]*0.7152+mapped[2]*0.0722}
-function contrastRatio(first,second){var lighter=Math.max(first,second);var darker=Math.min(first,second);return(lighter+0.05)/(darker+0.05)}
-function contrastTextColor(backgroundColor,fallback){var background=parseColor(backgroundColor);if(!background)return fallback;var composite=[background[0],background[1],background[2]].map(function(channel){return channel*background[3]+255*(1-background[3])});var luminance=relativeLuminance(composite);var dark=[16,24,40];var light=[255,255,255];return contrastRatio(luminance,relativeLuminance(light))>=contrastRatio(luminance,relativeLuminance(dark))?"#FFFFFF":"#101828"}
-function hydrateDataLabels(config){var plugins=config&&config.options&&config.options.plugins;var options=plugins&&plugins.datalabels;if(!options)return;var position=options.presentonPosition==="base"||options.presentonPosition==="mid"||options.presentonPosition==="outside"||options.presentonPosition==="top"?options.presentonPosition:"top";var outsideColor=options.presentonOutsideColor||options.color||"#475467";options.formatter=function(value){return formatValue(chartValue(value))};options.color=function(context){if(position==="outside")return outsideColor;var meta=context.chart.getDatasetMeta(context.datasetIndex);var type=String(meta&&meta.type||"");if(type!=="bar"&&type!=="pie"&&type!=="doughnut"&&type!=="polarArea")return outsideColor;return contrastTextColor(datasetBackgroundColor(context.dataset,context.dataIndex),outsideColor)};delete options.presentonOutsideColor;delete options.presentonPosition}
-function render(){if(!window.Chart){finish("error","Chart.js failed to load");return}if(!window.ChartDataLabels){finish("error","Chart.js datalabels plugin failed to load");return}try{var Chart=window.Chart;Chart.register(window.ChartDataLabels);document.querySelectorAll("canvas[data-presenton-chart]").forEach(function(canvas){var configText=canvas.getAttribute("data-chart-config");if(!configText)return;var config=JSON.parse(configText);config.options=config.options||{};config.options.animation=false;config.options.responsive=false;config.options.maintainAspectRatio=false;hydrateScales(config.options.scales);hydrateBarBorderRadii(config);hydrateDataLabels(config);var existing=typeof Chart.getChart==="function"?Chart.getChart(canvas):null;if(existing)existing.destroy();var chart=new Chart(canvas,config);if(typeof chart.update==="function")chart.update("none")});requestAnimationFrame(function(){finish("ready")})}catch(error){finish("error",error&&error.message?error.message:String(error))}}
-if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",render,{once:true})}else{render()}
+function render(){if(!window.Chart){finish("error","Chart.js failed to load");return}if(!window.ChartDataLabels){finish("error","Chart.js datalabels plugin failed to load");return}try{var Chart=window.Chart;Chart.register(window.ChartDataLabels);document.querySelectorAll("canvas[data-presenton-chart]").forEach(function(canvas){var configText=canvas.getAttribute("data-chart-config");if(!configText)return;var config=JSON.parse(configText);window.presentonPrepareTemplateChartConfig(config);var existing=typeof Chart.getChart==="function"?Chart.getChart(canvas):null;if(existing)existing.destroy();var chart=new Chart(canvas,config);if(typeof chart.update==="function")chart.update("none")});requestAnimationFrame(function(){finish("ready")})}catch(error){finish("error",error&&error.message?error.message:String(error))}}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",ready,{once:true})}else{ready()}
+function ready(){window.presentonLoadChartFonts().then(render,error=>finish("error",String(error)))}
 })();
 `;
 }

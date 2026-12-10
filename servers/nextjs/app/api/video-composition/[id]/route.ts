@@ -1,8 +1,12 @@
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { GET as loadSvg } from "@/app/api/update-svg/route";
+import { slideKind } from "@/shared/slide-renderer/lib/slide-kind";
+import { buildSmartExportFrame } from "@/shared/slide-renderer/lib/smart-html";
 
 import {
   hasTemplateV2RenderableUi,
+  templateV2BackgroundHtml,
   templateV2AnimationTargets,
   templateV2AvatarLayersHtmlFragments,
   templateV2ChartScripts,
@@ -43,6 +47,7 @@ function getFastApiBaseUrl(): string {
 
 type PresentationPayload = {
   fonts?: unknown;
+  theme?: unknown;
   slides?: Array<Record<string, unknown>>;
 };
 
@@ -91,37 +96,83 @@ export async function GET(
     );
   }
 
+  return NextResponse.json(composeSlides(presentation, "animation-planning"), { headers: { "Cache-Control": "no-store" } });
+}
+
+/** Compile the input snapshot already read by the authenticated FastAPI job. */
+export async function POST(request: NextRequest) {
+  const snapshot = (await request.json()) as PresentationPayload;
+  if (!snapshot || !Array.isArray(snapshot.slides)) {
+    return NextResponse.json({ detail: "Missing slide snapshot" }, { status: 400 });
+  }
+  const composition = composeSlides(snapshot, "capture");
+  const icons = new Map<string, string>();
+  async function materialize(html: string | null, slideIndex: number) {
+    if (!html) return html;
+    const references = new Set(Array.from(html.matchAll(/src="(\/api\/update-svg\?[^"]+)"/g), (match) => match[1]));
+    for (const reference of references) {
+      if (!icons.has(reference)) {
+        const path = reference.replaceAll("&amp;", "&");
+        const response = await loadSvg(new Request(new URL(path, request.url)));
+        if (!response.ok) throw new Error(`Slide ${slideIndex + 1}: SVG icon could not be loaded`);
+        icons.set(reference, `data:image/svg+xml;base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`);
+      }
+      html = html.replaceAll(`src="${reference}"`, `src="${icons.get(reference)}"`);
+    }
+    return html;
+  }
+
+  try {
+    for (const [index, slide] of composition.slides.entries()) {
+      slide.html = await materialize(slide.html, index);
+      if (slide.avatar_layers) {
+        const below = await materialize(slide.avatar_layers.below, index);
+        const above = await materialize(slide.avatar_layers.above, index);
+        if (below && above) slide.avatar_layers = { below, above };
+      }
+    }
+  } catch (error) {
+    return NextResponse.json({ detail: error instanceof Error ? error.message : "Could not load a slide icon" }, { status: 422 });
+  }
+  return NextResponse.json(composition, { headers: { "Cache-Control": "no-store" } });
+}
+
+function composeSlides(presentation: PresentationPayload, purpose: "animation-planning" | "capture") {
   const slides = [...(presentation.slides ?? [])].sort(
     (a, b) => Number(a.index ?? 0) - Number(b.index ?? 0)
   );
   let hasChart = false;
   const renderedSlides = slides.map((slide) => {
     const ui = slide.ui;
-    const renderable = hasTemplateV2RenderableUi(ui);
-    const options = { fonts: presentation.fonts, annotateElements: true };
-    const html = renderable ? templateV2UiToHtmlFragment(ui, options) : null;
-    const elements = html ? templateV2AnimationTargets(ui) : [];
+    const kind = slideKind(slide);
+    const smart = kind === "smart";
+    const renderable = !smart && hasTemplateV2RenderableUi(ui);
+    const options = { fonts: presentation.fonts, theme: presentation.theme, annotateElements: true };
+    let html = renderable ? templateV2UiToHtmlFragment(ui, options) : null;
+    if (purpose === "capture" && !html) {
+      if (smart) html = buildSmartExportFrame(slide.html_content as string, options);
+      else if (kind === "blank" || kind === "template") html = templateV2BackgroundHtml(ui);
+    }
+    const elements = renderable ? templateV2AnimationTargets(ui) : [];
     const legacyHtml = elements.some(({ kind }) => kind === "video")
       ? templateV2UiToHtmlFragment(ui, { ...options, legacyAnimationAnnotations: true })
       : null;
-    if (html && templateV2UiHasChart(ui)) hasChart = true;
+    if (renderable && templateV2UiHasChart(ui)) hasChart = true;
     return {
       id: slide.id ?? null,
       index: slide.index ?? null,
       html,
+      animatable: renderable,
       elements,
       legacy_html_hash: legacyHtml ? createHash("sha256").update(legacyHtml).digest("hex") : null,
-      avatar_layers: html ? templateV2AvatarLayersHtmlFragments(ui, options) : null,
+      avatar_layers: renderable ? templateV2AvatarLayersHtmlFragments(ui, options) : null,
     };
   });
 
-  return NextResponse.json(
-    {
-      width: TEMPLATE_V2_HTML_WIDTH,
-      height: TEMPLATE_V2_HTML_HEIGHT,
-      chart_scripts: hasChart ? templateV2ChartScripts() : null,
-      slides: renderedSlides,
-    },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  return {
+    width: TEMPLATE_V2_HTML_WIDTH,
+    height: TEMPLATE_V2_HTML_HEIGHT,
+    chart_scripts: hasChart ? templateV2ChartScripts() : null,
+    slides: renderedSlides,
+  };
 }

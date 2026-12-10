@@ -377,6 +377,7 @@
     "listAnd": "e",
     "scopePaid": "I video del relatore sono generati da un servizio a pagamento e consumano crediti.",
     "footerRunning": "Puoi lasciare questa pagina; noi continuiamo.",
+    "loadingStatus": "Caricamento dello stato della narrazione e del relatore…",
     "footerVideos": "Include {count} video del relatore · consuma crediti | Include {count} video del relatore · consuma crediti",
     "narrate": "Narra {count} diapositiva | Narra {count} diapositive",
     "narrateRemaining": "Narra {count} diapositiva rimasta | Narra {count} diapositive rimaste",

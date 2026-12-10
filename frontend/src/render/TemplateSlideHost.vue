@@ -2,20 +2,17 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  localFontOptionsFromUnknown,
-  renderLocalFontFaceCss,
-} from '@/render/legacy/components/slide-editor/text/local-fonts'
-import {
   TEMPLATE_V2_HTML_HEIGHT,
   TEMPLATE_V2_HTML_WIDTH,
   type TemplateV2ItemSource,
   templateV2ItemSources,
+  templateV2BackgroundHtml,
+  templateV2FontFaceCss,
   templateV2UiHasChart,
   templateV2UiToHtmlFragment,
 } from '@/render/legacy/lib/template-v2-json-to-html'
 import { registerDocumentFonts } from '@/render/font-registry'
 import { hydrateTemplateCharts } from '@/render/template-charts'
-import { cssVarDeclarations, themeCssVars, themeFontFaceCss } from '@/render/theme'
 
 const props = withDefaults(
   defineProps<{
@@ -41,16 +38,11 @@ const { t, locale } = useI18n()
 const host = ref<HTMLElement | null>(null)
 let shadow: ShadowRoot | null = null
 let disposeCharts: (() => void) | null = null
+let releaseFonts: (() => void) | undefined
 let generation = 0
 let liveVideo: HTMLVideoElement | null = null
 // The item sources of the ui last written to the shadow DOM, so layerFor matches the DOM.
 let renderedSources: TemplateV2ItemSource[] = []
-
-function backgroundOnly(ui: unknown): string {
-  const raw = (ui as { background?: unknown } | null)?.background
-  const color = typeof raw === 'string' && /^[#\w(),.%\s-]+$/.test(raw) ? raw : '#FFFFFF'
-  return `<div style="width:${TEMPLATE_V2_HTML_WIDTH}px;height:${TEMPLATE_V2_HTML_HEIGHT}px;background:${color}"></div>`
-}
 
 function syncVideo() {
   if (!liveVideo) return
@@ -120,22 +112,22 @@ function render() {
     const ui = props.ui
     const fragment = templateV2UiToHtmlFragment(ui, {
       fonts: props.fonts,
+      theme: props.theme,
       annotateElements: props.annotate,
     })
 
-    const fontCss =
-      localFontOptionsFromUnknown(props.fonts).map(renderLocalFontFaceCss).join('') + themeFontFaceCss(props.theme)
-    registerDocumentFonts(fontCss)
+    const hasChart = templateV2UiHasChart(ui)
+    const nextRelease = registerDocumentFonts(templateV2FontFaceCss(props.fonts, props.theme, hasChart))
+    releaseFonts?.()
+    releaseFonts = nextRelease
 
     renderedSources = props.annotate && fragment ? templateV2ItemSources(ui) : []
-    const vars = cssVarDeclarations(themeCssVars(props.theme))
     shadow.innerHTML =
-      `<style>${fontCss.replaceAll('</style', '<\\/style')}` +
-      `:host{display:block;width:${TEMPLATE_V2_HTML_WIDTH}px;height:${TEMPLATE_V2_HTML_HEIGHT}px;overflow:hidden;${vars}}</style>` +
-      (fragment ?? backgroundOnly(ui))
+      `<style>:host{display:block;width:${TEMPLATE_V2_HTML_WIDTH}px;height:${TEMPLATE_V2_HTML_HEIGHT}px;overflow:hidden}</style>` +
+      (fragment ?? templateV2BackgroundHtml(ui))
     mountVideo(shadow, previous)
 
-    if (templateV2UiHasChart(ui)) {
+    if (hasChart) {
       const charts = hydrateTemplateCharts(shadow)
       disposeCharts = charts.dispose
       charts.done.then(
@@ -177,6 +169,7 @@ onBeforeUnmount(() => {
   generation++
   liveVideo?.pause()
   disposeCharts?.()
+  releaseFonts?.()
 })
 </script>
 

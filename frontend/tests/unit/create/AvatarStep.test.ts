@@ -97,7 +97,7 @@ async function mountStep(f = fakes(), prog = progress(), path = '/p/p1/create/av
     setup() {
       provideDeckNarration(f.narration as unknown as DeckNarration)
       provideDeckAvatars(f.avatars as unknown as DeckAvatars)
-      return () => h(AvatarStep, { presentation, progress: prog, pipeline: f.pipeline as never, onEditSetup: editSetup })
+      return () => h(AvatarStep, { presentation, progress: prog, pipeline: f.pipeline as never, mediaReady: true, onEditSetup: editSetup })
     },
   })
   const wrapper = mount(Host, { global: { plugins: [router] }, attachTo: document.body })
@@ -276,6 +276,16 @@ describe('AvatarStep running and failing', () => {
     expect(gen.attributes('disabled')).toBeDefined()
     expect(status(wrapper)).toContain("You can leave this page; we'll keep going.")
     expect(heading(wrapper)).toBe('Bringing your deck to life')
+  })
+
+  it('can continue to Export while narration is running', async () => {
+    const f = fakes()
+    const { wrapper, router } = await mountStep(f)
+    await button(wrapper, /^Narrate/)!.trigger('click')
+    await button(wrapper, /^Continue to Export$/)!.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.params.step).toBe('export')
+    expect(f.running.value).toBe(true)
   })
 
   it('segments keep finished phases done during the run', async () => {

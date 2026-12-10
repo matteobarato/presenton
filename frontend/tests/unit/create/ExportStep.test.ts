@@ -32,7 +32,7 @@ async function mountStep(missing?: DeckProgress['missing']) {
   })
   await router.push('/p/p1/create/export?template=modern')
   await router.isReady()
-  const wrapper = mount(ExportStep, { props: { presentation: deck, progress: progress(missing) }, global: { plugins: [router, [VueQueryPlugin, { queryClient: new QueryClient() }]] }, attachTo: document.body })
+  const wrapper = mount(ExportStep, { props: { presentation: deck, progress: progress(missing), mediaReady: true }, global: { plugins: [router, [VueQueryPlugin, { queryClient: new QueryClient() }]] }, attachTo: document.body })
   await flushPromises()
   return { wrapper, router }
 }

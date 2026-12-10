@@ -780,6 +780,31 @@ def test_reused_when_fresh_and_regenerate_forces_rebuild(tmp_path, monkeypatch):
     assert len(calls) == 2  # first render + forced regenerate; second was a no-op
 
 
+def test_replacing_media_bytes_or_losing_the_subtitle_sidecar_invalidates_cache(tmp_path, monkeypatch):
+    _make_env(tmp_path, monkeypatch)
+    deck = _Deck(tmp_path)
+    calls, _ = _patched(monkeypatch, tmp_path)
+
+    async def scenario():
+        await deck.seed()
+        async with deck.session_maker() as session:
+            inputs = dict(presentation=await session.get(PresentationModel, deck.presentation_id),
+                          slides=[await session.get(SlideModel, sid) for sid in deck.slide_ids],
+                          language="en", sql_session=session)
+            first = await generate_presentation_video(**inputs)
+            old_hash = first.video.source_hash
+            (tmp_path / "audio" / f"{deck.slide_ids[0]}.mp3").write_bytes(b"new recording")
+            second = await generate_presentation_video(**inputs)
+            assert not second.reused and second.video.source_hash != old_hash
+            os.unlink(second.video.subtitle_path)
+            third = await generate_presentation_video(**inputs)
+            assert not third.reused and os.path.isfile(third.video.subtitle_path)
+            assert (await generate_presentation_video(**inputs)).reused
+
+    asyncio.run(scenario())
+    assert len(calls) == 3
+
+
 def test_on_progress_receives_all_phases_and_survives_raising_callback(tmp_path, monkeypatch):
     _make_env(tmp_path, monkeypatch)
     deck = _Deck(tmp_path)
@@ -1053,12 +1078,13 @@ def _run_animated(deck, *, regenerate=False, on_progress=None):
     return asyncio.run(scenario())
 
 
-def test_animated_pipeline_renders_clip_and_stores_plans(tmp_path, monkeypatch):
+def test_animated_pipeline_uses_stored_plans(tmp_path, monkeypatch):
     _make_env(tmp_path, monkeypatch)
     deck = _Deck(tmp_path)
     calls, _ = _patched(monkeypatch, tmp_path)
     state = _patched_animation(monkeypatch, tmp_path, deck)
     asyncio.run(deck.seed())
+    asyncio.run(_store_plans(deck, state, {0: _llm_plan, 1: _llm_plan}))
     progress = []
 
     result = _run_animated(deck, on_progress=progress.append)
@@ -1067,12 +1093,12 @@ def test_animated_pipeline_renders_clip_and_stores_plans(tmp_path, monkeypatch):
     assert result.video.preset.endswith("-anim-cut")
     # Every slide is animated, so the PDF export is never needed.
     assert state["exports"] == 0
-    assert state["llm_calls"] == 1
+    assert state["llm_calls"] == 0
     project = state["projects"][0]
     assert 'data-hf-el="s0-e0"' in project and 'data-hf-el="s1-e0"' in project
     assert '"sel":"[data-hf-el=\\"s0-e0\\"]"' in project
     args = calls[0]
-    assert args[5].endswith("animated.mp4")
+    assert any(arg.endswith("/animated.mp4") for arg in args[:-1])
     assert "tpad=stop_mode=clone" in args[args.index("-filter_complex") + 1]
 
     # Plans live on the slides now; the old file cache is never written.
@@ -1200,24 +1226,26 @@ def test_animated_pipeline_places_other_slides_as_stills(tmp_path, monkeypatch):
     assert 'src="stills/slide-1.png"' in state["projects"][0]
 
 
-def test_animated_render_failure_falls_back_to_stills_and_retries(tmp_path, monkeypatch):
+def test_animated_render_failure_keeps_previous_video(tmp_path, monkeypatch):
     _make_env(tmp_path, monkeypatch)
     deck = _Deck(tmp_path)
     calls, _ = _patched(monkeypatch, tmp_path)
+    _patched_animation(monkeypatch, tmp_path, deck)
+    asyncio.run(deck.seed())
+    first = _run_animated(deck)
+    path = first.video.path
+
     _patched_animation(
         monkeypatch, tmp_path, deck, render_error=HyperFramesRenderError("chrome crashed")
     )
-    asyncio.run(deck.seed())
+    with pytest.raises(PresentationVideoRenderError, match="chrome crashed"):
+        _run_animated(deck, regenerate=True)
 
-    first = _run_animated(deck)
-    assert first.animation["applied"] is False
-    assert "chrome crashed" in first.animation["reason"]
-    assert first.video.source_hash.endswith(":stills")
-    assert calls[0][:4] == ["-f", "concat", "-safe", "0"]
-
-    # The still fallback is never served as the animated video.
-    second = _run_animated(deck)
-    assert second.reused is False
+    reused = _run_animated(deck)
+    assert reused.reused is True
+    assert reused.video.path == path
+    assert os.path.isfile(path)
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize("animate", [False, True])
@@ -1769,7 +1797,8 @@ def test_response_reports_stale_skipped_and_mismatched_avatars(tmp_path, monkeyp
         "silent": [],
     }
     args = calls[0]
-    assert args[args.index(str(tmp_path / "avatar-0.mp4")) - 2] == "-an"
+    staged = next(arg for arg in args if "/media/" in arg and arg.endswith(".mp4"))
+    assert args[args.index(staged) - 2] == "-an"
     assert str(tmp_path / "avatar-1.mp4") not in args
 
 
@@ -2356,7 +2385,7 @@ def _run_layered(deck, tmp_path, monkeypatch, render_layers):
             "chart_scripts": None,
         }
 
-    monkeypatch.setattr(pvs, "_fetch_video_composition", fake_composition)
+    monkeypatch.setattr(pvs, "_compile_video_snapshot", fake_composition)
     monkeypatch.setattr(pvs, "_render_avatar_layer_stills", render_layers)
 
     async def scenario():
@@ -2388,7 +2417,7 @@ def test_still_slides_are_split_where_content_is_layered_over_the_avatar(tmp_pat
     below, above = str(tmp_path / "below-0.png"), str(tmp_path / "above-0.png")
     asked = {}
 
-    async def render_layers(*, layers, pages, chart_scripts, options, tmp_dir):
+    async def render_layers(*, layers, pages, chart_scripts, options, tmp_dir, resolver):
         asked["layers"] = layers
         return {0: (below, above)}
 
@@ -2402,14 +2431,15 @@ def test_still_slides_are_split_where_content_is_layered_over_the_avatar(tmp_pat
     assert not any(arg.endswith("slide-0.png") for arg in args)
     # ... and the part over it is overlaid after the avatar.
     assert args[args.index(above) - 3 : args.index(above)] == ["-framerate", "30", "-i"]
-    assert args.index(above) > args.index(str(tmp_path / "avatar-0.mp4"))
+    staged = next(arg for arg in args if "/media/" in arg and arg.endswith(".mp4"))
+    assert args.index(above) > args.index(staged)
     assert "[over0]" in _filter_graph(args)
     assert result.avatars["layered_slides"] == [0]
     assert "layers_unavailable" not in result.avatars
     assert not result.video.source_hash.endswith(":unlayered")
 
 
-def test_avatar_is_drawn_on_top_when_the_layers_cannot_be_rendered(tmp_path, monkeypatch):
+def test_avatar_layer_failure_is_reported(tmp_path, monkeypatch):
     _make_env(tmp_path, monkeypatch)
     deck = _Deck(tmp_path)
     calls, _ = _patched(monkeypatch, tmp_path)
@@ -2417,15 +2447,10 @@ def test_avatar_is_drawn_on_top_when_the_layers_cannot_be_rendered(tmp_path, mon
     async def render_layers(**kwargs):
         raise pvs.AvatarLayersUnavailableError("no renderer")
 
-    result, _ = _run_layered(deck, tmp_path, monkeypatch, render_layers)
+    with pytest.raises(PresentationVideoRenderError, match="no renderer"):
+        _run_layered(deck, tmp_path, monkeypatch, render_layers)
 
-    args = calls[0]
-    assert any(arg.endswith("slide-0.png") for arg in args)
-    assert "[over0]" not in _filter_graph(args)
-    assert result.avatars["layered_slides"] == []
-    assert result.avatars["layers_unavailable"] == "no renderer"
-    # Not served again as the layered video: the next request retries.
-    assert result.video.source_hash.endswith(":unlayered")
+    assert calls == []
 
 
 def test_animated_slides_are_split_where_content_is_layered_over_the_avatar(tmp_path, monkeypatch):
@@ -2460,7 +2485,7 @@ def test_animated_slides_are_split_where_content_is_layered_over_the_avatar(tmp_
         renders.append((output_format, open(os.path.join(project_dir, "index.html")).read()))
         open(output_path, "wb").write(b"CLIP")
 
-    monkeypatch.setattr(pvs, "_fetch_video_composition", fetch)
+    monkeypatch.setattr(pvs, "_compile_video_snapshot", fetch)
     monkeypatch.setattr(pvs, "render_hyperframes_project", render)
 
     async def seed():
@@ -2487,3 +2512,59 @@ def test_animated_slides_are_split_where_content_is_layered_over_the_avatar(tmp_
     assert args[args.index(over_clip) - 5] == "-ss"
     assert "[over0]" in _filter_graph(args)
     assert result.avatars["layered_slides"] == [0]
+
+
+@pytest.mark.parametrize("animate", [False, True])
+def test_slide_preview_renders_a_clip_and_reuses_the_matching_export(tmp_path, monkeypatch, animate):
+    _make_env(tmp_path, monkeypatch)
+    deck = _Deck(tmp_path)
+    calls, _ = _patched(monkeypatch, tmp_path)
+    _patched_animation(monkeypatch, tmp_path, deck)
+    options = VideoRenderOptions(
+        animate=animate, crossfade_seconds=0, speaker_indicator=False, generate_missing_audio=False,
+    )
+
+    async def composition(presentation_id, snapshot):
+        return {
+            "slides": [
+                {"id": entry["id"], "html": "<p>Snapshot</p>", "elements": []}
+                for entry in snapshot["slides"]
+            ],
+        }
+
+    async def capture(composition, options, tmp_dir, *, resolver):
+        return [
+            RenderedPage(index=i, path=str(tmp_path / f"slide-{i}.png"), width=1920, height=1080)
+            for i, _ in enumerate(composition["slides"])
+        ]
+
+    monkeypatch.setattr(pvs, "_compile_video_snapshot", composition)
+    monkeypatch.setattr(pvs, "_capture_slide_stills", capture)
+
+    async def scenario():
+        await deck.seed()
+        async with deck.session_maker() as session:
+            presentation = await session.get(PresentationModel, deck.presentation_id)
+            slides = [await session.get(SlideModel, sid) for sid in deck.slide_ids]
+            slides[0].ui = {"elements": [{"type": "text", "text": "Before"}]}
+            inputs = dict(presentation=presentation, slides=slides, language="en", sql_session=session, options=options)
+            preview = await generate_presentation_video(**inputs, preview_slide_id=slides[1].id)
+            assert preview.preview == {"slide_id": str(slides[1].id), "start": 0.0, "end": 3.0}
+            assert os.path.basename(preview.video.path).startswith("preview-")
+            assert await pvs.list_presentation_videos(session, presentation_id=presentation.id) == []
+            assert preview.video.path in await presentation_video_paths(session, presentation_id=presentation.id)
+
+            exported = await generate_presentation_video(**inputs)
+            reused = await generate_presentation_video(**inputs, preview_slide_id=slides[1].id)
+            assert reused.reused is True
+            assert reused.preview == {"slide_id": str(slides[1].id), "start": 3.0, "end": 6.0}
+            assert reused.video.url == exported.video.url
+
+            old_hash = exported.video.source_hash
+            slides[0].ui = {"elements": [{"type": "text", "text": "After"}]}
+            rebuilt = await generate_presentation_video(**inputs)
+            assert rebuilt.reused is False
+            assert rebuilt.video.source_hash != old_hash
+
+    asyncio.run(scenario())
+    assert len(calls) == 3

@@ -84,6 +84,12 @@ export function startVideoExport(id: string, req: VideoRequest): Promise<AsyncTa
   return unwrap(api.POST('/api/v1/ppt/presentation/{id}/video-export/async', { params: { path: { id } }, body: req }))
 }
 
+export function startSlideVideoPreview(id: string, slideId: string, req: VideoRequest): Promise<AsyncTask> {
+  return unwrap(api.POST('/api/v1/ppt/presentation/{id}/video-preview/{slide_id}/async', {
+    params: { path: { id, slide_id: slideId } }, body: req,
+  }))
+}
+
 /** The stored video for one language, or `null` when none was rendered yet (404). */
 export async function getVideoExport(id: string, language?: string): Promise<VideoExport | null> {
   try {
@@ -92,7 +98,8 @@ export async function getVideoExport(id: string, language?: string): Promise<Vid
         params: { path: { id }, query: language ? { language } : {} },
       }),
     )
-    return res.videos[0] ?? null
+    return res.videos.reduce<VideoExport | null>((latest, item) =>
+      !latest || Date.parse(item.updated_at) > Date.parse(latest.updated_at) ? item : latest, null)
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null
     throw e

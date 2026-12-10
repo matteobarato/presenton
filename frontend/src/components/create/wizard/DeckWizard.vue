@@ -94,8 +94,8 @@ const go = (target: WizardStepKey, replace = false) => {
   return replace ? router.replace(to) : router.push(to)
 }
 
-// Judge the URL once narration and videos are first in, then only when the URL changes: a step the user is
-// already on is not taken away when its state shifts underneath (e.g. a note edited elsewhere).
+// A named deck step is judged from slide progress. Media status is needed only to choose the resume step.
+// Once the URL has been judged, keep the current step until navigation.
 watch(
   [ready, stepParam, streamFlag],
   ([isReady, param, stream], old) => {
@@ -104,7 +104,7 @@ watch(
     if (stream) slidesStreaming.value = true
     if (judged.value) {
       if (old && param === old[1]) return
-    } else if (!isReady) return
+    } else if (!isReady && !requested.value) return
     judged.value = true
     const want = requested.value
     const resume = progress.value.resume
@@ -277,10 +277,10 @@ const thumbWidth = computed(() => Math.max(160, Math.floor(thumbBoxWidth.value |
       <PreviewStep :presentation="presentation" @streaming="slidesStreaming = $event" />
     </section>
     <section v-else-if="step === 'avatar'" v-show="!summary" data-testid="step-body-avatar">
-      <AvatarStep :presentation="presentation" :progress="progress" :pipeline="pipeline" @edit-setup="select('presenter')" />
+      <AvatarStep :presentation="presentation" :progress="progress" :pipeline="pipeline" :media-ready="ready" @edit-setup="select('presenter')" />
     </section>
     <section v-else-if="step === 'export'" v-show="!summary" data-testid="step-body-export">
-      <ExportStep :presentation="presentation" :progress="progress" />
+      <ExportStep :presentation="presentation" :progress="progress" :media-ready="ready" />
     </section>
     <div v-else-if="!summary" aria-busy="true" :aria-label="t('create.wizard.loadingStep')">
       <Skeleton class="h-[320px] w-full rounded-panel" />

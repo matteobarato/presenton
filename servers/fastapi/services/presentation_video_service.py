@@ -25,6 +25,7 @@ shape `generate_speaker_note_audios` already uses.
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
 import inspect
 import json
@@ -36,6 +37,7 @@ import tempfile
 import uuid
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Awaitable, Callable, Optional, Sequence, Union
 
 import httpx
@@ -63,6 +65,8 @@ from services.slide_animation_service import (  # noqa: F401
     LEGACY_PLAN_CACHE_FILENAME,
     AnimatedVideoUnavailableError,
     _fetch_video_composition,
+    _validate_stored_tweens,
+    plan_status,
     resolve_slide_animations,
 )
 from services.speaker_note_tts_service import (
@@ -72,7 +76,7 @@ from services.speaker_note_tts_service import (
 )
 from utils.asset_directory_utils import app_data_file_url, get_videos_directory
 from utils.datetime_utils import get_current_utc_datetime
-from utils.export_utils import export_presentation
+from utils.export_utils import export_presentation, get_next_app_url
 from utils.ffmpeg_utils import (
     FFmpegProgress,
     FFmpegRuntimeError,
@@ -84,6 +88,10 @@ from utils.ffmpeg_utils import (
 )
 from utils.get_env import get_temp_directory_env
 from utils.hyperframes_composition import (
+    AssetResolver,
+    composition_asset_hashes,
+    freeze_composition_assets,
+    resolve_local_asset,
     SLIDE_HEIGHT,
     SLIDE_WIDTH,
     CompositionSlide,
@@ -100,7 +108,7 @@ from utils.llm_calls.generate_slide_animations import (
     SlideTween,
     slide_animation_end_seconds,
 )
-from utils.pdf_to_images import PdfRenderError, render_pdf_to_pngs_async
+from utils.pdf_to_images import PdfRenderError, RenderedPage, render_pdf_to_pngs_async
 from utils.speaker_indicator import (
     BUBBLE_SCALE,
     SpeakerIndicatorFrames,
@@ -155,7 +163,7 @@ _FPS_CHOICES = (24, 30)
 _SUBTITLES_MODES = ("soft", "burned", "none")
 
 # Bump when a slide rendering change requires rebuilding cached videos.
-_VIDEO_EXPORT_LAYOUT_VERSION = 1
+_VIDEO_EXPORT_LAYOUT_VERSION = 3
 
 _MAX_SLIDE_SECONDS = 3600.0
 
@@ -299,6 +307,7 @@ class PresentationVideoResult:
     narration: Optional[dict[str, Any]] = None
     animation: Optional[dict[str, Any]] = None
     avatars: Optional[dict[str, Any]] = None
+    preview: Optional[dict[str, Any]] = None
 
 
 async def _emit_progress(
@@ -346,6 +355,8 @@ def compute_video_source_hash(
     language_code: str,
     options: VideoRenderOptions,
     bubble_box: Optional[tuple[float, float, float, float]] = None,
+    visual_hash: str = "",
+    media_hashes: Optional[dict[str, str]] = None,
 ) -> str:
     """A stable freshness key for a render: same inputs, same hash, always.
 
@@ -354,7 +365,7 @@ def compute_video_source_hash(
     processes and Python versions (no `hash()`, no dict iteration order).
     """
     hasher = hashlib.sha256()
-    lines = [f"export_layout={_VIDEO_EXPORT_LAYOUT_VERSION}"]
+    lines = [f"export_layout={_VIDEO_EXPORT_LAYOUT_VERSION}", f"visual={visual_hash}"]
     for timing in timings:
         lines.append(
             "slide|"
@@ -363,7 +374,12 @@ def compute_video_source_hash(
                     str(timing.slide_id),
                     str(timing.slide_index),
                     str(timing.audio_id),
+                    hashlib.sha256(timing.text.encode()).hexdigest(),
+                    repr(timing.audio_seconds),
+                    repr(timing.duration_seconds),
                     timing.source_note_hash or "",
+                    (media_hashes or {}).get(timing.audio_path, ""),
+                    (media_hashes or {}).get(timing.avatar_path, ""),
                     timing.audio_updated_at.isoformat()
                     if timing.audio_updated_at
                     else "",
@@ -489,6 +505,8 @@ async def presentation_video_paths(
             paths.append(video.path)
         if video.subtitle_path:
             paths.append(video.subtitle_path)
+    directory = Path(get_videos_directory()) / str(presentation_id)
+    paths.extend(str(path) for path in directory.glob("preview-*") if path.is_file())
     cache_path = _animation_cache_path(presentation_id)
     if os.path.isfile(cache_path):
         paths.append(cache_path)
@@ -725,6 +743,15 @@ def _slide_actor(timing: SlideTiming) -> str:
     return "voice" if timing.audio_path else "none"
 
 
+def _presenter_morph_frames(options: VideoRenderOptions) -> int:
+    return min(
+        round(_PRESENTER_MORPH_SECONDS * options.fps / 2),
+        round(options.lead_in_seconds * options.fps),
+        round(options.lead_out_seconds * options.fps),
+    )
+
+
+
 def _actor_segments(
     timings: Sequence[SlideTiming],
     options: VideoRenderOptions,
@@ -763,11 +790,7 @@ def _actor_segments(
     half_fades = plan_half_fades(slide_counts, options.crossfade_seconds, options.fps)
     # The avatar/bubble morph reaches into the narration's silent lead-out and
     # lead-in only, so no spoken word is covered by it.
-    morph_half = min(
-        round(_PRESENTER_MORPH_SECONDS * options.fps / 2),
-        lead_in_frames,
-        round(options.lead_out_seconds * options.fps),
-    )
+    morph_half = _presenter_morph_frames(options)
     morph_halves = [
         max(0, min(morph_half, before // 2, after // 2))
         for before, after in zip(slide_counts, slide_counts[1:])
@@ -930,6 +953,12 @@ def _encode_args(
     args.extend(["-t", f"{total_seconds:.3f}"])
     args.extend(["-movflags", "+faststart", output_path])
     return args
+
+
+def trim_video_encode_args(args: list[str], start: float, end: float) -> None:
+    """Trim the encoded output after transitions, overlays and captions."""
+    limit = len(args) - 1 - args[::-1].index("-t")
+    args[limit:limit + 2] = ["-ss", f"{start:.7f}", "-t", f"{end - start:.7f}"]
 
 
 @dataclass
@@ -1286,7 +1315,6 @@ class AnimatedRender:
     over_avatar_clip: Optional[str] = None
     over_avatar_slots: dict[int, tuple[int, int]] = field(default_factory=dict)
     # Why slides that should have been layered were not.
-    over_avatar_failure: Optional[str] = None
     avatar_motion: dict[int, AvatarMotionClip] = field(default_factory=dict)
 
 
@@ -1350,6 +1378,7 @@ async def _render_avatar_layer_stills(
     chart_scripts: Optional[str],
     options: VideoRenderOptions,
     tmp_dir: str,
+    resolver: AssetResolver = resolve_local_asset,
 ) -> dict[int, tuple[str, str]]:
     """The picture under and the transparent layer over each slide's avatar,
     as PNGs shaped like that slide's page.
@@ -1374,6 +1403,7 @@ async def _render_avatar_layer_stills(
         height=options.height,
         gsap_path=str(gsap_script_path()),
         chart_scripts=chart_scripts,
+        resolver=resolver,
         transparent=True,
     )
     frames_dir = os.path.join(tmp_dir, "avatar-layer-frames")
@@ -1411,6 +1441,7 @@ async def _render_over_avatar_clip(
     options: VideoRenderOptions,
     chart_scripts: Optional[str],
     tmp_dir: str,
+    resolver: AssetResolver = resolve_local_asset,
 ) -> tuple[str, dict[int, tuple[int, int]]]:
     """The content over avatars as one alpha clip, with the same entrances as
     the slides they belong to, back to back; and each slide's slot in it."""
@@ -1436,6 +1467,7 @@ async def _render_over_avatar_clip(
         height=options.height,
         gsap_path=str(gsap_script_path()),
         chart_scripts=chart_scripts,
+        resolver=resolver,
         transparent=True,
     )
     clip_path = os.path.join(tmp_dir, "animated-over-avatar.mov")
@@ -1544,6 +1576,9 @@ async def _render_animated_clip(
     cookie_header: Optional[str],
     tmp_dir: str,
     on_progress: Optional[ProgressCallback],
+    composition: Optional[dict[str, Any]] = None,
+    snapshot_plans: Optional[dict[str, Any]] = None,
+    resolver: AssetResolver = resolve_local_asset,
 ) -> AnimatedRender:
     """Render the entrance of every slide into one silent HyperFrames clip.
 
@@ -1559,7 +1594,8 @@ async def _render_animated_clip(
         )
     gsap_path = str(gsap_script_path())
 
-    composition = await _fetch_video_composition(presentation.id, cookie_header)
+    if composition is None:
+        composition = await _fetch_video_composition(presentation.id, cookie_header)
     composed = composition["slides"]
     _check_composition(composed, ordered_slides)
 
@@ -1568,19 +1604,27 @@ async def _render_animated_clip(
         for position, (slide, entry) in enumerate(zip(ordered_slides, composed))
         if isinstance(entry.get("html"), str) and entry["html"]
     ]
-    if not animated:
-        raise AnimatedVideoUnavailableError(
-            "None of this presentation's slides can be animated"
+    if snapshot_plans is None:
+        plans = await _stored_animation_plans(
+            sql_session=sql_session,
+            presentation=presentation,
+            cookie_header=cookie_header,
+            composition=composition,
+            animated=animated,
+            on_progress=on_progress,
         )
-
-    plans = await _stored_animation_plans(
-        sql_session=sql_session,
-        presentation=presentation,
-        cookie_header=cookie_header,
-        composition=composition,
-        animated=animated,
-        on_progress=on_progress,
-    )
+    else:
+        plans = {}
+        for position, entry in enumerate(composed):
+            plan = snapshot_plans.get(str(entry.get("id")))
+            status = plan_status(plan, entry)
+            if status == "stale_layout":
+                raise AnimatedVideoUnavailableError(
+                    f"Slide {ordered_slides[position].index + 1}: animation targets have changed"
+                )
+            if status in {"fresh", "stale_content"}:
+                plans[position] = _validate_stored_tweens(plan["tweens"], entry)
+        await _emit_progress(on_progress, "animation-plan", len(composed), len(composed))
 
     pages: Optional[list[Any]] = None
     if len(animated) < len(ordered_slides):
@@ -1636,9 +1680,15 @@ async def _render_animated_clip(
         ).items()
         if position in html_by_position
     }
+    missing_layers = (set(_layered_positions(timings)) & html_by_position.keys()) - layers.keys()
+    if missing_layers and snapshot_plans is not None:
+        position = min(missing_layers)
+        raise AnimatedVideoUnavailableError(
+            f"Slide {timings[position].slide_index + 1}: avatar layers are missing"
+        )
+
     over_clip: Optional[str] = None
     over_slots: dict[int, tuple[int, int]] = {}
-    over_failure: Optional[str] = None
     if layers:
         try:
             over_clip, over_slots = await _render_over_avatar_clip(
@@ -1648,16 +1698,10 @@ async def _render_animated_clip(
                 options=options,
                 chart_scripts=chart_scripts,
                 tmp_dir=tmp_dir,
+                resolver=resolver,
             )
         except AvatarLayersUnavailableError as exc:
-            if avatar_motion.keys() & layers.keys():
-                raise AnimatedVideoUnavailableError(str(exc)) from exc
-            LOGGER.warning(
-                "Avatar layers unavailable for %s, drawing avatars on top: %s",
-                presentation.id,
-                exc,
-            )
-            over_failure = str(exc)
+            raise AnimatedVideoUnavailableError(f"Could not render avatar layers: {exc}") from exc
         else:
             for position, (below, _) in layers.items():
                 slide_html[position] = below
@@ -1669,6 +1713,7 @@ async def _render_animated_clip(
         height=options.height,
         gsap_path=gsap_path,
         chart_scripts=chart_scripts,
+        resolver=resolver,
     )
 
     clip_path = os.path.join(tmp_dir, "animated.mp4")
@@ -1692,7 +1737,6 @@ async def _render_animated_clip(
         animated_slides=len(animated),
         over_avatar_clip=over_clip,
         over_avatar_slots=over_slots,
-        over_avatar_failure=over_failure,
         avatar_motion=avatar_motion,
     )
 
@@ -1705,6 +1749,7 @@ async def _resolve_narration(
     sql_session: AsyncSession,
     options: VideoRenderOptions,
     on_progress: Optional[ProgressCallback],
+    slide_indexes: Optional[Sequence[int]] = None,
 ) -> tuple[dict[uuid.UUID, Any], Optional[SpeakerNoteAudioGenerationResult]]:
     if options.generate_missing_audio:
 
@@ -1717,9 +1762,15 @@ async def _resolve_narration(
             language=target_language.code,
             sql_session=sql_session,
             voice=options.voice,
+            slide_indexes=slide_indexes,
             on_progress=_narration_progress,
         )
         audios = narration_result.audios
+        if slide_indexes is not None:
+            # Cache matching still considers the complete deck and its existing narration.
+            audios = await list_speaker_note_audios(
+                sql_session, presentation_id=presentation.id, language=target_language.code
+            )
     else:
         narration_result = None
         audios = await list_speaker_note_audios(
@@ -1907,6 +1958,126 @@ def _build_cues(timings: Sequence[SlideTiming], options: VideoRenderOptions) -> 
     return cues
 
 
+def _video_slide_snapshot(presentation: PresentationModel, slides: Sequence[SlideModel]) -> dict[str, Any]:
+    return {
+        "fonts": presentation.fonts,
+        "theme": presentation.theme,
+        "slides": [
+            slide.model_dump(
+                mode="json",
+                include={"id", "index", "ui", "html_content", "layout", "layout_group", "content", "animation", "properties", "speaker_note"},
+            )
+            for slide in slides
+        ],
+    }
+
+
+async def _compile_video_snapshot(presentation_id: uuid.UUID, snapshot: dict[str, Any]) -> dict[str, Any]:
+    url = f"{get_next_app_url().rstrip('/')}/api/video-composition/{presentation_id}"
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            response = await client.post(url, json=snapshot)
+        data = response.json()
+        if response.is_error and isinstance(data, dict) and isinstance(data.get("detail"), str):
+            raise PresentationVideoRenderError(data["detail"])
+        response.raise_for_status()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise PresentationVideoRenderError(f"Could not prepare slide HTML: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("slides"), list):
+        raise PresentationVideoRenderError("The slide renderer returned an invalid composition")
+    return data
+
+
+async def _capture_slide_stills(
+    composition: dict[str, Any], options: VideoRenderOptions, tmp_dir: str,
+    *, resolver: AssetResolver = resolve_local_asset,
+) -> list[RenderedPage]:
+    entries = composition["slides"]
+    markup = [entry["html"] for entry in entries]
+    project_dir = os.path.join(tmp_dir, "static-slides")
+    frames_dir = os.path.join(tmp_dir, "static-frames")
+    try:
+        write_hyperframes_project(
+            project_dir,
+            build_composition_slides(
+                _one_frame_segments(len(markup)), markup, [[] for _ in markup], options.fps
+            ),
+            width=options.width,
+            height=options.height,
+            gsap_path=str(gsap_script_path()),
+            chart_scripts=composition.get("chart_scripts") or None,
+            resolver=resolver,
+        )
+        await render_hyperframes_project(
+            project_dir, frames_dir, fps=options.fps, output_format="png-sequence",
+        )
+    except (HyperFramesRenderError, HyperFramesUnavailableError) as exc:
+        raise PresentationVideoRenderError(f"Could not capture presentation slides: {exc}") from exc
+
+    frames = sorted(name for name in os.listdir(frames_dir) if name.endswith(".png"))
+    if len(frames) != len(entries):
+        raise PresentationVideoRenderError(
+            f"Slide capture produced {len(frames)} frames for {len(entries)} slides"
+        )
+    pages = []
+    for index, name in enumerate(frames):
+        path = os.path.join(frames_dir, name)
+        with Image.open(path) as image:
+            rgb = image.convert("RGB")
+        rgb.save(path)
+        pages.append(RenderedPage(path=path, index=index, width=rgb.width, height=rgb.height))
+    return pages
+
+
+
+def _video_preview_window(
+    timings: Sequence[SlideTiming], position: int, options: VideoRenderOptions
+) -> tuple[int, int]:
+    spans = slide_frames(
+        [(timing.start_seconds, timing.duration_seconds) for timing in timings], options.fps
+    )
+    halves = plan_half_fades([frames for _, frames in spans], options.crossfade_seconds, options.fps)
+    start, frames = spans[position]
+    before, after = segment_padding(position, halves)
+    if options.speaker_indicator:
+        for neighbor in (position - 1, position + 1):
+            if not 0 <= neighbor < len(timings):
+                continue
+            if {_slide_actor(timings[position]), _slide_actor(timings[neighbor])} == {"voice", "video"}:
+                morph = min(_presenter_morph_frames(options), frames // 2, spans[neighbor][1] // 2)
+                if neighbor < position:
+                    before = max(before, morph)
+                else:
+                    after = max(after, morph)
+    return start - before, start + frames + after
+
+
+
+def video_slide_range(slides: Sequence[SlideModel], slide_id: Optional[uuid.UUID], options: VideoRenderOptions) -> range:
+    if slide_id is None:
+        return range(len(slides))
+    position = next((i for i, slide in enumerate(slides) if slide.id == slide_id), None)
+    if position is None:
+        raise PresentationVideoConfigurationError("The selected slide is no longer in this presentation")
+    neighbors = int(options.crossfade_seconds > 0 or (
+        options.avatars and options.speaker_indicator and _presenter_morph_frames(options) > 0
+    ))
+    return range(max(0, position - neighbors), min(len(slides), position + neighbors + 1))
+
+
+def _media_hashes(timings: Sequence[SlideTiming]) -> dict[str, str]:
+    hashes = {}
+    for timing in timings:
+        for path in (timing.audio_path, timing.avatar_path):
+            if path and path not in hashes:
+                try:
+                    with open(path, "rb") as media:
+                        hashes[path] = hashlib.file_digest(media, "sha256").hexdigest()
+                except OSError as exc:
+                    raise PresentationVideoRenderError(f"Slide {timing.slide_index + 1}: media could not be read") from exc
+    return hashes
+
+
 async def generate_presentation_video(
     *,
     presentation: PresentationModel,
@@ -1917,6 +2088,7 @@ async def generate_presentation_video(
     regenerate: bool = False,
     cookie_header: Optional[str] = None,
     on_progress: Optional[ProgressCallback] = None,
+    preview_slide_id: Optional[uuid.UUID] = None,
 ) -> PresentationVideoResult:
     """Render (or reuse) one narrated video of a deck, in one language/preset."""
     if not ffmpeg_available():
@@ -1926,6 +2098,34 @@ async def generate_presentation_video(
     opts = options or VideoRenderOptions()
 
     ordered_slides = sorted(slides, key=lambda slide: slide.index)
+    preview_position = next(
+        (i for i, slide in enumerate(ordered_slides) if slide.id == preview_slide_id), None
+    ) if preview_slide_id is not None else None
+    scope = video_slide_range(ordered_slides, preview_slide_id, opts)
+    first, last = scope.start, scope.stop
+    deck_size = len(ordered_slides)
+
+    snapshot = _video_slide_snapshot(presentation, ordered_slides)
+    snapshot_plans = {entry["id"]: entry.pop("animation", None) for entry in snapshot["slides"]}
+    composition = None
+    if any(entry["ui"] is not None or entry["html_content"] for entry in snapshot["slides"]):
+        composition = await _compile_video_snapshot(presentation.id, snapshot)
+        _check_composition(composition["slides"], ordered_slides)
+
+    asset_markup = "".join(entry.get("html") or "" for entry in composition["slides"]) if composition else ""
+    if composition:
+        asset_markup += composition.get("chart_scripts") or ""
+    asset_hashes = await asyncio.to_thread(composition_asset_hashes, asset_markup)
+    fingerprint = {
+        "slides": snapshot,
+        "composition": composition,
+        "assets": asset_hashes,
+        "animations": {
+            sid: {"tweens": plan.get("tweens"), "targets": plan.get("targets_signature")}
+            for sid, plan in snapshot_plans.items() if isinstance(plan, dict)
+        } if opts.animate else {},
+    }
+    visual_hash = hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()
 
     audio_by_slide, narration_result = await _resolve_narration(
         presentation=presentation,
@@ -1934,6 +2134,7 @@ async def generate_presentation_video(
         sql_session=sql_session,
         options=opts,
         on_progress=on_progress,
+        slide_indexes=[slide.index for slide in ordered_slides[first:last]] if preview_slide_id else None,
     )
 
     video_by_slide = {
@@ -1949,6 +2150,9 @@ async def generate_presentation_video(
         language=target_language.code,
         avatars=opts.avatars,
     )
+    for actor in actors[first:last]:
+        if actor.actor == "video" and not os.path.isfile(actor.video.path or ""):
+            raise PresentationVideoRenderError(f"Slide {actor.slide.index + 1}: avatar file could not be loaded")
 
     timings, skipped = await _build_timings(
         ordered_slides=ordered_slides,
@@ -1966,12 +2170,20 @@ async def generate_presentation_video(
         float(bubble.size.width),
         float(bubble.size.height),
     )
+    media_hashes = await asyncio.to_thread(_media_hashes, timings)
     source_hash = compute_video_source_hash(
         timings=timings,
         language_code=target_language.code,
         options=opts,
         bubble_box=bubble_box if opts.speaker_indicator else None,
+        visual_hash=visual_hash,
+        media_hashes=media_hashes,
     )
+
+    preview = None
+    if preview_position is not None:
+        start, end = _video_preview_window(timings, preview_position, opts)
+        preview = {"slide_id": str(preview_slide_id), "start": start / opts.fps, "end": end / opts.fps}
 
     existing = await sql_session.scalar(
         select(PresentationVideoModel).where(
@@ -1987,6 +2199,7 @@ async def generate_presentation_video(
         and existing.source_hash == source_hash
         and existing.path
         and os.path.isfile(existing.path)
+        and (opts.subtitles_mode != "soft" or os.path.isfile(existing.subtitle_path or ""))
     ):
         return PresentationVideoResult(
             video=existing,
@@ -1997,13 +2210,25 @@ async def generate_presentation_video(
             # an animated preset that is reused is always an animated render.
             animation={"requested": True, "applied": True} if opts.animate else None,
             avatars=avatars,
+            preview=preview,
         )
 
     if not timings:
         raise PresentationVideoRenderError("Presentation has no slides to render")
 
-    total_duration = timings[-1].start_seconds + timings[-1].duration_seconds
+    animation: Optional[dict[str, Any]] = None
+    if preview is not None and composition is not None:
+        offset = round(timings[first].start_seconds * opts.fps) / opts.fps
+        preview["start"] -= offset
+        preview["end"] -= offset
+        ordered_slides = ordered_slides[first:last]
+        timings = [
+            replace(timing, page_index=index, start_seconds=timing.start_seconds - offset)
+            for index, timing in enumerate(timings[first:last])
+        ]
+        composition = {**composition, "slides": composition["slides"][first:last]}
 
+    total_duration = timings[-1].start_seconds + timings[-1].duration_seconds
     log_memory(
         LOGGER,
         "presentation.video.render.start",
@@ -2012,12 +2237,45 @@ async def generate_presentation_video(
         preset=opts.preset,
     )
 
-    animation: Optional[dict[str, Any]] = None
-    stored_source_hash = source_hash
-
     temp_root = get_temp_directory_env() or None
+    output_path: Optional[str] = None
+    subtitle_output_path: Optional[str] = None
     with tempfile.TemporaryDirectory(dir=temp_root) as tmp_dir:
         try:
+            if media_hashes:
+                selected_media = {
+                    path: media_hashes[path] for timing in timings
+                    for path in (timing.audio_path, timing.avatar_path) if path
+                }
+                try:
+                    staged = await asyncio.to_thread(
+                        freeze_composition_assets, selected_media, os.path.join(tmp_dir, "media"),
+                        resolve=lambda path: path if path in selected_media else None,
+                    )
+                except (HyperFramesRenderError, OSError) as exc:
+                    raise PresentationVideoRenderError(f"Could not prepare narration or avatar media: {exc}") from exc
+                timings = [replace(timing,
+                    audio_path=staged(timing.audio_path) if timing.audio_path else None,
+                    avatar_path=staged(timing.avatar_path) if timing.avatar_path else None,
+                ) for timing in timings]
+            resolver = resolve_local_asset
+            if composition is not None:
+                try:
+                    resolver = await asyncio.to_thread(
+                        freeze_composition_assets, asset_hashes, os.path.join(tmp_dir, "snapshot-assets")
+                    )
+                except (HyperFramesRenderError, OSError) as exc:
+                    raise PresentationVideoRenderError(str(exc)) from exc
+                legacy = [i for i, entry in enumerate(composition["slides"]) if not entry.get("html")]
+                if legacy:
+                    pdf = await _render_slide_pages(
+                        presentation=presentation, cookie_header=cookie_header, tmp_dir=tmp_dir,
+                        options=opts, slide_count=deck_size, on_progress=on_progress,
+                    )
+                    for i in legacy:
+                        data = base64.b64encode(Path(pdf[first + i].path).read_bytes()).decode("ascii")
+                        composition["slides"][i]["html"] = _still_slide_html("data:image/png;base64," + data)
+
             animated_render: Optional[AnimatedRender] = None
             if opts.animate:
                 try:
@@ -2030,31 +2288,20 @@ async def generate_presentation_video(
                         cookie_header=cookie_header,
                         tmp_dir=tmp_dir,
                         on_progress=on_progress,
+                        composition=composition,
+                        snapshot_plans=snapshot_plans if composition is not None else None,
+                        resolver=resolver,
                     )
                     animation = {
                         "requested": True,
                         "applied": True,
                         "animated_slides": animated_render.animated_slides,
                     }
-                except (AnimatedVideoUnavailableError, httpx.HTTPError) as exc:
-                    # Animation is an enhancement: the narrated video still
-                    # gets made, as stills, and says why. The stored hash is
-                    # made not to match, so the next request tries again
-                    # instead of serving this fallback as the animated video.
-                    LOGGER.warning(
-                        "Animated video unavailable for %s, rendering stills: %s",
-                        presentation.id,
-                        exc,
-                    )
-                    animation = {
-                        "requested": True,
-                        "applied": False,
-                        "animated_slides": 0,
-                        "reason": str(exc),
-                    }
-                    stored_source_hash = f"{source_hash}:stills"
+                except (AnimatedVideoUnavailableError, HyperFramesRenderError, HyperFramesUnavailableError) as exc:
+                    raise PresentationVideoRenderError(f"Could not render slide animations: {exc}") from exc
 
             vtt_path: Optional[str] = None
+            cues: list[Cue] = []
             if opts.subtitles_mode != "none":
                 cues = _build_cues(timings, opts)
                 vtt_path = os.path.join(tmp_dir, "subtitles.vtt")
@@ -2064,24 +2311,35 @@ async def generate_presentation_video(
             concat_path = os.path.join(tmp_dir, "concat.txt")
             over_avatar_paths: dict[int, str] = {}
             layered = _layered_positions(timings)
-            layer_failure: Optional[str] = None
             if animated_render is None:
-                pages = await _render_slide_pages(
-                    presentation=presentation,
-                    cookie_header=cookie_header,
-                    tmp_dir=tmp_dir,
-                    options=opts,
-                    slide_count=len(timings),
-                    on_progress=on_progress,
-                )
+                if composition and all(entry.get("html") for entry in composition["slides"]):
+                    await _emit_progress(on_progress, "render", 0, len(timings))
+                    pages = await _capture_slide_stills(composition, opts, tmp_dir, resolver=resolver)
+                    await _emit_progress(on_progress, "render", len(pages), len(timings))
+                else:
+                    pages = await _render_slide_pages(
+                        presentation=presentation,
+                        cookie_header=cookie_header,
+                        tmp_dir=tmp_dir,
+                        options=opts,
+                        slide_count=len(timings),
+                        on_progress=on_progress,
+                    )
                 if layered:
                     try:
-                        composition = await _fetch_video_composition(
-                            presentation.id, cookie_header
-                        )
+                        if composition is None:
+                            composition = await _fetch_video_composition(
+                                presentation.id, cookie_header
+                            )
                         composed = composition["slides"]
                         _check_composition(composed, ordered_slides)
                         layers = _composition_avatar_layers(composed, layered)
+                        missing = set(layered) - layers.keys()
+                        if missing:
+                            position = min(missing)
+                            raise AvatarLayersUnavailableError(
+                                f"Slide {timings[position].slide_index + 1}: avatar layers are missing"
+                            )
                         rendered = (
                             await _render_avatar_layer_stills(
                                 layers=layers,
@@ -2089,6 +2347,7 @@ async def generate_presentation_video(
                                 chart_scripts=composition.get("chart_scripts") or None,
                                 options=opts,
                                 tmp_dir=tmp_dir,
+                                resolver=resolver,
                             )
                             if layers
                             else {}
@@ -2096,21 +2355,17 @@ async def generate_presentation_video(
                     except (
                         AvatarLayersUnavailableError,
                         AnimatedVideoUnavailableError,
+                        HyperFramesRenderError,
+                        HyperFramesUnavailableError,
                         httpx.HTTPError,
                     ) as exc:
-                        LOGGER.warning(
-                            "Avatar layers unavailable for %s, drawing avatars on top: %s",
-                            presentation.id,
-                            exc,
-                        )
-                        layer_failure = str(exc)
+                        raise PresentationVideoRenderError(f"Could not render avatar layers: {exc}") from exc
                     else:
                         for position, (below, above) in rendered.items():
                             pages[position] = replace(pages[position], path=below)
                             over_avatar_paths[position] = above
                 _write_concat_file(pages, timings, concat_path)
             else:
-                layer_failure = animated_render.over_avatar_failure
                 over_clip = animated_render.over_avatar_clip
                 if over_clip is not None:
                     over_avatar_paths = {
@@ -2121,11 +2376,6 @@ async def generate_presentation_video(
                 avatars["layered_slides"] = [
                     timings[position].slide_index for position in sorted(over_avatar_paths)
                 ]
-            if layer_failure is not None:
-                avatars["layers_unavailable"] = layer_failure
-                # Like a stills fallback, kept from matching so the next
-                # request tries the layers again.
-                stored_source_hash = f"{stored_source_hash}:unlayered"
 
             speaker_indicator: Optional[SpeakerIndicatorFrames] = None
             if opts.speaker_indicator and any(
@@ -2139,10 +2389,11 @@ async def generate_presentation_video(
                     fps=opts.fps,
                 )
 
-            video_id = existing.id if existing is not None else uuid.uuid4()
+            video_id = existing.id if existing is not None and preview is None else uuid.uuid4()
             output_dir = os.path.join(get_videos_directory(), str(presentation.id))
             os.makedirs(output_dir, exist_ok=True)
-            file_stub = f"{target_language.code}-{opts.preset}-{uuid.uuid4().hex}"
+            prefix = "preview-" if preview is not None else ""
+            file_stub = f"{prefix}{target_language.code}-{opts.preset}-{uuid.uuid4().hex}"
             output_path = os.path.join(output_dir, f"{file_stub}.mp4")
             subtitle_output_path = (
                 os.path.join(output_dir, f"{file_stub}.vtt")
@@ -2177,16 +2428,22 @@ async def generate_presentation_video(
                     over_avatar_paths=over_avatar_paths,
                 )
 
+            preview_duration = total_duration
+            if preview is not None:
+                start, end = preview["start"], preview["end"]
+                preview_duration = end - start
+                trim_video_encode_args(ffmpeg_args, start, end)
+
             async def _encode_progress(progress: FFmpegProgress) -> None:
                 await _emit_progress(
-                    on_progress, "encode", progress.out_time_seconds, total_duration
+                    on_progress, "encode", progress.out_time_seconds, preview_duration
                 )
 
             async with _get_encode_semaphore():
                 try:
                     await run_ffmpeg(
                         ffmpeg_args,
-                        total_duration_seconds=total_duration,
+                        total_duration_seconds=preview_duration,
                         on_progress=_encode_progress,
                     )
                 except FFmpegRuntimeError as exc:
@@ -2195,11 +2452,27 @@ async def generate_presentation_video(
                     ) from exc
 
             if subtitle_output_path is not None and vtt_path is not None:
-                shutil.copyfile(vtt_path, subtitle_output_path)
-        finally:
-            pass  # TemporaryDirectory cleans itself up on context exit.
+                if preview is None:
+                    shutil.copyfile(vtt_path, subtitle_output_path)
+                else:
+                    clipped_cues = [
+                        Cue(max(cue.start_seconds, start) - start, min(cue.end_seconds, end) - start, cue.text)
+                        for cue in cues if cue.start_seconds < end and cue.end_seconds > start
+                    ]
+                    write_webvtt(clipped_cues, subtitle_output_path)
+            if preview is not None:
+                preview.update(start=0.0, end=preview_duration)
+        except Exception:
+            remove_file(output_path)
+            remove_file(subtitle_output_path)
+            raise
 
-    probe = await probe_media(output_path)
+    try:
+        probe = await probe_media(output_path)
+    except Exception:
+        remove_file(output_path)
+        remove_file(subtitle_output_path)
+        raise
     try:
         size_bytes = os.path.getsize(output_path)
     except OSError:
@@ -2211,7 +2484,7 @@ async def generate_presentation_video(
     )
 
     old_paths: list[str] = []
-    if existing is not None:
+    if existing is not None and preview is None:
         if existing.path and existing.path != output_path:
             old_paths.append(existing.path)
         if existing.subtitle_path and existing.subtitle_path != subtitle_output_path:
@@ -2229,10 +2502,11 @@ async def generate_presentation_video(
         existing.slide_count = len(timings)
         existing.duration_seconds = probe.duration_seconds
         existing.size_bytes = size_bytes
-        existing.source_hash = stored_source_hash
+        existing.source_hash = source_hash
         existing.updated_at = get_current_utc_datetime()
         video_row = existing
     else:
+        finished_at = get_current_utc_datetime()
         video_row = PresentationVideoModel(
             id=video_id,
             presentation=presentation.id,
@@ -2251,12 +2525,20 @@ async def generate_presentation_video(
             slide_count=len(timings),
             duration_seconds=probe.duration_seconds,
             size_bytes=size_bytes,
-            source_hash=stored_source_hash,
+            source_hash=source_hash,
+            created_at=finished_at,
+            updated_at=finished_at,
         )
 
-    sql_session.add(video_row)
-    await sql_session.commit()
-    await sql_session.refresh(video_row)
+    if preview is None:
+        try:
+            sql_session.add(video_row)
+            await sql_session.commit()
+        except Exception:
+            remove_file(output_path)
+            remove_file(subtitle_output_path)
+            raise
+        await sql_session.refresh(video_row)
 
     # The old file(s) are only removed once the new row has committed
     # successfully, so a cached URL can never end up pointing at a file that
@@ -2279,4 +2561,5 @@ async def generate_presentation_video(
         narration=narration_result.summary() if narration_result else None,
         animation=animation,
         avatars=avatars,
+        preview=preview,
     )

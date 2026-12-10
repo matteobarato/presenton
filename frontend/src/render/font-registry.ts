@@ -1,12 +1,22 @@
-// @font-face rules are ignored inside shadow roots by some engines, so slide
-// fonts are registered once per page on the document, keyed by their CSS.
-const registered = new Set<string>()
+// Some engines require @font-face on the document for text in shadow roots.
+const registered = new Map<string, { style: HTMLStyleElement; users: number }>()
 
-export function registerDocumentFonts(css: string): void {
-  if (!css || registered.has(css) || typeof document === 'undefined') return
-  registered.add(css)
-  const style = document.createElement('style')
-  style.dataset.slideFontFaces = 'true'
-  style.textContent = css
-  document.head.appendChild(style)
+export function registerDocumentFonts(css: string): (() => void) | undefined {
+  if (!css || typeof document === 'undefined') return
+  let entry = registered.get(css)
+  if (!entry) {
+    const style = document.createElement('style')
+    style.dataset.slideFontFaces = 'true'
+    style.textContent = css
+    document.head.appendChild(style)
+    entry = { style, users: 0 }
+    registered.set(css, entry)
+  }
+  entry.users++
+  return () => {
+    if (--entry.users === 0) {
+      entry.style.remove()
+      registered.delete(css)
+    }
+  }
 }

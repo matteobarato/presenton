@@ -1,5 +1,7 @@
 *
 !frontend
+!servers/nextjs/shared
+!servers/nextjs/public/vendor/presenton-chart-config.js
 !docker/prod/frontend.nginx.conf
 **/node_modules
 frontend/dist

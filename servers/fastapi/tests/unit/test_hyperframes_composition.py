@@ -107,6 +107,17 @@ def test_resolve_local_asset_ignores_remote_and_inline_urls():
     assert resolve_local_asset("/vendor/../../../etc/passwd") is None
 
 
+def test_private_and_remote_images_with_the_same_path_keep_their_own_origins(tmp_path, monkeypatch):
+    font = "/vendor/fonts/sans_serif/liberation/LiberationSans-Regular.ttf"
+    monkeypatch.setenv("NEXT_PUBLIC_FAST_API", "https://my-presentations.test")
+    assert resolve_local_asset("https://my-presentations.test" + font) == resolve_local_asset(font)
+    remote = "https://cdn.example.test" + font
+    assert resolve_local_asset(remote) is None
+    markup = localize_assets(f"<img src='{font}'><img src='{remote}'>", str(tmp_path), strict=True)
+    assert "<img src='assets/" in markup
+    assert f"<img src='{remote}'>" in markup
+
+
 def test_write_project_includes_gsap_and_index(tmp_path):
     gsap = tmp_path / "gsap.min.js"
     gsap.write_text("/* gsap */")

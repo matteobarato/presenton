@@ -19,6 +19,7 @@ asset routes.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import html as html_lib
 import json
@@ -26,11 +27,12 @@ import logging
 import os
 import re
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 from urllib.parse import unquote, urlparse
 
+from utils.hyperframes_runner import HyperFramesRenderError
 from utils.asset_directory_utils import resolve_app_path_to_filesystem
 from utils.llm_calls.generate_slide_animations import ANIMATION_PROPERTIES, SlideTween
 
@@ -40,8 +42,10 @@ COMPOSITION_ID = "deck"
 SLIDE_WIDTH = 1280
 SLIDE_HEIGHT = 720
 
-_ATTRIBUTE_URL = re.compile(r'(\s(?:src|href|xlink:href)=")([^"]*)(")')
+_ATTRIBUTE_URL = re.compile(r"""(\s(?:src|href|xlink:href)\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE)
 _CSS_URL = re.compile(r"url\(\s*(&quot;|\"|')?(.*?)(?:&quot;|\"|')?\s*\)")
+_SMART_FRAME = re.compile(r'(<iframe data-presenton-smart[^>]*?srcdoc=")([^"]+)(")')
+_SMART_SOURCE = re.compile(r'(<textarea hidden id="presenton-smart-source">)(.*?)(</textarea>)', re.DOTALL)
 _LOCAL_PREFIXES = ("/app_data/", "/static/", "/vendor/")
 
 AssetResolver = Callable[[str], Optional[str]]
@@ -72,6 +76,18 @@ def _nextjs_public_root() -> Path:
     return Path(__file__).resolve().parents[2] / "nextjs" / "public"
 
 
+def _local_asset_path(url: str) -> Optional[str]:
+    parsed = urlparse(url)
+    if parsed.scheme and parsed.scheme not in {"http", "https"}:
+        return None
+    if parsed.netloc and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
+        origins = [urlparse(os.getenv(key) or "") for key in ("NEXT_PUBLIC_URL", "NEXT_PUBLIC_FAST_API")]
+        if not any(parsed.netloc == origin.netloc and parsed.scheme in {"", origin.scheme} for origin in origins):
+            return None
+    path = unquote(parsed.path)
+    return path if path.startswith(_LOCAL_PREFIXES) else None
+
+
 def resolve_local_asset(url: str) -> Optional[str]:
     """Filesystem path for an asset this server hosts, or None if it is remote.
 
@@ -80,9 +96,8 @@ def resolve_local_asset(url: str) -> Optional[str]:
     """
     if not url or url.startswith(("data:", "blob:", "#")):
         return None
-    parsed = urlparse(url)
-    path = unquote(parsed.path) if parsed.scheme in ("http", "https", "file") else url
-    if not path.startswith(_LOCAL_PREFIXES):
+    path = _local_asset_path(url)
+    if path is None:
         return None
     if path.startswith("/vendor/"):
         root = _nextjs_public_root().resolve()
@@ -106,7 +121,7 @@ class _AssetCollector:
             return self.copied[url]
         source = self.resolver(url)
         if source is None:
-            if urlparse(url).path.startswith(_LOCAL_PREFIXES):
+            if _local_asset_path(url) is not None:
                 self.unresolved.add(url)
             return None
         digest = hashlib.sha256(source.encode("utf-8")).hexdigest()[:20]
@@ -122,30 +137,96 @@ class _AssetCollector:
         self.copied[url] = reference
         return reference
 
-    def rewrite(self, markup: str) -> str:
+    def rewrite(self, markup: str, *, frame: bool = False) -> str:
         def attribute(match: re.Match[str]) -> str:
-            reference = self.local_reference(match.group(2))
+            reference = self.local_reference(match.group(3))
             if reference is None:
                 return match.group(0)
-            return f"{match.group(1)}{reference}{match.group(3)}"
+            return f"{match.group(1)}{match.group(2)}{reference}{match.group(2)}"
 
         def css(match: re.Match[str]) -> str:
             reference = self.local_reference(match.group(2))
             if reference is None:
                 return match.group(0)
+            if frame and Path(reference).suffix.lower() in {".ttf", ".woff", ".woff2", ".otf"}:
+                path = Path(self.assets_dir) / Path(reference).name
+                encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+                return f"url(data:font/{path.suffix[1:]};base64,{encoded})"
             # Unquoted: the reference is hex plus an extension, and a quote
             # here could close the style attribute this url() sits in.
             return f"url({reference})"
 
-        return _CSS_URL.sub(css, _ATTRIBUTE_URL.sub(attribute, markup))
+        def smart_frame(match: re.Match[str]) -> str:
+            document = html_lib.unescape(match.group(2))
+
+            def smart_source(source: re.Match[str]) -> str:
+                rewritten = self.rewrite(html_lib.unescape(source.group(2)), frame=True)
+                return source.group(1) + html_lib.escape(rewritten, quote=True) + source.group(3)
+
+            document = _SMART_SOURCE.sub(smart_source, self.rewrite(document, frame=True))
+            return match.group(1) + html_lib.escape(document, quote=True) + match.group(3)
+
+        def urls(document: str) -> str:
+            return _CSS_URL.sub(css, _ATTRIBUTE_URL.sub(attribute, document))
+
+        if frame:
+            return urls(markup)
+        fragments = []
+        start = 0
+        for match in _SMART_FRAME.finditer(markup):
+            fragments.extend((urls(markup[start:match.start()]), smart_frame(match)))
+            start = match.end()
+        fragments.append(urls(markup[start:]))
+        return "".join(fragments)
 
 
-def localize_assets(markup: str, assets_dir: str, resolver: AssetResolver = resolve_local_asset) -> str:
+def localize_assets(
+    markup: str, assets_dir: str, resolver: AssetResolver = resolve_local_asset, *, strict: bool = False
+) -> str:
     collector = _AssetCollector(assets_dir, resolver)
     rewritten = collector.rewrite(markup)
+    if strict and collector.unresolved:
+        raise HyperFramesRenderError("Slide assets could not be loaded: " + ", ".join(sorted(collector.unresolved)))
     for url in sorted(collector.unresolved):
         LOGGER.warning("animated video: could not localize slide asset %s", url)
     return rewritten
+
+
+def composition_asset_hashes(markup: str) -> dict[str, str]:
+    """Fingerprint local asset bytes with the same URL handling as the renderer."""
+    resolved: dict[str, str] = {}
+
+    def record(url: str) -> None:
+        if url not in resolved:
+            path = resolve_local_asset(url)
+            if path is not None:
+                with open(path, "rb") as source:
+                    resolved[url] = hashlib.file_digest(source, "sha256").hexdigest()
+        return None
+
+    _AssetCollector("", record).rewrite(markup)
+    return resolved
+
+
+def freeze_composition_assets(
+    asset_hashes: dict[str, str], directory: str, *, resolve: AssetResolver = resolve_local_asset
+) -> AssetResolver:
+    """Stage resolved resource bytes for every project in the render."""
+    paths: dict[str, str] = {}
+    if asset_hashes:
+        os.makedirs(directory, exist_ok=True)
+    for url, digest in asset_hashes.items():
+        source = resolve(url)
+        if source is None:
+            raise HyperFramesRenderError(f"Slide resource disappeared before capture: {url}")
+        destination = os.path.join(directory, digest + Path(source).suffix)
+        if not os.path.isfile(destination):
+            shutil.copyfile(source, destination)
+            with open(destination, "rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                    raise HyperFramesRenderError(f"Slide resource changed before capture: {url}")
+        paths[url] = destination
+    return paths.get
 
 
 def scope_slide_targets(markup: str, slide_index: int) -> str:
@@ -209,11 +290,20 @@ def timeline_script(entries: Sequence[dict[str, object]], total_seconds: float) 
         f"tl.set({{}},{{}},{total_seconds:.4f});"
         "function register(){window.__timelines=window.__timelines||{};"
         f"window.__timelines[{_script_json(COMPOSITION_ID)}]=tl}}"
-        "function chartsSettled(){var c=window.__PRESENTON_JSON_CHARTS__;"
-        "return !c||c.status!==\"pending\"}"
-        "var fonts=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();"
-        "fonts.then(function(){(function wait(){if(chartsSettled())register();"
-        "else setTimeout(wait,50)})()})"
+        "var smart=Array.from(document.querySelectorAll('iframe[data-presenton-smart]'));"
+        "var ready=new Map();window.addEventListener('message',function(event){"
+        "var frame=smart.find(function(item){return item.contentWindow===event.source});"
+        "if(frame&&event.data&&typeof event.data.presentonSmartReady==='boolean')ready.set(frame,event.data)});"
+        "function wait(){var c=window.__PRESENTON_JSON_CHARTS__;"
+        "if((c&&c.status==='pending')||ready.size!==smart.length){setTimeout(wait,25);return}"
+        "if(c&&c.status==='error')throw new Error(c.error||'Chart failed to render');"
+        "for(var status of ready.values())if(!status.presentonSmartReady)throw new Error(status.error);"
+        "register()}"
+        "document.body.getBoundingClientRect();"
+        "Promise.all([document.fonts.ready,...Array.from(document.images,function(img){return img.decode()})])"
+        ".then(function(){var broken=Array.from(document.fonts).find(function(face){return face.status==='error'});"
+        "if(broken)throw new Error('Font could not be loaded: '+broken.family);wait()})"
+        ".catch(function(error){console.error('Slide resources could not be loaded',error);throw error})"
         "})();"
     )
 
@@ -284,14 +374,25 @@ def write_hyperframes_project(
     """Write `index.html`, GSAP and every local asset into `project_dir`."""
     os.makedirs(os.path.join(project_dir, "vendor"), exist_ok=True)
     shutil.copyfile(gsap_path, os.path.join(project_dir, "vendor", "gsap.min.js"))
+    collector = _AssetCollector(os.path.join(project_dir, "assets"), resolver)
+    localized = []
+    for slide in slides:
+        markup = collector.rewrite(slide.html)
+        if collector.unresolved:
+            missing = ", ".join(sorted(collector.unresolved))
+            raise HyperFramesRenderError(f"Slide {slide.slide_index + 1}: assets could not be loaded: {missing}")
+        localized.append(replace(slide, html=markup))
+    scripts = collector.rewrite(chart_scripts) if chart_scripts else None
+    if collector.unresolved:
+        missing = ", ".join(sorted(collector.unresolved))
+        raise HyperFramesRenderError(f"Chart resources could not be loaded: {missing}")
     markup = build_composition_html(
-        slides,
+        localized,
         width=width,
         height=height,
-        chart_scripts=chart_scripts,
+        chart_scripts=scripts,
         transparent=transparent,
     )
-    markup = localize_assets(markup, os.path.join(project_dir, "assets"), resolver)
     index_path = os.path.join(project_dir, "index.html")
     with open(index_path, "w", encoding="utf-8") as handle:
         handle.write(markup)

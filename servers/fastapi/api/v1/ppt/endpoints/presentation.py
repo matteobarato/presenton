@@ -233,6 +233,7 @@ from services.presentation_video_service import (
     generate_presentation_video,
     list_presentation_videos,
     presentation_video_paths,
+    video_slide_range,
 )
 from utils.ffmpeg_utils import MISSING_FFMPEG_MESSAGE, ffmpeg_available
 from utils.get_env import is_community_enabled
@@ -2704,35 +2705,60 @@ def _presentation_video_task_data(
 
 
 async def _prepare_guided_video_notes(
-    presentation: PresentationModel, slides: Sequence[SlideModel], sql_session: AsyncSession
+    presentation: PresentationModel, slides: Sequence[SlideModel], sql_session: AsyncSession,
+    *, indexes: Optional[Sequence[int]] = None,
 ) -> None:
-    if stored_guidance(presentation):
-        updated = await _apply_speaker_notes(
-            slides, presentation, deck_title=presentation.title or ""
-        )
-        if updated:
-            sql_session.add_all(updated)
-            await sql_session.commit()
+    if not stored_guidance(presentation):
+        return
+    original_guidance = stored_guidance(presentation)
+    original_notes = {slide.id: slide.speaker_note for slide in slides}
+    updated = await _apply_speaker_notes(
+        slides, presentation, deck_title=presentation.title or "", indexes=indexes,
+    )
+    if not updated:
+        return
+    if presentation in sql_session:
+        await sql_session.commit()
+        return
+    # The worker renders detached request-time inputs. Only write generated
+    # notes back to slides and guidance that still match those inputs.
+    live = await sql_session.get(PresentationModel, presentation.id, with_for_update=True)
+    if live is None or stored_guidance(live) != original_guidance:
+        await sql_session.commit()
+        return
+    completed = []
+    for slide in updated:
+        current = await sql_session.get(SlideModel, slide.id, with_for_update=True)
+        if (current is not None and current.speaker_note == original_notes[slide.id]
+                and current.ui == slide.ui and current.content == slide.content
+                and current.html_content == slide.html_content):
+            current.speaker_note = slide.speaker_note
+            completed.append(current)
+    if completed:
+        ranges = stored_guidance(presentation).get("script_ranges")
+        if ranges is not None:
+            live.narration = {**live.narration, "guidance": {**original_guidance, "script_ranges": ranges}}
+        _mark_guidance_notes_written(live, completed)
+    await sql_session.commit()
 
 
 async def run_generate_presentation_video_task(
     task_id: str,
-    presentation_id: uuid.UUID,
+    presentation: PresentationModel,
+    slides: Sequence[SlideModel],
     language: str,
     regenerate: bool,
     options: VideoRenderOptions,
     cookie_header: Optional[str],
     owner_id: Optional[uuid.UUID],
+    preview_slide_id: Optional[uuid.UUID] = None,
 ) -> None:
     """Render a deck's narrated video in the background, reporting progress on its async task."""
     owner_token = set_current_owner_id(owner_id)
     admin_token = set_current_owner_is_admin(False)
+    presentation_id = presentation.id
     try:
         async with async_session_maker() as sql_session:
-            presentation, slides = await _presentation_with_slides_for_speaker_notes(
-                presentation_id, sql_session
-            )
-
             async def on_progress(progress: dict[str, Any]) -> None:
                 async with async_session_maker() as progress_session:
                     task = await progress_session.get(AsyncTaskModel, task_id)
@@ -2757,7 +2783,10 @@ async def run_generate_presentation_video_task(
                     await progress_session.commit()
 
             if options.generate_missing_audio:
-                await _prepare_guided_video_notes(presentation, slides, sql_session)
+                await _prepare_guided_video_notes(
+                    presentation, slides, sql_session,
+                    indexes=video_slide_range(slides, preview_slide_id, options),
+                )
             result = await generate_presentation_video(
                 presentation=presentation,
                 slides=slides,
@@ -2767,6 +2796,7 @@ async def run_generate_presentation_video_task(
                 regenerate=regenerate,
                 cookie_header=cookie_header,
                 on_progress=on_progress,
+                **({"preview_slide_id": preview_slide_id} if preview_slide_id is not None else {}),
             )
 
             task = await sql_session.get(AsyncTaskModel, task_id)
@@ -2785,6 +2815,7 @@ async def run_generate_presentation_video_task(
                 "video": PresentationVideoResponse.from_model(
                     result.video
                 ).model_dump(mode="json"),
+                **({"preview": result.preview} if getattr(result, "preview", None) is not None else {}),
                 "reused": result.reused,
                 "skipped": result.skipped,
                 "animation": result.animation,
@@ -2829,17 +2860,15 @@ async def generate_presentation_video_endpoint(
 ):
     """Render a narrated video of a presentation, or return a cached one.
 
-    The deck is exported to PDF and rendered to frames through the same
-    Chromium pipeline as `/export`, so it needs the same authenticated cookie
-    that step relies on. Narration is generated for any slide missing it
+    Template V2 and Smart slides are captured from their browser scene.
+    Legacy layouts use the authenticated PDF renderer. Narration is generated for any slide missing it
     unless `generate_missing_audio` is turned off. A render whose inputs
     exactly match a previous one is returned as-is; pass `regenerate` to force
     a fresh render.
 
-    With `animate`, the elements of every Template-v2 slide animate in (an
-    LLM-planned entrance, rendered with HyperFrames) instead of the slide
-    appearing as a still. If that render is not possible the video is made
-    from stills and `animation.reason` says why.
+    With `animate`, HyperFrames plays the stored entrances for Template V2
+    elements. A failed requested animation reports a render error and
+    preserves the previous successful export.
 
     Narrated slides carry a small animated "speaker is talking" bubble in the
     top-right corner; `speaker_indicator: false` leaves it out.
@@ -2888,15 +2917,36 @@ async def generate_presentation_video_async(
     background_tasks: BackgroundTasks,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
-    """Queue a presentation video render and return a task that can be polled.
+    return await _queue_presentation_video(
+        id, request, request_http, background_tasks, sql_session
+    )
 
-    The request is validated up front - the deck, the language, the render
-    options, ffmpeg's availability and (when narration may need to be
-    generated) the speech provider's configuration - so a caller learns about
-    a bad request here rather than from a failed task later. The authenticated
-    cookie the render needs is captured now, at request time, because the task
-    itself runs after this response has already been sent.
-    """
+
+@PRESENTATION_ROUTER.post(
+    "/{id}/video-preview/{slide_id}/async", response_model=AsyncTaskModel
+)
+async def generate_presentation_video_preview_async(
+    id: uuid.UUID,
+    slide_id: uuid.UUID,
+    request: PresentationVideoRequest,
+    request_http: Request,
+    background_tasks: BackgroundTasks,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    return await _queue_presentation_video(
+        id, request, request_http, background_tasks, sql_session, preview_slide_id=slide_id
+    )
+
+
+async def _queue_presentation_video(
+    id: uuid.UUID,
+    request: PresentationVideoRequest,
+    request_http: Request,
+    background_tasks: BackgroundTasks,
+    sql_session: AsyncSession,
+    *,
+    preview_slide_id: Optional[uuid.UUID] = None,
+) -> AsyncTaskModel:
     presentation, slides = await _presentation_with_slides_for_speaker_notes(
         id, sql_session
     )
@@ -2905,6 +2955,8 @@ async def generate_presentation_video_async(
             status_code=400,
             detail="This presentation has no slides to render a video for",
         )
+    if preview_slide_id is not None and not any(slide.id == preview_slide_id for slide in slides):
+        raise HTTPException(status_code=404, detail="The selected slide is not in this presentation")
     options = _presentation_video_options_from_request(request)
     try:
         language = resolve_tts_language(request.language)
@@ -2920,7 +2972,7 @@ async def generate_presentation_video_async(
         raise _presentation_video_http_error(exc)
 
     task = AsyncTaskModel(
-        type=ASYNC_TASK_TYPE_PRESENTATION_VIDEO,
+        type=ASYNC_TASK_TYPE_PRESENTATION_VIDEO if preview_slide_id is None else "presentation.video.preview",
         status=AsyncTaskStatus.PENDING,
         message="Queued for presentation video generation",
         data=_presentation_video_task_data(
@@ -2931,18 +2983,24 @@ async def generate_presentation_video_async(
             total=len(slides),
         ),
     )
+    # BackgroundTasks runs after the response. Hand it the models actually
+    # read for this request, without retaining its session or re-reading edits.
+    for model in (presentation, *slides):
+        sql_session.expunge(model)
     sql_session.add(task)
     await sql_session.commit()
     await sql_session.refresh(task)
     background_tasks.add_task(
         run_generate_presentation_video_task,
         task.id,
-        id,
+        presentation,
+        slides,
         request.language,
         request.regenerate,
         options,
         build_export_cookie_header(request_http),
         get_current_owner_id(),
+        **({"preview_slide_id": preview_slide_id} if preview_slide_id is not None else {}),
     )
     return task
 
