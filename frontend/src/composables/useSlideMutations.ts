@@ -158,7 +158,8 @@ export function useSlideMutations(presentationId: Ref<string>) {
           title: snapshot.title || undefined,
           theme: snapshot.theme ?? undefined,
         })
-        if (withSlides || !q.failed) q.failed = false
+        // Only a save with slides sends the whole cached deck; a title-only save leaves earlier failed edits unsent.
+        if (withSlides) q.failed = false
         // Slides were written: indexes may have moved and element ids (positional) may now point at other
         // elements, so the animations cache (its targets, statuses and signatures) must be refetched.
         if (withSlides) void queryClient.invalidateQueries({ queryKey: animationKeys.one(deckId) })
@@ -167,6 +168,8 @@ export function useSlideMutations(presentationId: Ref<string>) {
         toast.error(i18n.global.t('editor.mutations.couldNot', { action: label.toLowerCase() }), { description: error instanceof Error ? error.message : undefined })
         try {
           await queryClient.fetchQuery({ queryKey: keyOf(deckId), queryFn: () => getPresentation(deckId), staleTime: 0 })
+          // The cache is server truth again: nothing is left unsaved.
+          q.failed = false
         } catch {
           // Offline: the banner explains; the next successful save resyncs.
         }

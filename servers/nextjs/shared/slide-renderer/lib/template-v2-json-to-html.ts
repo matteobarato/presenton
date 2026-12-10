@@ -494,7 +494,7 @@ function jsonToHtml(
 ): string {
   const records = items.map(readRecord);
   const chartScripts = records.some(hasChartItem) ? renderChartScripts() : "";
-  const fontAssetTags = renderFontAssetTags(fonts, theme, Boolean(chartScripts));
+  const fontAssetTags = renderFontAssetTags(fonts, theme, Boolean(chartScripts), records);
   const bg = escapeCssColor(background);
   const slideRoot = renderSlideRoot(records, width, height, bg, false, undefined, false, theme);
 
@@ -521,7 +521,7 @@ function jsonToHtmlFragment(
   const records = items.map(readRecord);
   const bg = escapeCssColor(background);
 
-  return `${renderFontAssetTags(fonts, theme, records.some(hasChartItem))}<style>${TEMPLATE_V2_MATH_CSS}</style>${renderSlideRoot(
+  return `${renderFontAssetTags(fonts, theme, records.some(hasChartItem), records)}<style>${TEMPLATE_V2_MATH_CSS}</style>${renderSlideRoot(
     records,
     width,
     height,
@@ -562,23 +562,71 @@ function renderSlideRoot(
   )}px;overflow:hidden;background:${background};font-family:Arial,Helvetica,sans-serif;${escapeAttribute(cssVarDeclarations(themeCssVars(theme)))}">${content}</div>`;
 }
 
-export function templateV2FontFaceCss(fonts: unknown, theme?: unknown, hasChart = false): string {
-  const sources = localFontOptionsFromUnknown(hasChart ? [fonts, { fontFamily: "Manrope" }] : fonts);
-  const css = sources.map(renderLocalFontFaceCss).join("") + themeFontFaceCss(theme);
-  if (sources.some(({ family }) => family.toLowerCase() === "arial") ||
-      normalizeTemplateTheme(theme)?.fonts?.textFont?.name.toLowerCase() === "arial") {
-    return css;
-  }
-  const fallback = ["Regular", "Bold", "Italic", "BoldItalic"].map((face) => {
-    const weight = face.includes("Bold") ? 700 : 400;
-    const style = face.includes("Italic") ? "italic" : "normal";
-    return `@font-face{font-family:Arial;src:url("/vendor/fonts/sans_serif/liberation/LiberationSans-${face}.ttf");font-style:${style};font-weight:${weight}}`;
-  });
-  return css + fallback.join("");
+// Office and system fonts have no file in a deck (PowerPoint imports name Calibri, Cambria...), so
+// each browser would substitute its own default and wrap lines differently. Bundled metric-compatible
+// faces make the editor, the preview and the video capture lay out the same text the same way.
+const METRIC_FONT_SUBSTITUTES: Record<string, string> = {
+  arial: "sans_serif/liberation/LiberationSans",
+  helvetica: "sans_serif/liberation/LiberationSans",
+  calibri: "sans_serif/carlito/Carlito",
+  cambria: "serif/caladea/Caladea",
+  "times new roman": "serif/liberation/LiberationSerif",
+  "courier new": "monospace/liberation/LiberationMono",
+};
+
+// Arial is the slide root's own font-family, so it is declared even when no element names it.
+const ALWAYS_SUBSTITUTED = ["arial"];
+
+function fontFamilyKeyOf(value: string): string {
+  return value.trim().replace(/^(['"])(.*)\1$/, "$2").trim().toLowerCase();
 }
 
-function renderFontAssetTags(fonts: unknown, theme: unknown, hasChart: boolean): string {
-  return `<style>${escapeStyleText(templateV2FontFaceCss(fonts, theme, hasChart))}</style>`;
+/** Lower-cased font families named anywhere in a slide's ui (elements, runs, nested children). */
+function usedFontFamilies(value: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    value.forEach((entry) => usedFontFamilies(entry, found));
+  } else if (value && typeof value === "object") {
+    for (const [key, entry] of Object.entries(value)) {
+      if ((key === "family" || key === "fontFamily" || key === "font_family") && typeof entry === "string") {
+        entry.split(",").forEach((family) => found.add(fontFamilyKeyOf(family)));
+      } else if (entry && typeof entry === "object") {
+        usedFontFamilies(entry, found);
+      }
+    }
+  }
+  return found;
+}
+
+function metricSubstituteCss(family: string, prefix: string): string {
+  return ["Regular", "Bold", "Italic", "BoldItalic"].map((face) => {
+    const weight = face.includes("Bold") ? 700 : 400;
+    const style = face.includes("Italic") ? "italic" : "normal";
+    return `@font-face{font-family:"${family}";src:url("/vendor/fonts/${prefix}-${face}.ttf");font-style:${style};font-weight:${weight}}`;
+  }).join("");
+}
+
+/**
+ * `@font-face` CSS for a slide: the deck's own fonts, the theme font, and bundled substitutes for the
+ * Office fonts `ui` uses that the deck does not supply.
+ */
+export function templateV2FontFaceCss(fonts: unknown, theme?: unknown, hasChart = false, ui?: unknown): string {
+  const sources = localFontOptionsFromUnknown(hasChart ? [fonts, { fontFamily: "Manrope" }] : fonts);
+  const css = sources.map(renderLocalFontFaceCss).join("") + themeFontFaceCss(theme);
+  const supplied = new Set(sources.map(({ family }) => fontFamilyKeyOf(family)));
+  const themeFont = normalizeTemplateTheme(theme)?.fonts?.textFont?.name;
+  if (themeFont) supplied.add(fontFamilyKeyOf(themeFont));
+  const wanted = usedFontFamilies(ui);
+  ALWAYS_SUBSTITUTED.forEach((family) => wanted.add(family));
+  if (themeFont) wanted.add(fontFamilyKeyOf(themeFont));
+  const substitutes = Object.entries(METRIC_FONT_SUBSTITUTES)
+    .filter(([family]) => wanted.has(family) && !supplied.has(family))
+    // Family names match case-insensitively, so the lower-cased key declares the face.
+    .map(([family, prefix]) => metricSubstituteCss(family, prefix));
+  return css + substitutes.join("");
+}
+
+function renderFontAssetTags(fonts: unknown, theme: unknown, hasChart: boolean, records: JsonRecord[]): string {
+  return `<style>${escapeStyleText(templateV2FontFaceCss(fonts, theme, hasChart, records))}</style>`;
 }
 
 function renderItem(item: JsonRecord, mode: RenderMode): string {
@@ -4446,8 +4494,10 @@ function escapeCssColor(value: string): string {
   return /^[#(),.%\s\w-]+$/.test(value) ? value : "transparent";
 }
 
+// A family with no font file would fall back to each browser's own default (a serif in the editor, a
+// sans in the video capture). Arial always resolves to the bundled Liberation Sans, so it is the same everywhere.
 function escapeCssFont(value: string): string {
-  return `'${value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`;
+  return `'${value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}',Arial,sans-serif`;
 }
 
 function cssUrl(value: string): string {

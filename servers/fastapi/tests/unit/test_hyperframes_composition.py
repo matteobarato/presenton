@@ -72,6 +72,13 @@ def test_timeline_script_cannot_be_closed_by_entry_data():
     assert "</script><script>alert(1)" not in html
 
 
+def test_timeline_script_reports_the_chart_renderer_message():
+    # Both chart renderers store the failure in `message`; the capture must surface it.
+    html = build_composition_html([_slide()], width=1280, height=720)
+    assert "c.message" in html
+    assert "c.error" not in html
+
+
 def test_localize_assets_copies_local_files_and_keeps_remote_ones(tmp_path):
     image = tmp_path / "photo.png"
     image.write_bytes(b"png")

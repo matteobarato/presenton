@@ -117,7 +117,7 @@ function render() {
     })
 
     const hasChart = templateV2UiHasChart(ui)
-    const nextRelease = registerDocumentFonts(templateV2FontFaceCss(props.fonts, props.theme, hasChart))
+    const nextRelease = registerDocumentFonts(templateV2FontFaceCss(props.fonts, props.theme, hasChart, ui))
     releaseFonts?.()
     releaseFonts = nextRelease
 

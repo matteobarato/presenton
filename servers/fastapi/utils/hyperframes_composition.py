@@ -296,7 +296,7 @@ def timeline_script(entries: Sequence[dict[str, object]], total_seconds: float) 
         "if(frame&&event.data&&typeof event.data.presentonSmartReady==='boolean')ready.set(frame,event.data)});"
         "function wait(){var c=window.__PRESENTON_JSON_CHARTS__;"
         "if((c&&c.status==='pending')||ready.size!==smart.length){setTimeout(wait,25);return}"
-        "if(c&&c.status==='error')throw new Error(c.error||'Chart failed to render');"
+        "if(c&&c.status==='error')throw new Error(c.message||'Chart failed to render');"
         "for(var status of ready.values())if(!status.presentonSmartReady)throw new Error(status.error);"
         "register()}"
         "document.body.getBoundingClientRect();"

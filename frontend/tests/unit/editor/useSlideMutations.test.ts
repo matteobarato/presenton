@@ -23,7 +23,7 @@ const toastInfo = vi.hoisted(() => vi.fn())
 vi.mock('@/components/ui/sonner', () => ({ toast: { error: toastError, warning: vi.fn(), info: toastInfo } }))
 
 import { i18n } from '@/i18n'
-import { deckSaveSettled, useSlideMutations } from '@/composables/useSlideMutations'
+import { deckSaveSettled, deckSaveSucceeded, useSlideMutations } from '@/composables/useSlideMutations'
 import { useHistoryStore } from '@/stores/history'
 
 const slide = (id: string, index: number) => ({ id, index, presentation: 'p1', layout: 'modern:a', layout_group: 'modern', content: {}, properties: null })
@@ -140,6 +140,25 @@ describe('useSlideMutations', () => {
     const body = update.mock.calls[1]![0]
     // server truth after the refetch, not the failed [b, c, a]
     expect(body.slides.map((s: { id: string }) => s.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('deckSaveSucceeded: a failed save blocks an export only while edits are left unsaved', async () => {
+    const m = useSlideMutations(ref('p1'))
+    // The save fails and the refetch fails too: the cache still holds edits the server never got.
+    update.mockRejectedValueOnce(new Error('boom'))
+    get.mockRejectedValueOnce(new Error('offline'))
+    await m.reorder(0, 2)
+    expect(await deckSaveSucceeded('p1')).toBe(false)
+    // A title-only save does not send those slides, so they are still unsaved.
+    await m.rename('Renamed')
+    expect(await deckSaveSucceeded('p1')).toBe(false)
+    // A save with slides sends the whole cached deck.
+    await m.reorder(0, 1)
+    expect(await deckSaveSucceeded('p1')).toBe(true)
+    // The save fails but the refetch restores server truth: nothing is left unsaved.
+    update.mockRejectedValueOnce(new Error('boom'))
+    await m.rename('Again')
+    expect(await deckSaveSucceeded('p1')).toBe(true)
   })
 
   it('refuses a second delete on a 2-slide deck and never sends empty slides', async () => {
