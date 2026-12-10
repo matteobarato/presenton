@@ -428,3 +428,345 @@ def test_existing_imported_notes_are_kept(monkeypatch):
     assert captured["indexes"] == [1]
     assert slides[0].speaker_note == "Existing note"
     assert slides[1].speaker_note == "Walk through the points."
+
+
+def _scripted_deck():
+    from utils.speaker_guidance import SpeakerGuidance
+
+    script = (
+        "SLIDE 1: Cover\nWelcome, ehm, everyone.\n"
+        "SLIDE 2: Growth\nGrowth came from repeat buyers.\n"
+    )
+    slides = [_outline()[0], {"title": "Presenter", "slide_type": "content"}, _outline()[1]]
+    return slides, lambda script_ranges: SpeakerGuidance(
+        text="",
+        material=[{"name": "talk.txt", "text": script}],
+        source_notes={},
+        script_ranges=script_ranges,
+    )
+
+
+def test_review_rewrites_script_notes_too_without_moving_the_script(monkeypatch):
+    slides, guidance = _scripted_deck()
+    reviews = []
+    long_script_note = "Growth came from repeat buyers. " * 90
+
+    async def fake_generate(_client, _model, **kwargs):
+        if "notes" in kwargs["json_schema"]["properties"]:
+            reviews.append(kwargs)
+            return {"notes": {"0": "Welcome to all of you.", "1": "Edited bridge.", "2": long_script_note}}
+        prompt = kwargs["messages"][1].content
+        if "Position: 1 of 3" in prompt:
+            return {"speaker_note": "Welcome, everyone, here."}
+        if "Position: 2 of 3" in prompt:
+            return {"speaker_note": "Draft bridge."}
+        return {"speaker_note": long_script_note}
+
+    _patch_client(monkeypatch, fake_generate)
+    notes = asyncio.run(
+        generate_speaker_notes(
+            slides=slides,
+            deck_title="Review",
+            language="English",
+            guidance=guidance({0: [0, 1], 2: [1, 2]}),
+        )
+    )
+
+    assert notes == {0: "Welcome to all of you.", 1: "Edited bridge.", 2: long_script_note.strip()}
+    schema = reviews[0]["json_schema"]["properties"]["notes"]
+    assert schema["required"] == ["0", "1", "2"]
+    assert schema["properties"]["2"]["maxLength"] == 300
+    assert schema["properties"]["1"]["maxLength"] == SPEAKER_NOTE_MAX_CHARACTERS
+    system = reviews[0]["messages"][0].content
+    assert "Never condense them" in system
+    assert "never move content from one slide to another" in system
+    assert '"slide_index": 0, "editable": true, "presenter_script": true' in reviews[0]["messages"][1].content
+
+
+def test_a_review_that_shrinks_a_script_note_keeps_the_draft_for_that_slide(monkeypatch):
+    slides, guidance = _scripted_deck()
+
+    async def fake_generate(_client, _model, **kwargs):
+        if "notes" in kwargs["json_schema"]["properties"]:
+            return {"notes": {"0": "Only this.", "2": "One two three four five six seven eight."}}
+        return {"speaker_note": "One two three four five six seven eight nine ten."}
+
+    _patch_client(monkeypatch, fake_generate)
+    notes = asyncio.run(
+        generate_speaker_notes(
+            slides=slides,
+            deck_title="Review",
+            language="English",
+            indexes=[0, 2],
+            guidance=guidance({0: [0, 1], 2: [1, 2]}),
+        )
+    )
+
+    assert notes == {
+        0: "One two three four five six seven eight nine ten.",
+        2: "One two three four five six seven eight.",
+    }
+
+
+def _long_scripted_deck(count):
+    from utils.speaker_guidance import SpeakerGuidance
+
+    script = "".join(f"SLIDE {i + 1}: Topic {i}\nPoint number {i} stands.\n" for i in range(count))
+    slides = [{"title": f"Topic {i}", "slide_type": "content"} for i in range(count)]
+    guidance = SpeakerGuidance(
+        text="",
+        material=[{"name": "talk.txt", "text": script}],
+        source_notes={},
+        script_ranges={i: [i, i + 1] for i in range(count)},
+    )
+    return slides, guidance
+
+
+def _window_reviews(monkeypatch, fail_window=None):
+    reviews = []
+
+    async def fake_generate(_client, _model, **kwargs):
+        if "notes" in kwargs["json_schema"]["properties"]:
+            required = kwargs["json_schema"]["properties"]["notes"]["required"]
+            reviews.append((required, kwargs["messages"][1].content))
+            if len(reviews) == fail_window:
+                raise RuntimeError("editor unavailable")
+            return {"notes": {key: f"Rewritten note number {key} here." for key in required}}
+        position = kwargs["messages"][1].content.split("Position: ")[1].split(" of")[0]
+        return {"speaker_note": f"Draft note number {int(position) - 1} here."}
+
+    _patch_client(monkeypatch, fake_generate)
+    return reviews
+
+
+def test_a_long_scripted_deck_is_reviewed_a_few_slides_at_a_time(monkeypatch):
+    slides, guidance = _long_scripted_deck(14)
+    reviews = _window_reviews(monkeypatch)
+
+    notes = asyncio.run(
+        generate_speaker_notes(
+            slides=slides, deck_title="Review", language="English", guidance=guidance
+        )
+    )
+
+    assert [required for required, _ in reviews] == [
+        [str(i) for i in range(0, 6)],
+        [str(i) for i in range(6, 12)],
+        ["12", "13"],
+    ]
+    # The next window reads the finished text of the one before it.
+    assert (
+        '"slide_index": 5, "editable": false, "presenter_script": true, '
+        '"speaker_note": "Rewritten note number 5 here."' in reviews[1][1]
+    )
+    assert notes == {i: f"Rewritten note number {i} here." for i in range(14)}
+
+
+def test_a_failed_review_window_keeps_only_its_own_drafts(monkeypatch):
+    slides, guidance = _long_scripted_deck(8)
+    _window_reviews(monkeypatch, fail_window=1)
+
+    notes = asyncio.run(
+        generate_speaker_notes(
+            slides=slides, deck_title="Review", language="English", guidance=guidance
+        )
+    )
+
+    assert notes[0] == "Draft note number 0 here."
+    assert notes[7] == "Rewritten note number 7 here."
+
+
+TALK = (
+    "SLIDE 1: Cover\nWelcome, everyone.\n"
+    "SLIDE 2: Growth\nGrowth came from repeat buyers.\n"
+)
+
+
+def _guided_deck(script_ranges=None, source=None):
+    slides = [
+        _smart_slide_model(0, "Cover"),
+        _smart_slide_model(1, "Presenter"),
+        _smart_slide_model(2, "Growth"),
+    ]
+    presentation = PresentationModel(
+        content="Annual review",
+        n_slides=3,
+        language="English",
+        title="Annual Review",
+        source=source,
+        layout=None,
+        fonts=None,
+        include_title_slide=True,
+    )
+    presentation.narration = {
+        "voice": "alloy",
+        "guidance": {
+            "text": "",
+            "material": [{"name": "talk.txt", "text": TALK}],
+            "source_notes": {},
+            "pending_slide_ids": [],
+            **(
+                {"script_ranges": {str(slides[p].id): span for p, span in script_ranges.items()}}
+                if script_ranges is not None
+                else {}
+            ),
+        },
+    }
+    return slides, presentation
+
+
+def _capture_notes(monkeypatch):
+    captured = []
+
+    async def fake_notes(**kwargs):
+        captured.append(kwargs)
+        return {}
+
+    monkeypatch.setattr("api.v1.ppt.endpoints.presentation.generate_speaker_notes", fake_notes)
+    return captured
+
+
+def _record_alignments(monkeypatch, result):
+    alignments = []
+
+    async def align(deck, script):
+        alignments.append(([slide["title"] for slide in deck], len(script.parts)))
+        return result
+
+    monkeypatch.setattr("api.v1.ppt.endpoints.presentation.align_speaker_script", align)
+    return alignments
+
+
+def test_stored_ranges_follow_slide_ids_and_added_slides_have_no_talk(monkeypatch):
+    slides, presentation = _guided_deck({0: [0, 1], 2: [1, 2]})
+    captured = _capture_notes(monkeypatch)
+    alignments = _record_alignments(monkeypatch, {})
+
+    asyncio.run(_apply_speaker_notes(slides, presentation, deck_title="Annual Review"))
+
+    guidance = captured[0]["guidance"]
+    assert alignments == []
+    assert guidance.script_ranges == {0: [0, 1], 2: [1, 2]}
+    assert [guidance.is_scripted(index) for index in range(3)] == [True, False, True]
+
+
+def test_a_deck_without_ranges_is_aligned_once_and_they_are_kept(monkeypatch):
+    slides, presentation = _guided_deck()
+    captured = _capture_notes(monkeypatch)
+    alignments = _record_alignments(monkeypatch, {0: [0, 1], 1: [], 2: [1, 2]})
+
+    asyncio.run(_apply_speaker_notes(slides, presentation, deck_title="Annual Review"))
+
+    assert alignments == [(["Cover", "Presenter", "Growth"], 2)]
+    assert captured[0]["guidance"].script_ranges == {0: [0, 1], 1: [], 2: [1, 2]}
+    assert presentation.narration["voice"] == "alloy"
+    assert presentation.narration["guidance"]["script_ranges"] == {
+        str(slides[0].id): [0, 1],
+        str(slides[1].id): [],
+        str(slides[2].id): [1, 2],
+    }
+
+
+def test_ranges_from_slides_that_no_longer_exist_are_rebuilt(monkeypatch):
+    slides, presentation = _guided_deck()
+    presentation.narration["guidance"]["script_ranges"] = {"gone": [0, 2]}
+    _capture_notes(monkeypatch)
+    alignments = _record_alignments(monkeypatch, {0: [0, 1], 1: [], 2: [1, 2]})
+
+    asyncio.run(_apply_speaker_notes(slides, presentation, deck_title="Annual Review"))
+
+    assert len(alignments) == 1
+
+
+def test_an_imported_deck_with_one_slide_per_part_needs_no_alignment(monkeypatch):
+    slides, presentation = _guided_deck(source="pptx")
+    del slides[1]
+    captured = _capture_notes(monkeypatch)
+    alignments = _record_alignments(monkeypatch, {})
+
+    asyncio.run(_apply_speaker_notes(slides, presentation, deck_title="Annual Review"))
+
+    assert alignments == []
+    assert captured[0]["guidance"].script_ranges == {0: [0, 1], 1: [1, 2]}
+
+
+def test_imported_slide_text_marked_decorative_is_still_read():
+    slide = _imported_slide_model(0)
+    slide.ui = {
+        "elements": [
+            {"type": "text", "decorative": True, "runs": [{"text": "IL CONNETTORE"}]},
+            {"type": "text", "decorative": True, "runs": [{"text": "A cosa serve"}]},
+        ]
+    }
+
+    context = _speaker_note_deck_context([slide])[0]
+
+    assert context["title"] == "IL CONNETTORE"
+    assert context["text"] == "IL CONNETTORE\nA cosa serve"
+
+
+def test_a_review_that_swaps_a_script_notes_content_keeps_the_draft(monkeypatch):
+    slides, guidance = _scripted_deck()
+    draft = "Attendance registers, course files and mandatory presence must be confirmed first."
+    reviews = []
+
+    async def fake_generate(_client, _model, **kwargs):
+        if "notes" in kwargs["json_schema"]["properties"]:
+            reviews.append(kwargs["messages"][0].content)
+            return {
+                "notes": {
+                    "0": "Confirm that the course files, attendance registers and mandatory presence are set first.",
+                    "2": "Tick the checkbox, accept within one hour, then EduPLANWeb stores everything.",
+                }
+            }
+        return {"speaker_note": draft}
+
+    _patch_client(monkeypatch, fake_generate)
+    notes = asyncio.run(
+        generate_speaker_notes(
+            slides=slides,
+            deck_title="Review",
+            language="English",
+            indexes=[0, 2],
+            guidance=guidance({0: [0, 1], 2: [1, 2]}),
+        )
+    )
+
+    assert notes[0].startswith("Confirm that the course files")
+    assert notes[2] == draft
+    assert "comes from the script, not from the slide" in reviews[0]
+
+
+def test_a_script_note_may_not_grow_far_beyond_its_script_but_is_never_lost(monkeypatch):
+    from utils.speaker_guidance import SpeakerGuidance
+
+    sentence = "Each lesson needs its delivery mode, declared on the course and on the lesson. "
+    script = "SLIDE 1: Modes\n" + sentence * 10 + "\nSLIDE 2: Next\nMore.\n"
+    guidance = SpeakerGuidance(
+        text="",
+        material=[{"name": "talk.txt", "text": script}],
+        source_notes={},
+        script_ranges={0: [0, 10], 1: [10, 11]},
+    )
+    schemas = []
+    too_long = "word " * 700
+
+    async def fake_generate(_client, _model, **kwargs):
+        schemas.append(kwargs["json_schema"])
+        return {"speaker_note": too_long}
+
+    _patch_client(monkeypatch, fake_generate)
+    note = asyncio.run(
+        generate_speaker_note(
+            slides=[{"title": "Modes"}, {"title": "Next"}],
+            index=0,
+            deck_title="Review",
+            language="English",
+            guidance=guidance,
+        )
+    )
+
+    script_characters = len(guidance.script_text(0))
+    assert schemas[0]["properties"]["speaker_note"]["maxLength"] == round(1.4 * script_characters)
+    # The model ignored the limit: the note is kept, within the speech limit.
+    assert note == too_long.strip()

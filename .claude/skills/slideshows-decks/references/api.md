@@ -41,6 +41,7 @@ if you call them in the wrong order.
 | upload an image | `POST /images/upload` (multipart `file`) → `file_url` | `upload` |
 | stock / AI images | `GET /images/search?query=&limit=`, `GET /images/generate?prompt=` | `images-search`, `image-generate --yes` |
 | speaker notes | `POST /presentation/{id}/speaker-notes`, `PUT …/speaker-notes {notes:[{slide_index, speaker_note}]}` | `notes`, `notes-set` |
+| notes guidance (used only for notes) | `PUT /presentation/{id}/narration/guidance {text, file_paths, file_names}` (`file_paths` from `files/decompose`). A file split by slide (`SLIDE 1: Title` lines, then the talk) is each slide's script: notes keep its wording, cleaned for speech; slides it doesn't cover get short bridges | — |
 | narration | `POST /presentation/{id}/speaker-notes/tts/async {language, slide_indexes?, voice?}` | `tts --yes` |
 | avatar portrait / slot | `GET/PUT /presentation/{id}/videos/portrait`, `POST /presentation/{id}/videos/{i}/placeholder` | `portrait`, `placeholder` |
 | avatar videos | `POST /presentation/{id}/videos/generate {slide_indices?, force}` | `avatars --yes` |

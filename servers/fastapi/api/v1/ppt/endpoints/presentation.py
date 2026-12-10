@@ -51,6 +51,7 @@ from services.speaker_guidance import (
     stored_guidance,
 )
 from utils.speaker_guidance import SpeakerGuidance
+from utils.speaker_script import Script, find_script, positional_ranges
 from models.presentation_outline_model import (
     PresentationOutlineModel,
     SlideOutlineModel,
@@ -159,6 +160,7 @@ from utils.llm_calls.generate_smart_presentation import (
     smart_slide_type,
 )
 from utils.llm_calls.generate_speaker_notes import generate_speaker_notes
+from utils.llm_calls.align_speaker_script import align_speaker_script
 from constants.tts_languages import (
     SUPPORTED_TTS_LANGUAGES,
     UnsupportedTTSLanguageError,
@@ -2204,16 +2206,30 @@ async def save_presentation_speaker_guidance(
         narration.pop("guidance", None)
     elif not previous or (text, material) != (previous["text"], previous["material"]):
         source_notes = previous["source_notes"] if previous else {}
-        if presentation.source == PRESENTATION_SOURCE_PPTX and previous is None:
-            slides = await sql_session.scalars(
-                select(SlideModel)
-                .where(SlideModel.presentation == id)
-                .order_by(SlideModel.index)
+        same_material = previous is not None and material == previous["material"]
+        script_ranges = previous.get("script_ranges") if same_material else None
+        script = find_script(material) if script_ranges is None else None
+        imported = presentation.source == PRESENTATION_SOURCE_PPTX
+        slides = (
+            list(
+                await sql_session.scalars(
+                    select(SlideModel)
+                    .where(SlideModel.presentation == id)
+                    .order_by(SlideModel.index)
+                )
             )
+            if script or (imported and previous is None)
+            else []
+        )
+        if imported and previous is None:
             source_notes = {
                 str(slide.id): slide.speaker_note for slide in slides
                 if (slide.speaker_note or "").strip()
             }
+        if script and slides:
+            # Matched now, while an import has only the PowerPoint's own slides:
+            # presenter slides the wizard adds next never take the talk.
+            script_ranges = await _script_ranges(presentation, slides, script[1])
         narration["guidance"] = {
             "text": text,
             "material": material,
@@ -2221,6 +2237,7 @@ async def save_presentation_speaker_guidance(
             "pending_slide_ids": (
                 previous["pending_slide_ids"] if previous else list(source_notes)
             ),
+            **({"script_ranges": script_ranges} if script_ranges else {}),
         }
     presentation.narration = narration or None
     await sql_session.commit()
@@ -3569,7 +3586,8 @@ def _speaker_note_ui_text(slide: SlideModel) -> str:
     """Imported slides keep their copy only in ``ui``; others need no override."""
     if slide.html_content or slide.content:
         return ""
-    return slide_ui_text(slide.ui)
+    # An imported PowerPoint marks all of its text decorative.
+    return slide_ui_text(slide.ui, include_decorative=True)
 
 
 def _speaker_note_slide_title(slide: SlideModel) -> str:
@@ -3626,6 +3644,50 @@ def _mark_guidance_notes_written(
         }
 
 
+async def _script_ranges(
+    presentation: PresentationModel, slides: Sequence[SlideModel], script: Script
+) -> dict[str, list[int]]:
+    """The `[start, end)` sentences of the script each slide says, by slide ID.
+
+    An imported deck with one slide per part of the script is matched by
+    position; any other deck by content, with one AI call.
+    """
+    if presentation.source == PRESENTATION_SOURCE_PPTX and len(slides) == len(
+        script.parts
+    ):
+        positions = positional_ranges(script)
+    else:
+        positions = await align_speaker_script(
+            _speaker_note_deck_context(slides), script
+        )
+    return {str(slides[position].id): span for position, span in positions.items()}
+
+
+async def _slide_script_ranges(
+    presentation: PresentationModel, slides: Sequence[SlideModel], script: Script
+) -> dict[int, list[int]]:
+    """The script sentences each slide position says.
+
+    Kept by slide ID, so slides added later have none and a deleted slide's
+    talk is not spoken. Built when none of the deck's slides are in it yet
+    (guidance saved before a generated deck existed, or a rebuilt deck).
+    """
+    guidance = stored_guidance(presentation)
+    ids = [str(slide.id) for slide in slides]
+    ranges = guidance.get("script_ranges") or {}
+    if not any(slide_id in ranges for slide_id in ids):
+        ranges = await _script_ranges(presentation, slides, script)
+        presentation.narration = {
+            **presentation.narration,
+            "guidance": {**guidance, "script_ranges": ranges},
+        }
+    return {
+        position: ranges[slide_id]
+        for position, slide_id in enumerate(ids)
+        if slide_id in ranges
+    }
+
+
 async def _apply_speaker_notes(
     slides: Sequence[SlideModel],
     presentation: PresentationModel,
@@ -3658,8 +3720,10 @@ async def _apply_speaker_notes(
     if not pending:
         return []
     pending_set = set(pending)
+    deck = _speaker_note_deck_context(slides)
     guidance_options = {}
     if stored:
+        found = find_script(stored["material"])
         guidance_options["guidance"] = SpeakerGuidance(
             text=stored["text"],
             material=stored["material"],
@@ -3668,9 +3732,14 @@ async def _apply_speaker_notes(
                 for index, slide in enumerate(slides)
                 if str(slide.id) in source_notes
             },
+            script_ranges=(
+                await _slide_script_ranges(presentation, slides, found[1])
+                if found
+                else None
+            ),
         )
     notes = await generate_speaker_notes(
-        slides=_speaker_note_deck_context(slides),
+        slides=deck,
         deck_title=deck_title,
         language=presentation.language,
         tone=presentation.tone,

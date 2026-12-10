@@ -32,7 +32,7 @@
     "guidance": {
       "title": "Speaker notes guidance",
       "optional": "Optional",
-      "hint": "Add talking points or attach reference files. Both are used only for the speaker notes.",
+      "hint": "Add talking points or attach reference files. Both are used only for the speaker notes. A file split by slide (“SLIDE 1: Title”, then what to say) is used as your script, slide by slide.",
       "placeholder": "For example, explain why the timeline changed and highlight the figures in the briefing.",
       "attach": "Attach reference files",
       "summary": "Notes guidance",

@@ -288,3 +288,59 @@ def test_guided_import_uses_original_notes_and_retries_only_unfinished_slides(tm
     client.post(f"/api/v1/ppt/presentation/{copy['id']}/speaker-notes", json={"regenerate": True})
     assert calls[-1]["guidance"].source_notes == {1: "Existing closing note."}
     assert client.put(guidance_url, json={}).json() is None
+
+
+def test_a_script_for_an_imported_deck_is_mapped_when_saved_and_kept(tmp_path, monkeypatch):
+    client, presentation_id = _build_client(tmp_path, source="pptx")
+    root = f"/api/v1/ppt/presentation/{presentation_id}"
+    guidance_url = f"{root}/narration/guidance"
+    monkeypatch.setattr(presentation_endpoint.TEMP_FILE_SERVICE, "base_dir", str(tmp_path))
+    talk = tmp_path / "talk.txt"
+    talk.write_text(
+        "SLIDE 1: Revenue\nARR grew, ehm, 34%.\nSLIDE 2: Next steps\nWe hire eight engineers.\n",
+        encoding="utf-8",
+    )
+    request = {"text": "", "file_paths": [str(talk)], "file_names": ["talk.txt"]}
+    calls, alignments = [], []
+
+    async def fake_notes(**kwargs):
+        calls.append(kwargs)
+        return {0: f"Spoken {len(calls)}."}
+
+    async def align(deck, script):
+        alignments.append(([slide["title"] for slide in deck], len(script.parts)))
+        return {0: [0, 2], 1: [2, 3]}
+
+    monkeypatch.setattr(presentation_endpoint, "generate_speaker_notes", fake_notes)
+    monkeypatch.setattr(presentation_endpoint, "align_speaker_script", align)
+
+    def script_ranges(presentation_root):
+        client.post(f"{presentation_root}/speaker-notes", json={"regenerate": True})
+        return calls[-1]["guidance"].script_ranges
+
+    # One part per slide of the PowerPoint: matched by position, no AI call.
+    assert client.put(guidance_url, json=request).status_code == 200
+    assert script_ranges(root) == {0: [0, 1], 1: [1, 2]}
+    assert "script_ranges" not in client.get(root).text
+
+    # New wording keeps the mapping; so does a copy of the deck.
+    assert client.put(guidance_url, json={**request, "text": "Slow down."}).status_code == 200
+    assert script_ranges(root) == {0: [0, 1], 1: [1, 2]}
+    copy = client.post(f"{root}/duplicate").json()
+    assert script_ranges(f"/api/v1/ppt/presentation/{copy['id']}") == {0: [0, 1], 1: [1, 2]}
+    assert alignments == []
+
+    # A script written for another version of the deck is matched by content when
+    # saved, before the wizard adds presenter slides, and only then.
+    longer = tmp_path / "longer.txt"
+    longer.write_text(
+        "Slide 1: Revenue\nARR grew.\nSlide 2: Churn\nChurn fell.\nSlide 3: Next\nWe hire.\n",
+        encoding="utf-8",
+    )
+    assert client.put(
+        guidance_url, json={"text": "", "file_paths": [str(longer)], "file_names": ["talk.txt"]}
+    ).status_code == 200
+    assert alignments == [(["Revenue", "Next steps"], 3)]
+    assert script_ranges(root) == {0: [0, 2], 1: [2, 3]}
+    assert script_ranges(root) == {0: [0, 2], 1: [2, 3]}
+    assert len(alignments) == 1

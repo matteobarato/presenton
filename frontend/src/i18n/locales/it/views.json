@@ -32,7 +32,7 @@
     "guidance": {
       "title": "Indicazioni per le note del relatore",
       "optional": "Facoltativo",
-      "hint": "Aggiungi punti da trattare o allega documenti di riferimento. Verranno usati solo per le note del relatore.",
+      "hint": "Aggiungi punti da trattare o allega documenti di riferimento. Verranno usati solo per le note del relatore. Un file diviso per slide (“SLIDE 1: Titolo”, poi cosa dire) diventa il tuo copione, slide per slide.",
       "placeholder": "Per esempio, spiega perché sono cambiate le scadenze e metti in risalto i dati del briefing.",
       "attach": "Allega documenti di riferimento",
       "summary": "Indicazioni per le note",

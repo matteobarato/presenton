@@ -78,3 +78,7 @@ def copy_guidance_slide_ids(
     guidance["pending_slide_ids"] = [
         ids[key] for key in guidance["pending_slide_ids"] if key in ids
     ]
+    if "script_ranges" in guidance:
+        guidance["script_ranges"] = {
+            ids[key]: span for key, span in guidance["script_ranges"].items() if key in ids
+        }
