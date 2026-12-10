@@ -1,3 +1,4 @@
+from dataclasses import replace
 import os
 
 from utils.hyperframes_composition import (
@@ -77,6 +78,39 @@ def test_timeline_script_reports_the_chart_renderer_message():
     html = build_composition_html([_slide()], width=1280, height=720)
     assert "c.message" in html
     assert "c.error" not in html
+
+
+def test_composition_declares_each_slide_font_face_once():
+    # HyperFrames embeds every @font-face it finds as a base64 font; one copy per slide made a
+    # 38-slide deck 222 MB and the capture page timed out before it finished loading.
+    faces = (
+        '@font-face{font-family:"calibri";src:url("assets/c.ttf");font-style:normal;font-weight:400}'
+        '@font-face{font-family:Arial;src:url("assets/a.ttf");font-style:normal;font-weight:400}'
+    )
+    slides = [
+        replace(_slide(index), html=f'<style>{faces}</style><style>.math{{color:red}}</style><p>Slide {index}</p>')
+        for index in range(3)
+    ]
+    html = build_composition_html(slides, width=1280, height=720)
+    assert html.count('src:url("assets/c.ttf")') == 1
+    assert html.count('src:url("assets/a.ttf")') == 1
+    head, body = html.split("</head>", 1)
+    assert 'assets/c.ttf' in head and 'assets/c.ttf' not in body
+    # The rest of each slide's styles stay with the slide.
+    assert body.count(".math{color:red}") == 3
+
+
+def test_composition_keeps_the_last_of_conflicting_font_faces():
+    first = '@font-face{font-family:X;src:url("assets/one.ttf")}'
+    second = '@font-face{font-family:X;src:url("assets/two.ttf")}'
+    slides = [
+        replace(_slide(0), html=f"<style>{first}</style>"),
+        replace(_slide(1), html=f"<style>{second}</style>"),
+        replace(_slide(2), html=f"<style>{first}</style>"),
+    ]
+    head = build_composition_html(slides, width=1280, height=720).split("</head>", 1)[0]
+    # As in the original page, the rule declared last wins.
+    assert head.index("two.ttf") < head.index("one.ttf")
 
 
 def test_localize_assets_copies_local_files_and_keeps_remote_ones(tmp_path):

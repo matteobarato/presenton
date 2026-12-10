@@ -312,6 +312,30 @@ def _seconds(value: float) -> str:
     return f"{value:.4f}".rstrip("0").rstrip(".") or "0"
 
 
+_STYLE_BLOCK = re.compile(r"(<style[^>]*>)(.*?)(</style>)", re.DOTALL | re.IGNORECASE)
+_FONT_FACE_RULE = re.compile(r"@font-face\s*\{[^{}]*\}", re.IGNORECASE)
+
+
+def _hoist_font_faces(fragments: Sequence[str]) -> tuple[list[str], str]:
+    """Take the `@font-face` rules out of each slide's styles, once each, for the page head.
+
+    Every slide fragment declares its fonts, and HyperFrames embeds each declared face as a
+    base64 font, so per-slide copies multiplied the page by the slide count (222 MB for 38
+    slides) and it could not load in time. Faces are page-wide anyway; when two rules differ
+    for the same face, the one declared last still wins.
+    """
+    faces: dict[str, None] = {}
+
+    def strip(match: re.Match[str]) -> str:
+        for rule in _FONT_FACE_RULE.findall(match.group(2)):
+            faces.pop(rule, None)
+            faces[rule] = None
+        return match.group(1) + _FONT_FACE_RULE.sub("", match.group(2)) + match.group(3)
+
+    stripped = [_STYLE_BLOCK.sub(strip, fragment) for fragment in fragments]
+    return stripped, "".join(faces)
+
+
 def build_composition_html(
     slides: Sequence[CompositionSlide],
     *,
@@ -328,19 +352,21 @@ def build_composition_html(
         ("transparent", "transparent") if transparent else ("#000", "#fff")
     )
     scale = width / SLIDE_WIDTH
+    fragments, font_faces = _hoist_font_faces([slide.html for slide in slides])
     sections = "".join(
         f'<section id="s{slide.slide_index}" class="clip" '
         f'data-start="{_seconds(slide.start_seconds)}" '
         f'data-duration="{_seconds(slide.duration_seconds)}" data-track-index="0">'
-        f'<div class="hf-slide">{scope_slide_targets(slide.html, slide.slide_index)}</div>'
+        f'<div class="hf-slide">{scope_slide_targets(fragment, slide.slide_index)}</div>'
         "</section>"
-        for slide in slides
+        for slide, fragment in zip(slides, fragments)
     )
     return (
         "<!doctype html>\n"
         '<html lang="en"><head><meta charset="UTF-8">'
         f'<meta name="viewport" content="width={width}, height={height}">'
         '<script src="vendor/gsap.min.js"></script>'
+        f"<style>{font_faces}</style>"
         "<style>"
         f"html,body{{margin:0;background:{page_background}}}"
         "body{font-family:Arial,Helvetica,sans-serif}"
