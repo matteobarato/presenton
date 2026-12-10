@@ -134,6 +134,10 @@
   },
   "export": {
     "format": "Formato di esportazione",
+    "status": {
+      "ready": "Già esportato",
+      "generating": "Generazione in corso"
+    },
     "formats": {
       "pptx": {
         "name": "PowerPoint",

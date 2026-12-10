@@ -10,6 +10,7 @@ import ExportOptions from '@/components/editor/export/ExportOptions.vue'
 
 const m = vi.hoisted(() => ({
   exportPresentation: vi.fn(),
+  listExportTasks: vi.fn(),
   startVideoExport: vi.fn(),
   startSlideVideoPreview: vi.fn(),
   getVideoExport: vi.fn(),
@@ -21,6 +22,7 @@ const m = vi.hoisted(() => ({
 vi.mock('@/api/exports', async (orig) => ({
   ...(await orig<typeof import('@/api/exports')>()),
   exportPresentation: m.exportPresentation,
+  listExportTasks: m.listExportTasks,
   startVideoExport: m.startVideoExport,
   startSlideVideoPreview: m.startSlideVideoPreview,
   getVideoExport: m.getVideoExport,
@@ -48,6 +50,7 @@ beforeEach(() => {
   m.getAnimations.mockResolvedValue({ slides: [] })
   m.listTtsLanguages.mockResolvedValue([{ code: 'it', name: 'Italian' }])
   m.getVideoExport.mockResolvedValue(null)
+  m.listExportTasks.mockResolvedValue([])
   localStorage.clear()
   sessionStorage.clear()
   document.body.innerHTML = ''
@@ -205,17 +208,18 @@ describe('ExportOptions video', () => {
 })
 
 describe('ExportOptions formats', () => {
-  it('starts on PowerPoint and switches the visible panel by format', async () => {
+  it('lists video first, starts on it and switches the visible panel by format', async () => {
     const w = mountTab()
     await flushPromises()
     const visible = (id: string) => (w.get(`[data-testid="${id}"]`).element.parentElement as HTMLElement).style.display !== 'none'
-    expect(w.get('[data-testid="format-pptx"]').attributes('aria-checked')).toBe('true')
-    expect(visible('export-pptx')).toBe(true)
-    expect(visible('export-mp4')).toBe(false)
-    await w.get('[data-testid="format-mp4"]').trigger('click')
+    expect(w.findAll('[role="radio"]').map((b) => b.attributes('data-testid'))).toEqual(['format-mp4', 'format-pptx', 'format-pdf'])
     expect(w.get('[data-testid="format-mp4"]').attributes('aria-checked')).toBe('true')
     expect(visible('export-mp4')).toBe(true)
     expect(visible('export-pptx')).toBe(false)
+    await w.get('[data-testid="format-pptx"]').trigger('click')
+    expect(w.get('[data-testid="format-pptx"]').attributes('aria-checked')).toBe('true')
+    expect(visible('export-pptx')).toBe(true)
+    expect(visible('export-mp4')).toBe(false)
   })
 })
 
@@ -263,5 +267,73 @@ describe('ExportOptions animation summary', () => {
     await flushPromises()
     expect(failed.find('[data-testid="mp4-animations"]').exists()).toBe(false)
     expect(failed.find('[data-testid="mp4-start"]').exists()).toBe(true)
+  })
+})
+
+describe('ExportOptions format status', () => {
+  const job = (type: string, status: string, presentation_id = ID) =>
+    ({ id: `${type}-${status}`, type, status, data: { presentation_id } })
+  const badge = (w: ReturnType<typeof mountTab>, format: string) =>
+    w.find(`[data-testid="format-${format}"] [data-testid="format-status"]`)
+
+  it('marks the formats this deck already has, or is generating', async () => {
+    m.listExportTasks.mockResolvedValue([
+      job('presentation.export.pptx', 'completed'),
+      job('presentation.export.pdf', 'pending'),
+      job('presentation.video', 'completed', 'other'),
+    ])
+    const w = mountTab()
+    await flushPromises()
+    expect(badge(w, 'pptx').attributes('data-status')).toBe('ready')
+    expect(badge(w, 'pdf').attributes('data-status')).toBe('generating')
+    expect(badge(w, 'mp4').exists()).toBe(false)
+  })
+
+  it('ignores failed exports and other decks', async () => {
+    m.listExportTasks.mockResolvedValue([
+      job('presentation.export.pptx', 'error'),
+      job('presentation.export.pdf', 'completed', 'other'),
+    ])
+    const w = mountTab()
+    await flushPromises()
+    expect(badge(w, 'pptx').exists()).toBe(false)
+    expect(badge(w, 'pdf').exists()).toBe(false)
+  })
+
+  it('spins while exporting, then shows the check', async () => {
+    let resolve!: (v: { path: string }) => void
+    m.exportPresentation.mockReturnValue(new Promise((r) => (resolve = r)))
+    const w = mountTab()
+    await flushPromises()
+    await w.get('[data-testid="export-pptx-button"]').trigger('click')
+    expect(badge(w, 'pptx').attributes('data-status')).toBe('generating')
+    m.listExportTasks.mockResolvedValue([job('presentation.export.pptx', 'completed')])
+    resolve({ path: '/app_data/exports/deck.pptx' })
+    await flushPromises()
+    expect(badge(w, 'pptx').attributes('data-status')).toBe('ready')
+  })
+
+  it('marks a stored video, and spins while a new one renders but not for a slide preview', async () => {
+    useEditorStore().select('s1')
+    m.getVideoExport.mockResolvedValue(video)
+    m.startSlideVideoPreview.mockResolvedValue({ id: 't1', status: 'pending' })
+    m.startVideoExport.mockResolvedValue({ id: 't2', status: 'pending' })
+    m.getTask.mockImplementation(async (id: string) => ({
+      id, status: 'pending', data: {}, type: id === 't1' ? 'presentation.video.preview' : 'presentation.video',
+    }))
+    const w = mountTab({ ...presentation, slides: [{ id: 's1', index: 0 }] } as Presentation)
+    await flushPromises()
+    expect(badge(w, 'mp4').attributes('data-status')).toBe('ready')
+    await w.get('[data-testid="mp4-preview"]').trigger('click')
+    await flushPromises()
+    expect(badge(w, 'mp4').attributes('data-status')).toBe('ready')
+    w.unmount()
+
+    sessionStorage.clear()
+    const again = mountTab()
+    await flushPromises()
+    await again.get('[data-testid="mp4-start"]').trigger('click')
+    await flushPromises()
+    expect(badge(again, 'mp4').attributes('data-status')).toBe('generating')
   })
 })

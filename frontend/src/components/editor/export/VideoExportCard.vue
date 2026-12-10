@@ -26,6 +26,7 @@ import { useEditorStore } from '@/stores/editor'
 import VideoExportOptions from './VideoExportOptions.vue'
 
 const props = defineProps<{ presentationId: string; presentation: Presentation }>()
+const emit = defineEmits<{ (e: 'state', value: { ready: boolean; generating: boolean }): void }>()
 
 const { language: ttsLanguage } = useTtsLanguage(
   toRef(() => props.presentationId),
@@ -140,6 +141,19 @@ const { task, status, error, start, clear } = useAsyncTask(taskId, {
 })
 
 const progress = computed(() => readVideoExportProgress(task.value))
+
+// What the format picker shows. A one-slide preview is not an export of the deck.
+const requestedFull = ref(false)
+const generating = computed(() => {
+  if (starting.value) return requestedFull.value
+  if (status.value !== 'pending') return false
+  return task.value ? task.value.type !== 'presentation.video.preview' : requestedFull.value
+})
+watch(
+  () => [Boolean(video.value), generating.value] as const,
+  ([ready, busy]) => emit('state', { ready, generating: busy }),
+  { immediate: true },
+)
 const progressMessage = computed(() => {
   const { phase, percent } = progress.value
   if (percent === null) return task.value?.message || t('editor.export.video.queued')
@@ -147,6 +161,7 @@ const progressMessage = computed(() => {
 })
 
 async function run(slideId?: string) {
+  requestedFull.value = !slideId
   starting.value = true
   startError.value = null
   try {
