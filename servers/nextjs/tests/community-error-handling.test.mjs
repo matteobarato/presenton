@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-community-errors-")
+    path.join(tmpdir(), "simposio-community-errors-")
   );
   const entryFile = path.join(temporaryDirectory, "entry.ts");
   const outputFile = path.join(temporaryDirectory, "bundle.mjs");
@@ -92,7 +92,7 @@ test("Community requests turn browser network failures into actionable errors", 
       communityErrors.CommunityPresentationApi.list(),
       (error) => {
         assert.ok(error instanceof communityErrors.ApiResponseError);
-        assert.match(error.message, /Could not reach the Presenton server/);
+        assert.match(error.message, /Could not reach the Simposio server/);
         assert.equal(error.code, "community_backend_unreachable");
         assert.equal(error.retryable, true);
         return true;

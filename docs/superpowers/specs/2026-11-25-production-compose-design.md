@@ -31,7 +31,7 @@ exports and video slides, so it stays for now as a hidden renderer.
 
 | Service | Contents | Published |
 |---|---|---|
-| `proxy` | nginx | `${PRESENTON_HTTP_HOST_PORT:-5001}:80` |
+| `proxy` | nginx | `${SIMPOSIO_HTTP_HOST_PORT:-5001}:80` |
 | `frontend` | built Vue `dist` served statically, SPA fallback | no |
 | `api` | FastAPI, MCP, Chromium, export and video tooling. No Next.js server, no nginx; only the static files in `servers/nextjs/public` | no |
 | `renderer` | current Next.js standalone build | no |
@@ -82,7 +82,7 @@ export and asset resolution read `/vendor/...` files from disk.
 - `renderer` also needs what `start.js` and the `Dockerfile` provide today:
   `FAST_API_INTERNAL_URL=http://api:8000`, `HOSTNAME=0.0.0.0`,
   `APP_DATA_DIRECTORY=/app_data`, `USER_CONFIG_PATH=/app_data/userConfig.json`,
-  `TEMP_DIRECTORY=/tmp/presenton`, `PRESENTON_APP_ROOT=/app`, `NODE_ENV=production`.
+  `TEMP_DIRECTORY=/tmp/simposio`, `SIMPOSIO_APP_ROOT=/app`, `NODE_ENV=production`.
 - The `renderer` image copies the same Next.js build outputs the current
   `Dockerfile` does (standalone, `public`, `.next-build/static`).
 

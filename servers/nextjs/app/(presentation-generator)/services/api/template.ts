@@ -160,15 +160,15 @@ class TemplateService {
 
     static async getTemplateSummaries(
         isDefault?: boolean,
-        options: { presentonCloudOnly?: boolean } = {},
+        options: { simposioCloudOnly?: boolean } = {},
     ): Promise<TemplateListResponse> {
         try {
             const params = new URLSearchParams({ page_size: "100" });
             if (typeof isDefault === "boolean") {
                 params.set("default", String(isDefault));
             }
-            if (options.presentonCloudOnly) {
-                params.set("presenton_cloud_only", "true");
+            if (options.simposioCloudOnly) {
+                params.set("simposio_cloud_only", "true");
             }
             const response = await fetch(getApiUrl(`/api/v1/ppt/template/all?${params.toString()}`));
             return await ApiResponseHandler.handleResponse(response, "Failed to get Templates summaries");

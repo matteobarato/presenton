@@ -8,15 +8,15 @@ ARG CHROMIUM_SNAPSHOT=20260625T180000Z
 
 # LiteParse (Node + @llamaindex/liteparse) for document extraction; OCR via Tesseract.
 ENV APP_DATA_DIRECTORY=/app_data \
-    TEMP_DIRECTORY=/tmp/presenton \
+    TEMP_DIRECTORY=/tmp/simposio \
     UV_SYSTEM_PYTHON=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PATH="/root/.local/bin:${PATH}" \
     EXPORT_PACKAGE_ROOT=/app/presentation-export \
-    PRESENTON_APP_ROOT=/app \
+    SIMPOSIO_APP_ROOT=/app \
     HF_HOME=/root/.cache/huggingface \
-    PRESENTON_FASTEMBED_ICON_CACHE_DIR=/root/.cache/presenton/fastembed-icons \
+    SIMPOSIO_FASTEMBED_ICON_CACHE_DIR=/root/.cache/simposio/fastembed-icons \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
     HYPERFRAMES_BROWSER_PATH=/usr/bin/chromium \
     HYPERFRAMES_RUNNER_PATH=/opt/video-render-hyperframes/render.mjs
@@ -67,12 +67,12 @@ COPY video-render-hyperframes/render.mjs /opt/video-render-hyperframes/render.mj
 
 COPY scripts/sync-presentation-export.cjs /app/scripts/sync-presentation-export.cjs
 COPY scripts/run-presentation-export.mjs /app/scripts/run-presentation-export.mjs
-COPY scripts/presenton-terminal-banner.mjs /app/scripts/presenton-terminal-banner.mjs
+COPY scripts/simposio-terminal-banner.mjs /app/scripts/simposio-terminal-banner.mjs
 COPY scripts/user-config-env.cjs /app/scripts/user-config-env.cjs
 RUN rm -rf /app/presentation-export \
     && node /app/scripts/sync-presentation-export.cjs --force \
     && test -f /app/presentation-export/runner.mjs \
-    && test -f /app/presentation-export/node_modules/@presenton/export-core/dist/index.js
+    && test -f /app/presentation-export/node_modules/@simposio/export-core/dist/index.js
 
 # Bind mount `.:/app` hides any .venv under servers/fastapi at runtime — install deps into
 # system site-packages (same interpreter `start.js` uses as `python`).

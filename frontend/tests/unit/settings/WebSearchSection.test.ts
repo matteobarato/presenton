@@ -203,9 +203,9 @@ describe('WebSearchSection', () => {
     expect(w.emitted('set')).toEqual([['WEB_SEARCH_PROVIDER', 'searxng']])
   })
 
-  it('shows only the managed notice for Presenton Cloud', () => {
-    const w = mountSection({ LLM: 'presenton', WEB_GROUNDING: true, WEB_SEARCH_PROVIDER: 'tavily' })
-    expect(w.text()).toContain('Managed by Presenton Cloud')
+  it('shows only the managed notice for Simposio Cloud', () => {
+    const w = mountSection({ LLM: 'simposio', WEB_GROUNDING: true, WEB_SEARCH_PROVIDER: 'tavily' })
+    expect(w.text()).toContain('Managed by Simposio Cloud')
     expect(w.find('[role="switch"]').exists()).toBe(false)
     expect(w.find('button[role="combobox"]').exists()).toBe(false)
     expect(w.find('input').exists()).toBe(false)

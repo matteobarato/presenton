@@ -101,7 +101,7 @@ const SettingsPage = () => {
   }, [selectedProvider, llmConfig.DISABLE_IMAGE_GENERATION, llmConfig.WEB_GROUNDING]);
 
   const ensureSelectedStockProviderReady = async (): Promise<boolean> => {
-    if (llmConfig.LLM === "presenton" || llmConfig.DISABLE_IMAGE_GENERATION) {
+    if (llmConfig.LLM === "simposio" || llmConfig.DISABLE_IMAGE_GENERATION) {
       return true;
     }
 
@@ -147,10 +147,10 @@ const SettingsPage = () => {
       return false;
     }
   };
-  const checkPresentonAuthStatus = async () => {
+  const checkSimposioAuthStatus = async () => {
     try {
       const response = await fetch(
-        getApiUrl("/api/v1/auth/presenton/status"),
+        getApiUrl("/api/v1/auth/simposio/status"),
         {
           credentials: "include",
           cache: "no-store",
@@ -175,12 +175,12 @@ const SettingsPage = () => {
         return;
       }
     }
-    if (llmConfig.LLM === "presenton") {
-      const isConnected = await checkPresentonAuthStatus();
+    if (llmConfig.LLM === "simposio") {
+      const isConnected = await checkSimposioAuthStatus();
       if (!isConnected) {
         notify.warning(
-          "Connect Presenton first",
-          "Sign in to Presenton Cloud before selecting it as the text provider."
+          "Connect Simposio first",
+          "Sign in to Simposio Cloud before selecting it as the text provider."
         );
         setSelectedProvider("text-provider");
         return;
@@ -267,7 +267,7 @@ const SettingsPage = () => {
   const textProviderLabel =
     LLM_PROVIDERS[textProviderKey]?.label || textProviderKey || "No text provider";
   const selectedTextModel =
-    textProviderKey === "presenton"
+    textProviderKey === "simposio"
       ? ""
       : textProviderKey === "openai"
       ? llmConfig.OPENAI_MODEL
@@ -306,7 +306,7 @@ const SettingsPage = () => {
     ? `${textProviderLabel} (${selectedTextModel})`
     : textProviderLabel;
 
-  const imageSummary = textProviderKey === "presenton"
+  const imageSummary = textProviderKey === "simposio"
     ? "Cloud images"
     : llmConfig.DISABLE_IMAGE_GENERATION
       ? "Image generation disabled"
@@ -315,7 +315,7 @@ const SettingsPage = () => {
         llmConfig.IMAGE_PROVIDER
         : "No image provider";
   const webSearchProviderKey = (llmConfig.WEB_SEARCH_PROVIDER || "").toLowerCase();
-  const webSearchSummary = textProviderKey === "presenton"
+  const webSearchSummary = textProviderKey === "simposio"
     ? "Cloud web search"
     : llmConfig.WEB_GROUNDING
       ? `Web: ${WEB_SEARCH_PROVIDERS[webSearchProviderKey]?.label || "No provider"}`
@@ -323,7 +323,7 @@ const SettingsPage = () => {
 
   useEffect(() => {
     if (
-      llmConfig.LLM === "presenton" &&
+      llmConfig.LLM === "simposio" &&
       (selectedProvider === "image-provider" || selectedProvider === "web-search-provider")
     ) {
       setSelectedProvider("text-provider");
@@ -420,7 +420,7 @@ const SettingsPage = () => {
         <SettingSideBar
           selectedProvider={selectedProvider}
           setSelectedProvider={selectSettingsSection}
-          presentonSelected={llmConfig.LLM === "presenton"}
+          simposioSelected={llmConfig.LLM === "simposio"}
         />
         <div className="custom_scrollbar min-h-0 w-full flex-1 overflow-y-auto pb-36 pr-5">
           <div className="sticky right-0 top-0 z-40 mb-4 bg-white/90 py-[28px] backdrop-blur">
@@ -441,7 +441,7 @@ const SettingsPage = () => {
             >
               <p className="text-sm font-semibold">Choose a text provider to continue</p>
               <p className="mt-1 text-xs leading-5">
-                Presenton Cloud is disconnected. Select any text provider below and save the configuration before opening another page.
+                Simposio Cloud is disconnected. Select any text provider below and save the configuration before opening another page.
               </p>
             </div>
           )}
@@ -450,8 +450,8 @@ const SettingsPage = () => {
             onInputChange={handleTextProviderInputChange}
             llmConfig={llmConfig}
           />}
-          {selectedProvider === 'image-provider' && llmConfig.LLM !== "presenton" && <ImageProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />}
-          {selectedProvider === 'web-search-provider' && llmConfig.LLM !== "presenton" && <WebSearchProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />}
+          {selectedProvider === 'image-provider' && llmConfig.LLM !== "simposio" && <ImageProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />}
+          {selectedProvider === 'web-search-provider' && llmConfig.LLM !== "simposio" && <WebSearchProvider llmConfig={llmConfig} setLlmConfig={setLlmConfig} />}
           {selectedProvider === 'privacy' && <PrivacySettings />}
           {selectedProvider === "admin" && <AdminPanel embedded />}
           {selectedProvider === "session" && (

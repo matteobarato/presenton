@@ -1,6 +1,6 @@
 """Deterministic avatar-slot contract for AI-drafted presenter layouts.
 
-Mirrors `.claude/skills/slideshows-templates/references/avatar-placeholder.md`.
+Mirrors `.claude/skills/simposio-templates/references/avatar-placeholder.md`.
 Every issue is a hard failure here: the layout is fixed or dropped before it is rendered.
 """
 

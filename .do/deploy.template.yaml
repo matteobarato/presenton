@@ -1,12 +1,12 @@
 spec:
-  name: presenton
+  name: simposio
   region: nyc
   services:
-    - name: presenton
+    - name: simposio
       image:
         registry_type: GHCR
         registry: ghcr.io
-        repository: presenton/presenton
+        repository: simposio/simposio
         tag: latest
       http_port: 80
       instance_count: 1

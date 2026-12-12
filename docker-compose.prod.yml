@@ -1,16 +1,16 @@
 # Production: Vue frontend behind its own nginx. Next.js only runs as a hidden
 # renderer for export, video and templates.
 #   docker compose -f docker-compose.prod.yml up -d --build
-name: presenton-prod
+name: simposio-prod
 
 # Shared by `api` and `renderer`.
 x-app-env: &app-env
-  PRESENTON_HOST_HTTP_PORT: "${PRESENTON_HOST_HTTP_PORT:-5001}"
-  PRESENTON_PUBLIC_URL: "${PRESENTON_PUBLIC_URL:-}"
+  SIMPOSIO_HOST_HTTP_PORT: "${SIMPOSIO_HOST_HTTP_PORT:-5001}"
+  SIMPOSIO_PUBLIC_URL: "${SIMPOSIO_PUBLIC_URL:-}"
   MIGRATE_DATABASE_ON_STARTUP: "true"
   CAN_CHANGE_KEYS: "${CAN_CHANGE_KEYS:-}"
   PRESENTATION_GENERATION_MODE: "${PRESENTATION_GENERATION_MODE:-both}"
-  PRESENTON_COMMUNITY_ENABLED: "${PRESENTON_COMMUNITY_ENABLED:-true}"
+  SIMPOSIO_COMMUNITY_ENABLED: "${SIMPOSIO_COMMUNITY_ENABLED:-true}"
   LLM: "${LLM:-}"
   LLM_RATE_LIMIT_MAX_ATTEMPTS: "${LLM_RATE_LIMIT_MAX_ATTEMPTS:-}"
   OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
@@ -149,11 +149,11 @@ services:
     image: nginx:1.28-alpine
     restart: unless-stopped
     ports:
-      - "${PRESENTON_HTTP_HOST_PORT}:80"
+      - "${SIMPOSIO_HTTP_HOST_PORT}:80"
     volumes:
       - ./docker/prod/proxy.nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./docker/prod/proxy.locations.conf:/etc/nginx/presenton/locations.conf:ro
-      - ${PRESENTON_APP_DATA_PATH:-./app_data}:/app_data:ro
+      - ./docker/prod/proxy.locations.conf:/etc/nginx/simposio/locations.conf:ro
+      - ${SIMPOSIO_APP_DATA_PATH:-./app_data}:/app_data:ro
     depends_on:
       - api
       - renderer
@@ -166,7 +166,7 @@ services:
     restart: unless-stopped
 
   api:
-    platform: ${PRESENTON_DOCKER_PLATFORM:-linux/amd64}
+    platform: ${SIMPOSIO_DOCKER_PLATFORM:-linux/amd64}
     build:
       context: .
       dockerfile: docker/prod/api.Dockerfile
@@ -177,7 +177,7 @@ services:
       NEXT_PUBLIC_URL: http://proxy:8080
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
     volumes:
-      - ${PRESENTON_APP_DATA_PATH:-./app_data}:/app_data
+      - ${SIMPOSIO_APP_DATA_PATH:-./app_data}:/app_data
       - ./secrets:/secrets
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/auth/status"]
@@ -196,9 +196,9 @@ services:
       FAST_API_INTERNAL_URL: http://api:8000
       APP_DATA_DIRECTORY: /app_data
       USER_CONFIG_PATH: /app_data/userConfig.json
-      TEMP_DIRECTORY: /tmp/presenton
+      TEMP_DIRECTORY: /tmp/simposio
     volumes:
-      - ${PRESENTON_APP_DATA_PATH:-./app_data}:/app_data
+      - ${SIMPOSIO_APP_DATA_PATH:-./app_data}:/app_data
     depends_on:
       api:
         condition: service_healthy

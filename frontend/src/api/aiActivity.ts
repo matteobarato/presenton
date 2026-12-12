@@ -49,7 +49,7 @@ let database: Promise<IDBDatabase> | undefined
 
 function openDatabase(): Promise<IDBDatabase> {
   database ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('presenton-ai-activity', 1)
+    const request = indexedDB.open('simposio-ai-activity', 1)
     request.onupgradeneeded = () => {
       const store = request.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true })
       store.createIndex('scope', 'scope')

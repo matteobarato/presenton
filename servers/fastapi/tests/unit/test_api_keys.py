@@ -12,13 +12,13 @@ from utils.datetime_utils import get_current_utc_datetime
 def test_api_key_format_and_parser_rejects_legacy_formats():
     token = api_keys.build_api_key("0123456789abcdef", "s" * 40)
 
-    assert token.startswith("sk-presenton-")
+    assert token.startswith("sk-simposio-")
     assert api_keys.parse_api_key(token) == (
         "0123456789abcdef",
         "s" * 40,
     )
-    assert api_keys.parse_api_key("sk-presenton-old") is None
-    assert api_keys.parse_api_key("sk-presenton-mcp-0123456789abcdef." + "s" * 40) is None
+    assert api_keys.parse_api_key("sk-simposio-old") is None
+    assert api_keys.parse_api_key("sk-simposio-mcp-0123456789abcdef." + "s" * 40) is None
 
 
 def test_api_key_can_be_securely_revealed_by_admin(monkeypatch):

@@ -183,7 +183,7 @@ describe('CreateDeckView', () => {
   })
 
   it('a pipeline interrupted by a reload resumes in the wizard', async () => {
-    sessionStorage.setItem('slideshows.pipeline.p1', JSON.stringify({ phase: 'voice', startedAt: 1, confirmed: false }))
+    sessionStorage.setItem('simposio.pipeline.p1', JSON.stringify({ phase: 'voice', startedAt: 1, confirmed: false }))
     const { wrapper } = await mountView('/p/p1/create/avatar')
     expect(wrapper.get('[data-testid="pipeline-voice"]').attributes('data-state')).toBe('failed')
     expect(wrapper.get('[data-testid="pipeline-voice"]').text()).toContain('Interrupted, retry to continue')

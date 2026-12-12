@@ -44,7 +44,7 @@ Usare un checkout con le dipendenze di frontend, FastAPI e HyperFrames installat
 cd frontend
 npm run test:golden
 npm exec -- vitest run tests/unit/render tests/unit/editor/useSlideMutations.test.ts tests/unit/create/ExportStep.test.ts
-npm exec -- vite build --outDir /tmp/presenton-parity-frontend
+npm exec -- vite build --outDir /tmp/simposio-parity-frontend
 ```
 
 ```bash
@@ -54,7 +54,7 @@ cd servers/fastapi
 
 ```bash
 # Dalla radice del repository
-probe_dir="$(mktemp -d /tmp/presenton-video-parity.XXXXXX)"
+probe_dir="$(mktemp -d /tmp/simposio-video-parity.XXXXXX)"
 export HYPERFRAMES_BROWSER_PATH=/percorso/al/chromium
 export PRESENTATION_VIDEO_ANIMATION_WORKERS=1
 node scripts/video-parity/fixture.mjs "$probe_dir"

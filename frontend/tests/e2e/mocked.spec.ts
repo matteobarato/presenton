@@ -263,7 +263,7 @@ test.describe('mocked backend', () => {
     })
 
     await page.goto('/')
-    await expect(page.getByText("Can't reach the Slideshows backend")).toBeVisible()
+    await expect(page.getByText("Can't reach the Simposio backend")).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
     expect(unexpected, 'API calls without a mock').toEqual([])
   })
@@ -613,7 +613,7 @@ test.describe('on-slide editing (mocked)', () => {
         expect(fit, `${name} active`).toEqual({ overflow: 0, outside: 0 })
       }
       await page.getByRole('tab', { name: 'Insert' }).click()
-      await list.screenshot({ path: `/tmp/claude-1000/-var-www-presenton/9a49d1de-f03d-46e6-9382-5baa95b1d623/scratchpad/tabs-${width}.png` })
+      await list.screenshot({ path: `/tmp/claude-1000/-var-www-simposio/9a49d1de-f03d-46e6-9382-5baa95b1d623/scratchpad/tabs-${width}.png` })
       expect(unexpected, 'API calls without a mock').toEqual([])
     })
   }
@@ -1324,7 +1324,7 @@ test.describe('settings (mocked)', () => {
       ANTHROPIC_API_KEY: 'sk-ant-test-fake',
       ANTHROPIC_MODEL: 'claude-sonnet-4-20250514',
     })
-    expect(Object.keys(body).filter((k) => /^(CODEX_|PRESENTON_)/.test(k))).toEqual([])
+    expect(Object.keys(body).filter((k) => /^(CODEX_|SIMPOSIO_)/.test(k))).toEqual([])
     expect(unexpected, 'API calls without a mock').toEqual([])
   })
 

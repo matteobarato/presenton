@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-video-placeholder-"),
+    path.join(tmpdir(), "simposio-video-placeholder-"),
   );
   const entryFile = path.join(temporaryDirectory, "entry.ts");
   const outputFile = path.join(temporaryDirectory, "bundle.mjs");

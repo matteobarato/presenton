@@ -11,7 +11,7 @@ const layout = ({ children }: { children: React.ReactNode }) => {
     return (
         <div className='flex pr-4 bg-white'>
             <DashboardSidebar
-                showCommunity={isCommunityEnabled(process.env.PRESENTON_COMMUNITY_ENABLED)}
+                showCommunity={isCommunityEnabled(process.env.SIMPOSIO_COMMUNITY_ENABLED)}
                 showTemplates={presentationGenerationMode !== "smart"}
             />
             <div className='w-full'>

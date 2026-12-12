@@ -2,7 +2,7 @@
 
 Template V2 turns an existing PowerPoint deck into a set of reusable, editable
 slide layouts. It preserves the source deck's visual design while identifying
-which values can be replaced when Presenton generates a new presentation.
+which values can be replaced when Simposio generates a new presentation.
 
 There are two separate workflows:
 
@@ -111,7 +111,7 @@ The final `TemplateV2` record stores:
 Presentation generation does not re-analyze the source screenshots. It uses the
 already certified Template V2 layout data:
 
-1. Presenton generates or accepts the slide outlines.
+1. Simposio generates or accepts the slide outlines.
 2. The selected `TemplateV2` record is loaded with its layouts, fonts, and theme.
 3. Every layout is converted into a JSON content schema. Only elements marked
    `decorative=false` become generated content fields.

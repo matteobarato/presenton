@@ -73,7 +73,7 @@ afterEach(() => {
 
 describe('useNarratedPlayback', () => {
   it('asks for the deck narration language, falling back to the deck language', async () => {
-    localStorage.setItem('slideshows.tts.lang.p1', 'it-IT')
+    localStorage.setItem('simposio.tts.lang.p1', 'it-IT')
     setup()
     await flushPromises()
     expect(m.getPlayback).toHaveBeenCalledWith('p1', 'it-IT')

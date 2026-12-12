@@ -60,7 +60,7 @@ describe('ExportStep', () => {
   })
 
   it('offers to save a hidden look to the templates, once', async () => {
-    localStorage.setItem('slideshows.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true }))
+    localStorage.setItem('simposio.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true }))
     m.isTemplateHidden.mockResolvedValue(true)
     m.saveTemplate.mockResolvedValue(undefined)
     const { wrapper } = await mountStep()

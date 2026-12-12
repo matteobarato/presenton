@@ -6,7 +6,7 @@ import { i18n } from '@/i18n'
 import { defaultLanguage, isAutoLanguage, matchNarrationLanguage } from '@/lib/languages'
 
 /** Last language chosen on any deck. */
-export const TTS_LANG_KEY = 'slideshows.tts.lang'
+export const TTS_LANG_KEY = 'simposio.tts.lang'
 export const ttsLangKey = (deckId: string) => `${TTS_LANG_KEY}.${deckId}`
 
 /**

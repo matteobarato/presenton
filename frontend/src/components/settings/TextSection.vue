@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { DEFAULT_OLLAMA_URL, SIGN_IN_PROVIDERS, TEXT_PROVIDERS, textProvider, tx } from '@/settings/providers'
 import type { ProviderConfig } from '@/settings/types'
 
-// `accountEmail` is the read-only Presenton Cloud account label; the draft itself never carries it.
+// `accountEmail` is the read-only Simposio Cloud account label; the draft itself never carries it.
 const { t } = useI18n()
 const props = defineProps<{ config: ProviderConfig; accountEmail?: string }>()
 const emit = defineEmits<{ set: [field: string, value: unknown] }>()
@@ -17,7 +17,7 @@ const emit = defineEmits<{ set: [field: string, value: unknown] }>()
 const OPTIONS = computed(() => TEXT_PROVIDERS.map(({ value, label, description, icon }) => ({ value, label, description: tx(description), icon })))
 
 const llm = computed(() => (typeof props.config.LLM === 'string' ? props.config.LLM : ''))
-const signIn = computed(() => (llm.value === 'codex' || llm.value === 'presenton' ? SIGN_IN_PROVIDERS[llm.value] : undefined))
+const signIn = computed(() => (llm.value === 'codex' || llm.value === 'simposio' ? SIGN_IN_PROVIDERS[llm.value] : undefined))
 const row = computed(() => textProvider(llm.value))
 
 // "Switch to another provider" reveals the picker; a draft that returns to a sign-in provider hides it again.
@@ -27,10 +27,10 @@ watch(signIn, (current) => {
 })
 const readOnly = computed(() => signIn.value !== undefined && !switching.value)
 
-// Only ever a label, never a credential: the model for ChatGPT, the account email for Presenton Cloud.
+// Only ever a label, never a credential: the model for ChatGPT, the account email for Simposio Cloud.
 const detail = computed(() => {
   const model = signIn.value?.modelField ? props.config[signIn.value.modelField] : undefined
-  const email = llm.value === 'presenton' ? (props.accountEmail ?? props.config.PRESENTON_EMAIL) : undefined
+  const email = llm.value === 'simposio' ? (props.accountEmail ?? props.config.SIMPOSIO_EMAIL) : undefined
   const shown = typeof model === 'string' && model.trim() ? model : typeof email === 'string' && email.trim() ? email : ''
   return shown || t('settings.text.connectedAccount')
 })

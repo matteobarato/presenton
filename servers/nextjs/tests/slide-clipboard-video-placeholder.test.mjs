@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-slide-clipboard-"),
+    path.join(tmpdir(), "simposio-slide-clipboard-"),
   );
   const outputFile = path.join(temporaryDirectory, "clipboard.mjs");
   await build({

@@ -16,16 +16,16 @@ const srcdoc = computed(() => buildSmartSrcdoc(props.html, { fonts: props.fonts,
 async function onMessage(event: MessageEvent) {
   const child = frame.value?.contentWindow
   if (!child || event.source !== child || !event.data) return
-  if (event.data.presentonFontRequest === true) {
+  if (event.data.simposioFontRequest === true) {
     const source = srcdoc.value
     try {
       const fonts = await smartFrameFonts(props.fonts, props.theme)
-      if (frame.value?.contentWindow === child && srcdoc.value === source) child.postMessage({ presentonFontResponse: true, fonts }, '*')
+      if (frame.value?.contentWindow === child && srcdoc.value === source) child.postMessage({ simposioFontResponse: true, fonts }, '*')
     } catch (error) {
-      if (frame.value?.contentWindow === child && srcdoc.value === source) child.postMessage({ presentonFontResponse: true, error: String(error) }, '*')
+      if (frame.value?.contentWindow === child && srcdoc.value === source) child.postMessage({ simposioFontResponse: true, error: String(error) }, '*')
     }
-  } else if (event.data.presentonSmartReady === true) emit('rendered')
-  else if (event.data.presentonSmartReady === false) emit('error', event.data.error || t('render.smart.loadFailed'))
+  } else if (event.data.simposioSmartReady === true) emit('rendered')
+  else if (event.data.simposioSmartReady === false) emit('error', event.data.error || t('render.smart.loadFailed'))
 }
 onMounted(() => window.addEventListener('message', onMessage))
 onBeforeUnmount(() => window.removeEventListener('message', onMessage))

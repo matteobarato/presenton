@@ -74,7 +74,7 @@ In scope:
    (9-point anchor). Full crop handles are 2c.
 7. **Structural ops.** Delete, duplicate (Ctrl+D), copy / paste (Ctrl+C / V),
    group / ungroup (Ctrl+G / Ctrl+Shift+G). Clipboard uses the old MIME type
-   `application/x-presenton-template-v2` and the `PRESENTON_TEMPLATE_V2:` text
+   `application/x-simposio-template-v2` and the `SIMPOSIO_TEMPLATE_V2:` text
    prefix, so pasting works between the old and new apps.
 8. **Undo/redo.** Every commit is one `HistoryCommand` in the existing history
    store; the existing toolbar buttons and Ctrl+Z / Ctrl+Shift+Z work.

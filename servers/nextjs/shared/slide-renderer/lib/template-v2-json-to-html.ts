@@ -173,9 +173,9 @@ const DEFAULT_CHART_COLORS = [
 
 const CHART_FONT_FAMILY = "Manrope, Arial, sans-serif";
 const TEMPLATE_V2_MATH_CSS = `
-.presenton-math{line-height:normal;overflow:visible}
-.presenton-math>.katex{color:inherit;font:inherit;line-height:inherit;white-space:nowrap}
-.presenton-math>.katex>math{color:inherit;font-size:1em;margin:0;overflow:visible}
+.simposio-math{line-height:normal;overflow:visible}
+.simposio-math>.katex{color:inherit;font:inherit;line-height:inherit;white-space:nowrap}
+.simposio-math>.katex>math{color:inherit;font-size:1em;margin:0;overflow:visible}
 `;
 
 export const TEMPLATE_V2_HTML_WIDTH = 1280;
@@ -307,7 +307,7 @@ export function templateV2AnimationTargets(
   return targets;
 }
 
-/** Chart.js and the chart renderer that hydrates `canvas[data-presenton-chart]`. */
+/** Chart.js and the chart renderer that hydrates `canvas[data-simposio-chart]`. */
 export function templateV2ChartScripts(): string {
   return renderChartScripts();
 }
@@ -956,7 +956,7 @@ const htmlFlowLayoutDeps = {
   elementBox: completeHtmlElementBox,
   elementSize: htmlElementSize,
   isManualPositioned: (element: JsonRecord) =>
-    element.__presenton_manual_position === true,
+    element.__simposio_manual_position === true,
 };
 
 function completeHtmlElementBox(item: JsonRecord) {
@@ -1451,7 +1451,7 @@ function renderChart(item: JsonRecord, mode: RenderMode): string {
 
   return `<div style="${frameStyle(item, mode)}${transformStyle(
     item
-  )}overflow:hidden"><canvas data-presenton-chart="true" data-chart-config="${escapeAttribute(
+  )}overflow:hidden"><canvas data-simposio-chart="true" data-chart-config="${escapeAttribute(
     JSON.stringify(config)
   )}" width="${cssNumber(Math.round(width))}" height="${cssNumber(
     Math.round(height)
@@ -1570,7 +1570,7 @@ function renderScaledInfographic(
 
   return `<div style="${frameStyleFromBox(box, mode)}${transformStyle(
     item
-  )}overflow:hidden"><div data-presenton-infographic-surface="true" style="position:absolute;left:${cssNumber(
+  )}overflow:hidden"><div data-simposio-infographic-surface="true" style="position:absolute;left:${cssNumber(
     offsetX
   )}px;top:${cssNumber(offsetY)}px;width:${cssNumber(
     designSize.width
@@ -2583,7 +2583,7 @@ function infographicTextColor(item: JsonRecord, fallback: string): string {
 }
 
 function infographicItemOffsetValue(item: JsonRecord) {
-  const offset = readRecord(item.__presenton_offset);
+  const offset = readRecord(item.__simposio_offset);
   return {
     x: readNumber(offset.x) ?? 0,
     y: readNumber(offset.y) ?? 0,
@@ -2593,7 +2593,7 @@ function infographicItemOffsetValue(item: JsonRecord) {
 function infographicHtmlItem(item: JsonRecord, content: string): string {
   const offset = infographicItemOffsetValue(item);
   if (offset.x === 0 && offset.y === 0) return content;
-  return `<div data-presenton-infographic-item="true" style="position:absolute;inset:0;transform:translate(${cssNumber(
+  return `<div data-simposio-infographic-item="true" style="position:absolute;inset:0;transform:translate(${cssNumber(
     offset.x,
   )}px,${cssNumber(offset.y)}px)">${content}</div>`;
 }
@@ -2760,8 +2760,8 @@ function chartConfig(item: JsonRecord, height: number): JsonRecord {
             weight: 600,
           },
           offset: dataLabelPosition === "outside" ? 6 : 2,
-          presentonOutsideColor: textColor,
-          presentonPosition: dataLabelPosition ?? "top",
+          simposioOutsideColor: textColor,
+          simposioPosition: dataLabelPosition ?? "top",
         },
       },
     },
@@ -2882,7 +2882,7 @@ function chartDatasets(chartKind: ChartKind, data: NormalizedChartData): JsonRec
       borderSkipped: barChart ? (stackedBarChart ? "start" : false) : undefined,
       fill: chartKind === "area",
       maxBarThickness: 62,
-      presentonBarRadius:
+      simposioBarRadius:
         barChart && !stackedBarChart
           ? { horizontal: isHorizontalChart(chartKind), radius: 7 }
           : undefined,
@@ -3146,7 +3146,7 @@ function chartScales({
             family: CHART_FONT_FAMILY,
             size: Math.max(8, fontSize - 1),
           },
-          presentonFormat: true,
+          simposioFormat: true,
         },
       },
     };
@@ -3201,7 +3201,7 @@ function chartScales({
         size: Math.max(8, fontSize - 2),
         weight: 600,
       },
-      presentonFormat: true,
+      simposioFormat: true,
     },
     title: {
       color: axisColor,
@@ -3538,7 +3538,7 @@ function hasChartItem(item: JsonRecord): boolean {
 function renderChartScripts(): string {
   return `<script src="${escapeAttribute(CHART_BROWSER_SCRIPT_URL)}"></script><script src="${escapeAttribute(
     CHART_DATALABELS_SCRIPT_URL,
-  )}"></script><script src="/vendor/presenton-chart-config.js"></script><script>${escapeScriptText(
+  )}"></script><script src="/vendor/simposio-chart-config.js"></script><script>${escapeScriptText(
     chartRendererScript()
   )}</script>`;
 }
@@ -3546,11 +3546,11 @@ function renderChartScripts(): string {
 function chartRendererScript(): string {
   return `
 (function(){
-var state=window.__PRESENTON_JSON_CHARTS__={status:"pending"};
+var state=window.__SIMPOSIO_JSON_CHARTS__={status:"pending"};
 function finish(status,message){state.status=status;if(message)state.message=message}
-function render(){if(!window.Chart){finish("error","Chart.js failed to load");return}if(!window.ChartDataLabels){finish("error","Chart.js datalabels plugin failed to load");return}try{var Chart=window.Chart;Chart.register(window.ChartDataLabels);document.querySelectorAll("canvas[data-presenton-chart]").forEach(function(canvas){var configText=canvas.getAttribute("data-chart-config");if(!configText)return;var config=JSON.parse(configText);window.presentonPrepareTemplateChartConfig(config);var existing=typeof Chart.getChart==="function"?Chart.getChart(canvas):null;if(existing)existing.destroy();var chart=new Chart(canvas,config);if(typeof chart.update==="function")chart.update("none")});requestAnimationFrame(function(){finish("ready")})}catch(error){finish("error",error&&error.message?error.message:String(error))}}
+function render(){if(!window.Chart){finish("error","Chart.js failed to load");return}if(!window.ChartDataLabels){finish("error","Chart.js datalabels plugin failed to load");return}try{var Chart=window.Chart;Chart.register(window.ChartDataLabels);document.querySelectorAll("canvas[data-simposio-chart]").forEach(function(canvas){var configText=canvas.getAttribute("data-chart-config");if(!configText)return;var config=JSON.parse(configText);window.simposioPrepareTemplateChartConfig(config);var existing=typeof Chart.getChart==="function"?Chart.getChart(canvas):null;if(existing)existing.destroy();var chart=new Chart(canvas,config);if(typeof chart.update==="function")chart.update("none")});requestAnimationFrame(function(){finish("ready")})}catch(error){finish("error",error&&error.message?error.message:String(error))}}
 if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",ready,{once:true})}else{ready()}
-function ready(){window.presentonLoadChartFonts().then(render,error=>finish("error",String(error)))}
+function ready(){window.simposioLoadChartFonts().then(render,error=>finish("error",String(error)))}
 })();
 `;
 }
@@ -4252,7 +4252,7 @@ function renderTextRunHtml(run: JsonRecord, font: JsonRecord): string {
   if (!latex) return "";
   const displayMode = readBoolean(run.display_mode ?? run.displayMode) ?? false;
   const display = displayMode ? "block" : "inline-block";
-  return `<span class="presenton-math" data-presenton-math="true" data-screenshot="true" data-screenshot-include-children="true" aria-label="${escapeAttribute(
+  return `<span class="simposio-math" data-simposio-math="true" data-screenshot="true" data-screenshot-include-children="true" aria-label="${escapeAttribute(
     `Mathematical expression: ${latex}`,
   )}" style="${fontStyle(
     font,

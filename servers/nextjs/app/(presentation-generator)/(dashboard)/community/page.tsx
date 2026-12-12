@@ -7,12 +7,12 @@ import CommunityPage from "./components/CommunityPage";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Community | Presenton",
+  title: "Community | Simposio",
   description: "Explore community presentation designs and prompts.",
 };
 
 export default function Page() {
-  if (!isCommunityEnabled(process.env.PRESENTON_COMMUNITY_ENABLED)) {
+  if (!isCommunityEnabled(process.env.SIMPOSIO_COMMUNITY_ENABLED)) {
     notFound();
   }
 

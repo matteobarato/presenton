@@ -28,13 +28,13 @@ function chartScripts(html: string): string[] {
 // scoped-document wrapper did.
 const CHART_RUNNER = `
 (function () {
-  var sources = window.__PRESENTON_SMART_CHARTS__ || [];
+  var sources = window.__SIMPOSIO_SMART_CHARTS__ || [];
   if (!sources.length) return;
   async function run() {
-    try { await window.presentonFontsReady; } catch { return; }
+    try { await window.simposioFontsReady; } catch { return; }
     document.body.getBoundingClientRect();
     await document.fonts.ready;
-    if (!window.Chart) { window.__PRESENTON_SMART_ERROR__ = "Chart.js failed to load"; return; }
+    if (!window.Chart) { window.__SIMPOSIO_SMART_ERROR__ = "Chart.js failed to load"; return; }
     if (window.ChartDataLabels) window.Chart.register(window.ChartDataLabels);
     var real = document;
     var scoped = new Proxy(real, {
@@ -57,7 +57,7 @@ const CHART_RUNNER = `
       try {
         new Function('document', 'Chart', 'ChartDataLabels', code)(scoped, window.Chart, window.ChartDataLabels);
       } catch (error) {
-        window.__PRESENTON_SMART_ERROR__ = String(error);
+        window.__SIMPOSIO_SMART_ERROR__ = String(error);
       }
     });
     requestAnimationFrame(function () {
@@ -65,7 +65,7 @@ const CHART_RUNNER = `
         var chart = window.Chart.getChart(canvas);
         if (!chart) return;
         chart.update('none');
-        canvas.dataset.presentonChartRendered = 'true';
+        canvas.dataset.simposioChartRendered = 'true';
       });
     });
   }
@@ -89,9 +89,9 @@ function smartDocument(body: string, opts: SmartOptions, purifier = ''): string 
   // An opaque sandbox cannot fetch authenticated fonts from the page origin.
   // The host supplies its declared fonts; blob URLs live only in this frame.
   const fonts = opts.parentFonts ? `<script>
-window.presentonFontsReady = new Promise((resolve, reject) => {
+window.simposioFontsReady = new Promise((resolve, reject) => {
   function receive(event) {
-    if (event.source !== parent || !event.data?.presentonFontResponse) return;
+    if (event.source !== parent || !event.data?.simposioFontResponse) return;
     window.removeEventListener('message', receive);
     if (event.data.error) { reject(new Error(event.data.error)); return; }
     let css = ${embedJson(css)};
@@ -102,9 +102,9 @@ window.presentonFontsReady = new Promise((resolve, reject) => {
     resolve();
   }
   window.addEventListener('message', receive);
-  parent.postMessage({ presentonFontRequest: true }, '*');
+  parent.postMessage({ simposioFontRequest: true }, '*');
 });
-window.presentonFontsReady.catch(() => {});
+window.simposioFontsReady.catch(() => {});
 </script>` : `<style>${css.replaceAll('</style', '<\\/style')}</style>`
   return `<!doctype html>
 <html>
@@ -125,17 +125,17 @@ html,body{width:1280px;height:720px;min-width:1280px;min-height:720px;margin:0;o
 <script>
 window.addEventListener('load', async function () {
   try {
-    await window.presentonFontsReady;
+    await window.simposioFontsReady;
     document.body.getBoundingClientRect();
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, image => image.decode()));
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const font = Array.from(document.fonts).find(face => face.status === 'error');
     if (font) throw new Error('Font could not be loaded: ' + font.family);
-    if (window.__PRESENTON_SMART_ERROR__) throw new Error(window.__PRESENTON_SMART_ERROR__);
-    parent.postMessage({ presentonSmartReady: true }, '*');
+    if (window.__SIMPOSIO_SMART_ERROR__) throw new Error(window.__SIMPOSIO_SMART_ERROR__);
+    parent.postMessage({ simposioSmartReady: true }, '*');
   } catch (error) {
-    parent.postMessage({ presentonSmartReady: false, error: String(error) }, '*');
+    parent.postMessage({ simposioSmartReady: false, error: String(error) }, '*');
   }
 });
 </script></body>
@@ -149,7 +149,7 @@ export function buildSmartSrcdoc(
 ): string {
   return smartDocument(
     sanitize(html, SANITIZE_CONFIG) +
-    `<script>window.__PRESENTON_SMART_CHARTS__=${embedJson(chartScripts(html))}</script>`,
+    `<script>window.__SIMPOSIO_SMART_CHARTS__=${embedJson(chartScripts(html))}</script>`,
     opts,
   );
 }
@@ -160,19 +160,19 @@ function escapeMarkup(html: string): string {
 
 /** Server markup is sanitized in its own browser frame using the preview's policy. */
 export function buildSmartExportFrame(html: string, opts: SmartOptions): string {
-  const boot = `<textarea hidden id="presenton-smart-source">${escapeMarkup(html)}</textarea><script>
+  const boot = `<textarea hidden id="simposio-smart-source">${escapeMarkup(html)}</textarea><script>
     try {
-      const element = document.getElementById('presenton-smart-source');
+      const element = document.getElementById('simposio-smart-source');
       const raw = element.value;
       element.remove();
       const parsed = new DOMParser().parseFromString(raw, 'text/html');
-      window.__PRESENTON_SMART_CHARTS__ = Array.from(parsed.querySelectorAll('script'))
+      window.__SIMPOSIO_SMART_CHARTS__ = Array.from(parsed.querySelectorAll('script'))
         .map(script => script.textContent.trim()).filter(code => /\\bChart\\b/.test(code));
       document.body.insertAdjacentHTML('afterbegin', DOMPurify.sanitize(raw, ${embedJson(SANITIZE_CONFIG)}));
     } catch (error) {
-      window.__PRESENTON_SMART_ERROR__ = String(error);
+      window.__SIMPOSIO_SMART_ERROR__ = String(error);
     }
   </script>`;
   const doc = smartDocument(boot, opts, '<script src="/vendor/dompurify/purify.min.js"></script>');
-  return `<iframe data-presenton-smart sandbox="allow-scripts" srcdoc="${escapeMarkup(doc)}" style="display:block;width:1280px;height:720px;border:0"></iframe>`;
+  return `<iframe data-simposio-smart sandbox="allow-scripts" srcdoc="${escapeMarkup(doc)}" style="display:block;width:1280px;height:720px;border:0"></iframe>`;
 }

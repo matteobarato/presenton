@@ -16,7 +16,7 @@
 - Template slides only: `slideKind(slide) === 'smart'` → no overlay, no hover, no shortcuts.
 - No editing while `useEditorStore().locked` is true.
 - Slide geometry is in 1280×720 slide px (`STAGE_WIDTH`/`STAGE_HEIGHT` from the ported `core.ts`).
-- Clipboard MIME `application/x-presenton-template-v2`, text prefix `PRESENTON_TEMPLATE_V2:`.
+- Clipboard MIME `application/x-simposio-template-v2`, text prefix `SIMPOSIO_TEMPLATE_V2:`.
 - Aera design fidelity: toolbars reuse the existing `glass-tools` container and the `tool` / `active` / `divider` class strings from `components/editor/FloatingToolbar.vue`; extend, never remove existing tools.
 - Every commit is exactly one history entry; Ctrl+Z inside Tiptap stays Tiptap's.
 - Verification for every task: `cd frontend && pnpm vue-tsc -b && pnpm vitest run <task tests> && pnpm eslint <touched files>` all clean.
@@ -178,10 +178,10 @@ Behaviour:
 
 **Interfaces:**
 - Produces in `ops.ts` (pure, return `{ ui: RawUi; selection: Selection } | null`): `deleteSelection(ui, sel)`, `duplicateSelection(ui, sel)` (via clipboard payload, no system clipboard), `pasteFromPayload(ui, payload)`, `groupSelection(ui, sel)` (multi only), `ungroupSelection(ui, sel)`, `nudge(ui, sel, dx, dy)` (clamped into the slide).
-- `useClipboard()` → `copy(ui: RawUi, sel: Selection): Promise<void>` (writes MIME + prefixed text + localStorage fallback key `presenton-template-v2-clipboard`, all in try/catch), `readPayload(e?: ClipboardEvent): Promise<ClipboardPayload | null>` (MIME, then prefixed text, then localStorage).
+- `useClipboard()` → `copy(ui: RawUi, sel: Selection): Promise<void>` (writes MIME + prefixed text + localStorage fallback key `simposio-template-v2-clipboard`, all in try/catch), `readPayload(e?: ClipboardEvent): Promise<ClipboardPayload | null>` (MIME, then prefixed text, then localStorage).
 - `useEditingShortcuts(ctx)` binds on `window` keydown, ignored when target is input/textarea/contenteditable or `ctx.inlineEdit` set or no `ctx.enabled`: Delete/Backspace → delete; Ctrl/Cmd+D → duplicate; Ctrl/Cmd+C → copy; paste via `paste` event; Ctrl/Cmd+G → group; Ctrl/Cmd+Shift+G → ungroup; arrows → nudge 1 (Shift 10); Enter on text element → open editor; Esc → select null. Each calls `ctx.commit(result.ui, label)` then `ctx.select(result.selection)`; labels `Delete`, `Duplicate`, `Paste`, `Group`, `Ungroup`, `Nudge`. `preventDefault` only when handled.
 
-- [ ] **Step 1: Failing tests (ops):** delete removes; duplicate adds an offset copy and selects it; group of `[0,1]` yields 1 component, ungroup restores 2; nudge (−500,0) clamps x to 0; **`pastes old-app text payload`**: `readPayload` given a `text/plain` of `PRESENTON_TEMPLATE_V2:` + JSON of a payload produced by the ported `createTemplateV2ClipboardPayload` → paste adds a component with a new id.
+- [ ] **Step 1: Failing tests (ops):** delete removes; duplicate adds an offset copy and selects it; group of `[0,1]` yields 1 component, ungroup restores 2; nudge (−500,0) clamps x to 0; **`pastes old-app text payload`**: `readPayload` given a `text/plain` of `SIMPOSIO_TEMPLATE_V2:` + JSON of a payload produced by the ported `createTemplateV2ClipboardPayload` → paste adds a component with a new id.
 - [ ] **Step 2: Failing tests (shortcuts):** ArrowRight with selection → nudge commit and `editor.next` not called; ArrowRight with no selection → no commit; Delete while focus in an `<input>` → no commit; Ctrl+Z is not handled here.
 - [ ] **Step 3: Run, FAIL. Step 4: Implement. Step 5: Run, PASS.**
 - [ ] **Step 6: Commit** `feat(frontend): delete, duplicate, clipboard, group and nudge shortcuts`

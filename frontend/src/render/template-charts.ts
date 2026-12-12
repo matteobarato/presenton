@@ -6,21 +6,21 @@ import {
   type ChartInstanceLike,
 } from '@/render/legacy/lib/chart-browser'
 
-import '../../../servers/nextjs/public/vendor/presenton-chart-config.js'
+import '../../../servers/nextjs/public/vendor/simposio-chart-config.js'
 
 type ChartGlobalState = { status: 'pending' | 'ready' | 'error'; pending: number; rendered: number; message?: string }
 
 declare global {
   interface Window {
-    presentonPrepareTemplateChartConfig(config: ChartConfigurationLike): void
-    presentonLoadChartFonts(): Promise<void>
-    __PRESENTON_JSON_CHARTS__?: ChartGlobalState
+    simposioPrepareTemplateChartConfig(config: ChartConfigurationLike): void
+    simposioLoadChartFonts(): Promise<void>
+    __SIMPOSIO_JSON_CHARTS__?: ChartGlobalState
   }
 }
 
 // Shared with exporters that wait for `status === 'ready'`.
 function globalState(): ChartGlobalState {
-  return (window.__PRESENTON_JSON_CHARTS__ ??= { status: 'ready', pending: 0, rendered: 0 })
+  return (window.__SIMPOSIO_JSON_CHARTS__ ??= { status: 'ready', pending: 0, rendered: 0 })
 }
 
 function markPending(count: number) {
@@ -48,7 +48,7 @@ function markError(message: string) {
 }
 
 /**
- * Renders every `canvas[data-presenton-chart]` under `root`. Resolves once all
+ * Renders every `canvas[data-simposio-chart]` under `root`. Resolves once all
  * charts are drawn (or rejects); the returned `dispose` destroys the charts.
  */
 export function hydrateTemplateCharts(root: ParentNode): { done: Promise<void>; dispose: () => void } {
@@ -57,7 +57,7 @@ export function hydrateTemplateCharts(root: ParentNode): { done: Promise<void>; 
   let completed = false
   let registered = 0
 
-  const canvases = Array.from(root.querySelectorAll<HTMLCanvasElement>('canvas[data-presenton-chart]')).filter(
+  const canvases = Array.from(root.querySelectorAll<HTMLCanvasElement>('canvas[data-simposio-chart]')).filter(
     (canvas) => canvas.getAttribute('data-chart-config'),
   )
 
@@ -67,15 +67,15 @@ export function hydrateTemplateCharts(root: ParentNode): { done: Promise<void>; 
     markPending(registered)
     try {
       const { Chart } = await loadChartBrowserRuntime()
-      await window.presentonLoadChartFonts()
+      await window.simposioLoadChartFonts()
       if (disposed) return
       canvases.forEach((canvas) => {
         Chart.getChart(canvas)?.destroy()
         const config = JSON.parse(canvas.getAttribute('data-chart-config') ?? '{}') as ChartConfigurationLike
-        window.presentonPrepareTemplateChartConfig(config)
+        window.simposioPrepareTemplateChartConfig(config)
         const chart = new Chart(canvas, config)
         chart.update('none')
-        canvas.dataset.presentonChartRendered = 'true'
+        canvas.dataset.simposioChartRendered = 'true'
         charts.push(chart)
       })
       completed = true

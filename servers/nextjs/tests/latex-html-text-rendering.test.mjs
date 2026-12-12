@@ -11,7 +11,7 @@ let htmlText;
 let temporaryDirectory;
 
 test.before(async () => {
-  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-math-html-"));
+  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "simposio-math-html-"));
   const outputFile = path.join(temporaryDirectory, "html-text-attrs.mjs");
   await build({
     entryPoints: [

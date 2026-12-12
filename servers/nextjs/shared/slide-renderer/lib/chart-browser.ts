@@ -52,7 +52,7 @@ declare global {
   interface Window {
     Chart?: ChartConstructorLike;
     ChartDataLabels?: unknown;
-    __PRESENTON_CHART_BROWSER_RUNTIME__?: Promise<ChartBrowserRuntime>;
+    __SIMPOSIO_CHART_BROWSER_RUNTIME__?: Promise<ChartBrowserRuntime>;
   }
 }
 
@@ -64,13 +64,13 @@ function ensureLocalScript(
   if (isReady()) return Promise.resolve();
 
   let script = document.querySelector<HTMLScriptElement>(
-    `script[data-presenton-chart-runtime="${marker}"]`,
+    `script[data-simposio-chart-runtime="${marker}"]`,
   );
   if (!script) {
     script = document.createElement("script");
     script.src = src;
     script.async = true;
-    script.dataset.presentonChartRuntime = marker;
+    script.dataset.simposioChartRuntime = marker;
     document.head.appendChild(script);
   }
 
@@ -103,7 +103,7 @@ export function loadChartBrowserRuntime(): Promise<ChartBrowserRuntime> {
     );
   }
 
-  const existing = window.__PRESENTON_CHART_BROWSER_RUNTIME__;
+  const existing = window.__SIMPOSIO_CHART_BROWSER_RUNTIME__;
   if (existing) return existing;
 
   const runtime = (async () => {
@@ -127,10 +127,10 @@ export function loadChartBrowserRuntime(): Promise<ChartBrowserRuntime> {
     return { Chart, ChartDataLabels };
   })();
 
-  window.__PRESENTON_CHART_BROWSER_RUNTIME__ = runtime;
+  window.__SIMPOSIO_CHART_BROWSER_RUNTIME__ = runtime;
   void runtime.catch(() => {
-    if (window.__PRESENTON_CHART_BROWSER_RUNTIME__ === runtime) {
-      delete window.__PRESENTON_CHART_BROWSER_RUNTIME__;
+    if (window.__SIMPOSIO_CHART_BROWSER_RUNTIME__ === runtime) {
+      delete window.__SIMPOSIO_CHART_BROWSER_RUNTIME__;
     }
   });
   return runtime;

@@ -83,14 +83,14 @@ Live-verified: designer calls succeed on `anthropic/claude-haiku-5.5` in 7–15 
    - `POST /api/v1/ppt/template/async` with `{pptx_url: modified_pptx_url, slide_image_urls, fonts, name, icon_type: "bold", presenter_layouts: false}`
    - poll `GET /api/v1/async-tasks/status/{id}`
 
-   The API key is in `~/.config/slideshows/api_key` (use it as `Authorization: Bearer …`; never echo it). `~/Downloads/Contaminazioni AI & LLM.pptx` (16 slides, has diagrams) reproduced the errors.
-3. `docker logs presenton-production-1 2>&1 | grep -E "visual data regions|visual-data pass failed"`. Expect `response validated label=slide N visual data regions` and no `preserving source regions`.
+   The API key is in `~/.config/simposio/api_key` (use it as `Authorization: Bearer …`; never echo it). `~/Downloads/Contaminazioni AI & LLM.pptx` (16 slides, has diagrams) reproduced the errors.
+3. `docker logs simposio-production-1 2>&1 | grep -E "visual data regions|visual-data pass failed"`. Expect `response validated label=slide N visual data regions` and no `preserving source regions`.
 4. Open the imported template and confirm the charts and tables are editable elements.
 5. Check `/template/layouts/generate` with `curl -X POST …/api/v1/ppt/template/layouts/generate -d '{"template_id": "…", "prompt": "…"}'`; it should return a layout.
 
 ## Current state of the repo (2026-12-01)
 
-- The presenter-layouts feature is merged into `dev` (local, not pushed). The running `presenton-production-1` container was built from that code.
+- The presenter-layouts feature is merged into `dev` (local, not pushed). The running `simposio-production-1` container was built from that code.
 - Test data created during live checks: templates and decks named `LIVE …` / `LIVE2`–`LIVE4 …` in the user's account (safe to delete).
 - Full-suite failures that exist on `dev` too (unrelated):
   - backend: `test_prod_proxy_config`, `test_hyperframes_real_render`, `test_presentation_video_service::test_animated_pipeline…`, and `test_slide_avatar_endpoints_http` (stale 16:9 expectation after `cfd0bb95`);

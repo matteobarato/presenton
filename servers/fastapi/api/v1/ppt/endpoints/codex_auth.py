@@ -46,7 +46,7 @@ from utils.set_env import (
 from utils.user_config import save_codex_tokens_to_user_config
 
 CODEX_AUTH_ROUTER = APIRouter(prefix="/codex/auth", tags=["Codex OAuth"])
-CHATGPT_AUTH_REQUIRED_HEADERS = {"X-Presenton-Auth-Action": "codex-reauth"}
+CHATGPT_AUTH_REQUIRED_HEADERS = {"X-Simposio-Auth-Action": "codex-reauth"}
 CHATGPT_AUTH_REQUIRED_PREFIX = "CHATGPT_AUTH_REQUIRED:"
 
 # ---------------------------------------------------------------------------

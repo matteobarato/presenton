@@ -83,7 +83,7 @@ export function infographicItemAtPath(
 
 export function infographicItemOffset(value: unknown): InfographicItemOffset {
   const item = readInfographicRecord(value);
-  const offset = readInfographicRecord(item?.__presenton_offset);
+  const offset = readInfographicRecord(item?.__simposio_offset);
   return {
     x: readInfographicNumber(offset?.x, 0),
     y: readInfographicNumber(offset?.y, 0),
@@ -96,7 +96,7 @@ export function infographicChildOffset(
   field?: string,
 ): InfographicItemOffset {
   const item = readInfographicRecord(value);
-  const offsets = readInfographicRecord(item?.__presenton_child_offsets);
+  const offsets = readInfographicRecord(item?.__simposio_child_offsets);
   const offset = readInfographicRecord(offsets?.[infographicChildOffsetKey(kind, field)]);
   return {
     x: readInfographicNumber(offset?.x, 0),
@@ -247,7 +247,7 @@ export function setInfographicItemOffset(
   collection: "items" | "rows" = "items",
 ): unknown {
   return replaceInfographicItemFields(data, itemPath, {
-    __presenton_offset: {
+    __simposio_offset: {
       x: Math.round(offset.x * 100) / 100,
       y: Math.round(offset.y * 100) / 100,
     },
@@ -264,12 +264,12 @@ export function setInfographicChildOffset(
 ): unknown {
   const item = infographicItemAtPath(data, itemPath, collection);
   if (!item) return data;
-  const offsets = readInfographicRecord(item.__presenton_child_offsets) ?? {};
+  const offsets = readInfographicRecord(item.__simposio_child_offsets) ?? {};
   return replaceInfographicItemFields(
     data,
     itemPath,
     {
-      __presenton_child_offsets: {
+      __simposio_child_offsets: {
         ...offsets,
         [infographicChildOffsetKey(kind, field)]: {
           x: Math.round(offset.x * 100) / 100,
@@ -288,16 +288,16 @@ export function setInfographicItemUngrouped(
   collection: "items" | "rows" = "items",
 ): unknown {
   return replaceInfographicItemFields(data, itemPath, {
-    __presenton_ungrouped: ungrouped || undefined,
+    __simposio_ungrouped: ungrouped || undefined,
   }, collection);
 }
 
 export function isInfographicItemUngrouped(value: unknown): boolean {
-  return readInfographicRecord(value)?.__presenton_ungrouped === true;
+  return readInfographicRecord(value)?.__simposio_ungrouped === true;
 }
 
 export function isInfographicMainUngrouped(data: unknown): boolean {
-  return readInfographicRecord(data)?.__presenton_items_ungrouped === true;
+  return readInfographicRecord(data)?.__simposio_items_ungrouped === true;
 }
 
 export function setInfographicMainUngrouped(
@@ -308,7 +308,7 @@ export function setInfographicMainUngrouped(
   return record
     ? {
         ...record,
-        __presenton_items_ungrouped: ungrouped || undefined,
+        __simposio_items_ungrouped: ungrouped || undefined,
       }
     : data;
 }

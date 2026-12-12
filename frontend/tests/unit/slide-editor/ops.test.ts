@@ -74,7 +74,7 @@ describe('element nudge', () => {
               size: { width: 300, height: 100 },
               children: [
                 { type: 'shape', size: { width: 50, height: 50 } },
-                { type: 'shape', size: { width: 50, height: 50 }, __presenton_manual_position: true, position: { x: 5, y: 5 } },
+                { type: 'shape', size: { width: 50, height: 50 }, __simposio_manual_position: true, position: { x: 5, y: 5 } },
               ],
             },
           ],
@@ -134,7 +134,7 @@ describe('clipboard payloads', () => {
     expect(await useClipboard().readPayload(foreign)).toBeNull()
     const ui = uiWithText()
     await useClipboard().copy(ui, { kind: 'component', componentIndex: 0 })
-    expect(window.localStorage.getItem(CLIPBOARD_STORAGE_KEY)).toContain('presenton/template-v2')
+    expect(window.localStorage.getItem(CLIPBOARD_STORAGE_KEY)).toContain('simposio/template-v2')
     expect(await useClipboard().readPayload()).not.toBeNull()
   })
 

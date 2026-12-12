@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Count: `K = min(10, max(3, floor(0.2 * N + 0.5)))` (round half-up; not Python's banker's `round`), `N = len(slide_image_urls)`. The frontend uses the same formula.
-- Avatar contract (from `.claude/skills/slideshows-templates/references/avatar-placeholder.md`): exactly one `video_placeholder` image, alone in a component with id `video_placeholder` and description "Avatar video placeholder"; element `{type:image, data:"/static/images/video-placeholder.png", fit:"cover", decorative:true, name:"avatar_video", is_icon:false, video_placeholder:true}`; 9:16 within 2% (288×512, 312×555, 324×576, 360×640); ≥ 200 px both sides; layout description contains "presenter avatar video"; at least one component before it that paints under the slot (backdrop); no content component overlapping the slot by > 15% of that component; everything within 1280×720.
+- Avatar contract (from `.claude/skills/simposio-templates/references/avatar-placeholder.md`): exactly one `video_placeholder` image, alone in a component with id `video_placeholder` and description "Avatar video placeholder"; element `{type:image, data:"/static/images/video-placeholder.png", fit:"cover", decorative:true, name:"avatar_video", is_icon:false, video_placeholder:true}`; 9:16 within 2% (288×512, 312×555, 324×576, 360×640); ≥ 200 px both sides; layout description contains "presenter avatar video"; at least one component before it that paints under the slot (backdrop); no content component overlapping the slot by > 15% of that component; everything within 1280×720.
 - Fix loop: at most 2 fix rounds per layout (3 attempts total), then drop.
 - Phase budget: env `TEMPLATE_PRESENTER_PHASE_TIMEOUT_SECONDS`, default `360`.
 - The presenter phase never raises out of the task; the task ends `COMPLETED` whenever the template was saved.
@@ -279,6 +279,6 @@ Flow per layout (bounded by `MAX_PARALLEL_SLIDE_LAYOUTS` via a semaphore; sync a
 ### Task 11: Live verification
 
 - [ ] **Step 1:** Rebuild the stack (`docker compose up production` + the frontend compose). Import 3 real decks through the Vue UI at `http://localhost:5173`: a photo-heavy one, a text-only corporate one and a dark-theme one.
-- [ ] **Step 2:** For each, render the new layouts with `node .claude/skills/slideshows-templates/scripts/render_layouts.mjs` (`--variants sample,avatar`, on the template exported from the DB) and check: style match, the empty state looks designed, no text on the face, no overflow. Note K and the kept count.
+- [ ] **Step 2:** For each, render the new layouts with `node .claude/skills/simposio-templates/scripts/render_layouts.mjs` (`--variants sample,avatar`, on the template exported from the DB) and check: style match, the empty state looks designed, no text on the face, no overflow. Note K and the kept count.
 - [ ] **Step 3:** Generate one 8-slide deck with `n_videos=3` from each template and confirm the presenter slides use the new layouts (not injected corners).
 - [ ] **Step 4:** Record the results (screenshots and a short note) in the PR description, and save a project memory about the feature. Commit any prompt tweaks as `fix(templates): tune presenter agents`.

@@ -14,7 +14,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-renderer-fields-"),
+    path.join(tmpdir(), "simposio-renderer-fields-"),
   );
   const importerOutput = path.join(temporaryDirectory, "importer.mjs");
   const textLayoutOutput = path.join(temporaryDirectory, "text-layout.mjs");

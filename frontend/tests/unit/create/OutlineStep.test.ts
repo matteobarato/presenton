@@ -246,7 +246,7 @@ describe('OutlineStep', () => {
 
     await wrapper.get('[data-testid="new-template-modern"]').trigger('click')
     await flushPromises()
-    expect(JSON.parse(localStorage.getItem('slideshows.deckLook.p1')!)).toEqual({ template: 'modern' })
+    expect(JSON.parse(localStorage.getItem('simposio.deckLook.p1')!)).toEqual({ template: 'modern' })
     expect(wrapper.find('[data-testid="outline-template-picker"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="outline-look"]').text()).toContain('Modern')
     expect(generateBtn(wrapper).attributes('disabled')).toBeUndefined()
@@ -266,7 +266,7 @@ describe('OutlineStep', () => {
   })
 
   it('reached without the query, an empty deck generates with its remembered template', async () => {
-    localStorage.setItem('slideshows.deckLook.p1', JSON.stringify({ template: 'custom-1' }))
+    localStorage.setItem('simposio.deckLook.p1', JSON.stringify({ template: 'custom-1' }))
     const { wrapper, router } = await mountStep('/p/p1/create/outline')
     expect(wrapper.find('[data-testid="outline-template-picker"]').exists()).toBe(false)
     const look = wrapper.get('[data-testid="outline-look"]').text()
@@ -279,11 +279,11 @@ describe('OutlineStep', () => {
 
   it('records the query look for the deck, so a later visit without it still knows it', async () => {
     await mountStep('/p/p1/create/outline?template=modern')
-    expect(JSON.parse(localStorage.getItem('slideshows.deckLook.p1')!)).toEqual({ template: 'modern' })
+    expect(JSON.parse(localStorage.getItem('simposio.deckLook.p1')!)).toEqual({ template: 'modern' })
   })
 
   it('a remembered template that no longer exists falls back to the picker', async () => {
-    localStorage.setItem('slideshows.deckLook.p1', JSON.stringify({ template: 'gone' }))
+    localStorage.setItem('simposio.deckLook.p1', JSON.stringify({ template: 'gone' }))
     const { wrapper } = await mountStep('/p/p1/create/outline')
     expect(wrapper.find('[data-testid="outline-template-picker"]').exists()).toBe(true)
     expect(status(wrapper)).toBe('Pick a template to generate slides')
@@ -395,7 +395,7 @@ describe('OutlineStep', () => {
   })
 
   describe('presenter video share', () => {
-    const KEY = 'slideshows.videoShare.p1'
+    const KEY = 'simposio.videoShare.p1'
     const generate = async (w: VueWrapper) => {
       await generateBtn(w).trigger('click')
       await flushPromises()
@@ -528,7 +528,7 @@ describe('OutlineStep on a look built from the user’s PowerPoint', () => {
   const PATH = '/p/p1/create/outline?template=tpl-1'
   const task = (status: string, data: object = {}) => ({ id: 'task-1', status, data: { created_layouts: 2, remaining_layouts: 3, ...data }, error: null, message: null })
   beforeEach(() => {
-    localStorage.setItem('slideshows.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true, templateTask: 'task-1' }))
+    localStorage.setItem('simposio.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true, templateTask: 'task-1' }))
     mocks.stream = { items: ref([{ content: 'One' }]), streaming: ref(false), error: ref(null), status: ref(''), retry: vi.fn() }
     mocks.getTask.mockReset()
     mocks.retryImport.mockReset().mockResolvedValue(task('pending'))

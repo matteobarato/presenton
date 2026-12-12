@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile
 
 COPY frontend ./
 COPY servers/nextjs/shared /app/servers/nextjs/shared
-COPY servers/nextjs/public/vendor/presenton-chart-config.js /app/servers/nextjs/public/vendor/presenton-chart-config.js
+COPY servers/nextjs/public/vendor/simposio-chart-config.js /app/servers/nextjs/public/vendor/simposio-chart-config.js
 # Bundle only: type checking (`npm run check`) belongs to development, not the
 # image. BACKEND_URL is empty so backend links stay relative to the page origin.
 RUN BACKEND_URL= pnpm exec vite build

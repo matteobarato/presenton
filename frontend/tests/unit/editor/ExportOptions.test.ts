@@ -108,7 +108,7 @@ describe('ExportOptions video', () => {
     await flushPromises()
     const body = m.startVideoExport.mock.calls[0][1]
     expect(body).toMatchObject({ language: 'it', resolution: '1080p', subtitles: 'soft', avatars: true, animate: true })
-    expect(sessionStorage.getItem(`slideshows.task.mp4.${ID}`)).toBe('t1')
+    expect(sessionStorage.getItem(`simposio.task.mp4.${ID}`)).toBe('t1')
     await vi.waitFor(() => expect(w.get('[data-testid="mp4-message"]').text()).toBe('Encoding video · 20%'))
   })
 
@@ -131,7 +131,7 @@ describe('ExportOptions video', () => {
     await vi.waitFor(() => {
       expect(w.get('[data-testid="mp4-video"]').attributes('src')).toBe(video.url)
     })
-    expect(sessionStorage.getItem(`slideshows.task.mp4.${ID}`)).toBeNull()
+    expect(sessionStorage.getItem(`simposio.task.mp4.${ID}`)).toBeNull()
     expect(w.get('[data-testid="mp4-download"]').attributes('href')).toBe(video.url)
   })
 

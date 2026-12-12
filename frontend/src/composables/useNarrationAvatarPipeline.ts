@@ -14,7 +14,7 @@ export type PipelinePhase = 'idle' | 'notes' | 'voice' | 'avatars' | 'done' | 'e
 type WorkPhase = 'notes' | 'voice' | 'avatars'
 
 const WORK: readonly string[] = ['notes', 'voice', 'avatars']
-export const pipelineKey = (presentationId: string) => `slideshows.pipeline.${presentationId}`
+export const pipelineKey = (presentationId: string) => `simposio.pipeline.${presentationId}`
 
 /** Server messages may name the video provider; the product only ever says "presenter". */
 const plain = (text: string) => text.replace(/heygen('s)?( account)?/gi, 'the presenter video service')

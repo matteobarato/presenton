@@ -52,7 +52,7 @@
     "discard": "Discard"
   },
   "signIn": {
-    "setupPrefix": "ChatGPT sign-in and Presenton Cloud are set up in the",
+    "setupPrefix": "ChatGPT sign-in and Simposio Cloud are set up in the",
     "classicApp": "classic app",
     "setupSuffix": "."
   },
@@ -142,7 +142,7 @@
     "apiKey": "API key"
   },
   "images": {
-    "managedTitle": "Managed by Presenton Cloud",
+    "managedTitle": "Managed by Simposio Cloud",
     "managedHint": "Image generation is handled for you, so there is nothing to configure here.",
     "generate": "Generate images",
     "providerLabel": "Image provider",
@@ -170,7 +170,7 @@
     }
   },
   "webSearch": {
-    "managedTitle": "Managed by Presenton Cloud",
+    "managedTitle": "Managed by Simposio Cloud",
     "managedHint": "Web search is handled for you, so there is nothing to configure here.",
     "enable": "Web search",
     "providerLabel": "Web search provider",
@@ -631,8 +631,8 @@
   "draft": {
     "codexSignIn": "Sign in to ChatGPT again",
     "codexSignInDescription": "Open the classic app to sign in, or switch to another provider.",
-    "presentonConnect": "Connect Presenton first",
-    "presentonConnectDescription": "Sign in to Presenton Cloud before selecting it as the text provider.",
+    "simposioConnect": "Connect Simposio first",
+    "simposioConnectDescription": "Sign in to Simposio Cloud before selecting it as the text provider.",
     "cannotSave": "Cannot save settings",
     "saveFailed": "Could not save settings",
     "saveFallback": "The settings could not be saved. Please try again.",

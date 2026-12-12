@@ -77,7 +77,7 @@ if (process.env.HYPERFRAMES_BROWSER_PATH) {
         if (!faces.some(face => face.status === 'loaded')) throw new Error('Arial font did not load');
       });
       if (index === 0) {
-        const chart = page.locator('canvas[data-presenton-chart-rendered="true"]');
+        const chart = page.locator('canvas[data-simposio-chart-rendered="true"]');
         if (await chart.count() !== 1) throw new Error('Template chart did not render');
       }
       await page.screenshot({path: path.join(dir, filename)});

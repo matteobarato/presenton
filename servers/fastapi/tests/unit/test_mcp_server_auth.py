@@ -19,7 +19,7 @@ def test_create_mcp_auth_provider_enabled_for_server_auth(monkeypatch):
     monkeypatch.setattr(mcp_server, "is_disable_auth_enabled", lambda: False)
 
     provider = mcp_server.create_mcp_auth_provider()
-    assert isinstance(provider, mcp_server.PresentonTokenVerifier)
+    assert isinstance(provider, mcp_server.SimposioTokenVerifier)
 
 
 def _mock_api_key_verifier(monkeypatch, token: str | None):
@@ -50,10 +50,10 @@ def _mock_api_key_verifier(monkeypatch, token: str | None):
     return user
 
 
-def test_presenton_token_verifier_accepts_normal_user_api_key(monkeypatch):
-    token = "sk-presenton-0123456789abcdef." + "s" * 40
+def test_simposio_token_verifier_accepts_normal_user_api_key(monkeypatch):
+    token = "sk-simposio-0123456789abcdef." + "s" * 40
     user = _mock_api_key_verifier(monkeypatch, token)
-    verifier = mcp_server.PresentonTokenVerifier()
+    verifier = mcp_server.SimposioTokenVerifier()
 
     access_token = asyncio.run(verifier.verify_token(token))
 
@@ -65,8 +65,8 @@ def test_presenton_token_verifier_accepts_normal_user_api_key(monkeypatch):
     assert access_token.claims["api_key_id"] == "0123456789abcdef"
 
 
-def test_presenton_token_verifier_uses_generation_length_internal_session(monkeypatch):
-    token = "sk-presenton-0123456789abcdef." + "s" * 40
+def test_simposio_token_verifier_uses_generation_length_internal_session(monkeypatch):
+    token = "sk-simposio-0123456789abcdef." + "s" * 40
     _mock_api_key_verifier(monkeypatch, token)
     captured = {}
 
@@ -80,19 +80,19 @@ def test_presenton_token_verifier_uses_generation_length_internal_session(monkey
 
     monkeypatch.setattr(mcp_server, "get_jwt_strategy", strategy)
 
-    access_token = asyncio.run(mcp_server.PresentonTokenVerifier().verify_token(token))
+    access_token = asyncio.run(mcp_server.SimposioTokenVerifier().verify_token(token))
 
     assert access_token is not None
     assert access_token.claims["internal_session_token"] == "internal-session"
     assert captured["lifetime_seconds"] == 60 * 60
 
 
-def test_presenton_token_verifier_rejects_invalid_token(monkeypatch):
+def test_simposio_token_verifier_rejects_invalid_token(monkeypatch):
     _mock_api_key_verifier(monkeypatch, None)
-    verifier = mcp_server.PresentonTokenVerifier()
+    verifier = mcp_server.SimposioTokenVerifier()
 
     access_token = asyncio.run(
-        verifier.verify_token("sk-presenton-invalid-token")
+        verifier.verify_token("sk-simposio-invalid-token")
     )
 
     assert access_token is None
@@ -120,7 +120,7 @@ def test_attach_request_auth_header_uses_internal_session_without_forwarding_key
         mcp_server,
         "get_access_token",
         lambda: SimpleNamespace(
-            token="sk-presenton-0123456789abcdef." + "s" * 40,
+            token="sk-simposio-0123456789abcdef." + "s" * 40,
             claims={
                 "user_id": str(uuid.uuid4()),
                 "internal_session_token": "short-lived-session",
@@ -133,7 +133,7 @@ def test_attach_request_auth_header_uses_internal_session_without_forwarding_key
 
     assert "Authorization" not in request.headers
     assert "short-lived-session" in request.headers["Cookie"]
-    assert "sk-presenton" not in request.headers["Cookie"]
+    assert "sk-simposio" not in request.headers["Cookie"]
 
 
 def test_attach_request_auth_header_keeps_existing_auth_header(monkeypatch):
@@ -185,7 +185,7 @@ def test_attach_request_auth_header_forwards_public_origin(monkeypatch):
         "get_http_headers",
         lambda include=None: {
             "host": "internal.example",
-            "x-forwarded-host": "presenton.example.com",
+            "x-forwarded-host": "simposio.example.com",
             "x-forwarded-proto": "https",
         },
     )
@@ -193,9 +193,9 @@ def test_attach_request_auth_header_forwards_public_origin(monkeypatch):
 
     asyncio.run(mcp_server.attach_request_auth_header(request))
 
-    assert request.headers["X-Forwarded-Host"] == "presenton.example.com"
+    assert request.headers["X-Forwarded-Host"] == "simposio.example.com"
     assert request.headers["X-Forwarded-Proto"] == "https"
-    assert request.headers["X-Presenton-MCP-Request"] == "1"
+    assert request.headers["X-Simposio-MCP-Request"] == "1"
 
 
 def test_get_mcp_api_timeout_supports_long_running_requests():
@@ -211,8 +211,8 @@ def test_mcp_origin_allowlist_includes_loopback_and_configured_public_origin(
     monkeypatch,
 ):
     monkeypatch.setenv(
-        "PRESENTON_PUBLIC_URL",
-        "https://slides.example.com/presenton/",
+        "SIMPOSIO_PUBLIC_URL",
+        "https://slides.example.com/simposio/",
     )
 
     origins = mcp_server.get_mcp_allowed_origins()
@@ -220,12 +220,12 @@ def test_mcp_origin_allowlist_includes_loopback_and_configured_public_origin(
     assert "http://localhost:*" in origins
     assert "http://127.0.0.1:*" in origins
     assert "https://slides.example.com" in origins
-    assert "https://slides.example.com/presenton" not in origins
+    assert "https://slides.example.com/simposio" not in origins
     assert mcp_server.MCP_ALLOWED_HOSTS == ["localhost", "127.0.0.1", "::1"]
 
 
 def test_mcp_origin_allowlist_omits_unconfigured_public_origin(monkeypatch):
-    monkeypatch.delenv("PRESENTON_PUBLIC_URL", raising=False)
+    monkeypatch.delenv("SIMPOSIO_PUBLIC_URL", raising=False)
 
     origins = mcp_server.get_mcp_allowed_origins()
 

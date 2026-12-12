@@ -87,7 +87,7 @@ describe('presenter video share', () => {
     rememberVideoShare('a', '50%')
     expect(rememberedVideoShare('a')).toBe('50%')
     expect(rememberedVideoShare('b')).toBeNull()
-    localStorage.setItem('slideshows.videoShare.b', 'abc')
+    localStorage.setItem('simposio.videoShare.b', 'abc')
     expect(rememberedVideoShare('b')).toBeNull()
   })
 

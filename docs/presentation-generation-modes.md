@@ -1,6 +1,6 @@
 # Presentation generation modes
 
-Presenton supports two presentation-generation workflows:
+Simposio supports two presentation-generation workflows:
 
 - **Standard** uses predefined, fixed layouts for consistent and predictable
   results. It includes the outline-review step and supports built-in and custom
@@ -24,7 +24,7 @@ The default is `both`. An unset, empty, or unrecognized value also falls back
 to `both`. Values are case-insensitive and surrounding whitespace is ignored.
 
 > [!NOTE]
-> This setting configures the web UI and the tools exposed by Presenton's MCP
+> This setting configures the web UI and the tools exposed by Simposio's MCP
 > server. It is not an authorization control for the underlying REST API.
 
 ## Configure Docker Compose
@@ -67,7 +67,7 @@ docker compose up -d --force-recreate production
 Pass the variable with `-e` when starting the container:
 
 ```bash
-docker run -it --name presenton \
+docker run -it --name simposio \
   -p 5001:80 \
   -e PRESENTATION_GENERATION_MODE=standard \
   -v "./app_data:/app_data" \
@@ -80,7 +80,7 @@ environment does not update a running container.
 
 ## Configure a source deployment
 
-Set the variable before starting Presenton:
+Set the variable before starting Simposio:
 
 ```bash
 export PRESENTATION_GENERATION_MODE=both
@@ -96,7 +96,7 @@ server environment and is not a per-user preference.
 ## Choosing a mode
 
 - Choose `standard` when everyone should use fixed layouts, review outlines,
-  or work with Presenton templates.
+  or work with Simposio templates.
 - Choose `smart` when everyone should use adaptive layouts and proceed directly
   to streamed presentation generation.
 - Choose `both` when users should decide per presentation. This is the most
@@ -104,7 +104,7 @@ server environment and is not a per-user preference.
 
 ## Verify the configuration
 
-After restarting Presenton, open the presentation creation page:
+After restarting Simposio, open the presentation creation page:
 
 - With `both`, a **Standard** or **Smart** mode button appears above the prompt.
 - With `standard`, no mode button appears and generation follows the Standard
@@ -131,4 +131,4 @@ recognized; any other value falls back to `both`.
 ### Templates disappeared
 
 This is expected in `smart` mode. Select `standard` or `both` and restart
-Presenton to restore template and custom-template features.
+Simposio to restore template and custom-template features.

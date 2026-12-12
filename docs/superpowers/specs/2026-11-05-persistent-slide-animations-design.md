@@ -91,7 +91,7 @@ New nullable JSON column `slides.animation` (Alembic revision, plus a matching
 ```
 
 - `SlideModel.get_new_slide` deep-copies `animation`.
-- `services/presenton_cloud_persistence.py` reads and writes `animation`
+- `services/simposio_cloud_persistence.py` reads and writes `animation`
   alongside `ui`.
 - Migrating the legacy file: when `slide.animation` is null and
   `animation-plans.json` has an entry for the slide whose `html_hash` matches,

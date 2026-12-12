@@ -5,9 +5,9 @@ import type { RawUi, Selection, TemplateV2ClipboardPayload } from '@/slide-edito
 
 export type ClipboardPayload = TemplateV2ClipboardPayload
 
-export const CLIPBOARD_MIME = 'application/x-presenton-template-v2'
-export const CLIPBOARD_PREFIX = 'PRESENTON_TEMPLATE_V2:'
-export const CLIPBOARD_STORAGE_KEY = 'presenton-template-v2-clipboard'
+export const CLIPBOARD_MIME = 'application/x-simposio-template-v2'
+export const CLIPBOARD_PREFIX = 'SIMPOSIO_TEMPLATE_V2:'
+export const CLIPBOARD_STORAGE_KEY = 'simposio-template-v2-clipboard'
 const PASTE_OFFSET = 16
 
 let pasteSequence = 0
@@ -31,7 +31,7 @@ function isValidBox(value: unknown): boolean {
 function parsePayload(serialized: string): ClipboardPayload | null {
   try {
     const parsed = JSON.parse(serialized) as Partial<ClipboardPayload>
-    if (parsed.format !== 'presenton/template-v2' || parsed.version !== 1 || !isValidBox(parsed.absoluteBox)) return null
+    if (parsed.format !== 'simposio/template-v2' || parsed.version !== 1 || !isValidBox(parsed.absoluteBox)) return null
     const legacy =
       parsed.kind === 'component' && parsed.data && typeof parsed.data === 'object'
     const multi =

@@ -14,7 +14,7 @@ from api.v1.auth.principal import resolve_request_principal
 from api.v1.auth.users import get_jwt_strategy
 from models.sql.user import User
 from services.database import async_session_maker
-from services.presenton_cloud_proxy import maybe_proxy_presenton_cloud_request
+from services.simposio_cloud_proxy import maybe_proxy_simposio_cloud_request
 from utils.get_env import get_can_change_keys_env, is_disable_auth_enabled
 from utils.user_config import update_env_with_user_config
 
@@ -54,11 +54,11 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         if is_disable_auth_enabled():
-            # Auth-disabled, single-user runtime. It still needs the Presenton
+            # Auth-disabled, single-user runtime. It still needs the Simposio
             # Cloud provider proxy when that provider is selected; rows created
             # here use the existing nullable owner_id.
             async with async_session_maker() as session:
-                cloud_response = await maybe_proxy_presenton_cloud_request(
+                cloud_response = await maybe_proxy_simposio_cloud_request(
                     request,
                     session,
                     None,
@@ -122,7 +122,7 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
             admin_context_token = set_current_owner_is_admin(principal.is_admin)
             try:
                 if principal.method == "jwt":
-                    cloud_response = await maybe_proxy_presenton_cloud_request(
+                    cloud_response = await maybe_proxy_simposio_cloud_request(
                         request,
                         session,
                         user,

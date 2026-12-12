@@ -14,7 +14,7 @@
 
 - No change inside `servers/nextjs`.
 - `docker-compose.yml`, `Dockerfile`, `nginx.conf`, `docker-compose.frontend.yml` stay unchanged; backend defaults stay as today.
-- Only `${PRESENTON_HTTP_HOST_PORT:-5001}:80` is published. No 1455; Codex is ignored.
+- Only `${SIMPOSIO_HTTP_HOST_PORT:-5001}:80` is published. No 1455; Codex is ignored.
 - No TLS; pass `X-Forwarded-*` through.
 - Work on branch `feat/prod-compose`, not `main`.
 - New Docker files live in `docker/prod/`.
@@ -39,7 +39,7 @@
 - Test: `servers/fastapi/tests/unit/test_split_services.py`
 
 **Interfaces:**
-- Produces: `get_bind_host() -> str` (env `PRESENTON_BIND_HOST`, default `"127.0.0.1"`); `get_web_base_url() -> str` (env `NEXT_PUBLIC_URL` stripped of trailing `/`, default `"http://localhost"`); env `PRESENTON_SPLIT_SERVICES=true` for `start.js`.
+- Produces: `get_bind_host() -> str` (env `SIMPOSIO_BIND_HOST`, default `"127.0.0.1"`); `get_web_base_url() -> str` (env `NEXT_PUBLIC_URL` stripped of trailing `/`, default `"http://localhost"`); env `SIMPOSIO_SPLIT_SERVICES=true` for `start.js`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -47,13 +47,13 @@
 from utils.service_urls import get_bind_host, get_web_base_url
 
 def test_defaults(monkeypatch):
-    monkeypatch.delenv("PRESENTON_BIND_HOST", raising=False)
+    monkeypatch.delenv("SIMPOSIO_BIND_HOST", raising=False)
     monkeypatch.delenv("NEXT_PUBLIC_URL", raising=False)
     assert get_bind_host() == "127.0.0.1"
     assert get_web_base_url() == "http://localhost"
 
 def test_overrides(monkeypatch):
-    monkeypatch.setenv("PRESENTON_BIND_HOST", "0.0.0.0")
+    monkeypatch.setenv("SIMPOSIO_BIND_HOST", "0.0.0.0")
     monkeypatch.setenv("NEXT_PUBLIC_URL", "http://proxy:8080/")
     assert get_bind_host() == "0.0.0.0"
     assert get_web_base_url() == "http://proxy:8080"
@@ -63,7 +63,7 @@ Add `test_builtin_template_uses_web_base_url`: with `NEXT_PUBLIC_URL=http://prox
 
 - [ ] **Step 2:** `uv run pytest tests/unit/test_split_services.py -v` → FAIL (no module `utils.service_urls`).
 - [ ] **Step 3: Implement.** Create the two functions. Use `get_bind_host()` for the uvicorn host in `server.py` and the MCP `host=` (and its log line). `MCP_API_BASE_URL` and `MCP_ALLOWED_HOSTS` stay. Build both template URLs at call time, not import time (this replaces `_CUSTOM_COMPILE_URL`).
-- [ ] **Step 4: `start.js` split mode.** When `PRESENTON_SPLIT_SERVICES === "true"`: do not call `startNginx`, do not spawn or watch Next.js, do not wait on either, skip the startup banner. MCP `stdio` becomes `"inherit"` in this mode so its failures reach container logs. Everything else (app_data dirs, user config, export runtime, Ollama, FastAPI, MCP) is unchanged.
+- [ ] **Step 4: `start.js` split mode.** When `SIMPOSIO_SPLIT_SERVICES === "true"`: do not call `startNginx`, do not spawn or watch Next.js, do not wait on either, skip the startup banner. MCP `stdio` becomes `"inherit"` in this mode so its failures reach container logs. Everything else (app_data dirs, user config, export runtime, Ollama, FastAPI, MCP) is unchanged.
 - [ ] **Step 5:** `uv run pytest tests/unit/test_split_services.py tests/unit/test_small_surfaces_coverage.py tests/unit/test_mcp_server_auth.py -v` → PASS; `node --check start.js` → no output.
 - [ ] **Step 6: Commit** `feat(backend): allow running without in-container nginx and Next.js` (include the spec and this plan).
 
@@ -73,16 +73,16 @@ Add `test_builtin_template_uses_web_base_url`: with `NEXT_PUBLIC_URL=http://prox
 - Create: `docker/prod/api.Dockerfile`, `docker/prod/renderer.Dockerfile`, `docker/prod/frontend.Dockerfile`, `docker/prod/frontend.nginx.conf`, `docker/prod/frontend.Dockerfile.dockerignore`
 
 **Interfaces:**
-- Consumes: `PRESENTON_SPLIT_SERVICES`, `PRESENTON_BIND_HOST` (Task 1).
+- Consumes: `SIMPOSIO_SPLIT_SERVICES`, `SIMPOSIO_BIND_HOST` (Task 1).
 - Produces: `api` listens 8000 and 8001; `renderer` 3000; `frontend` 80. All three build with repository root as context.
 
-- [ ] **Step 1: `api.Dockerfile`.** Copy the root `Dockerfile` stages `fastapi-builder`, `assets-builder`, `runtime`. Drop `nextjs-builder`, the `nginx` apt package, the `nginx.conf` copy, and the three Next COPY lines; keep only `COPY servers/nextjs/public /app/servers/nextjs/public` (from the build context). Add `ENV PRESENTON_SPLIT_SERVICES=true PRESENTON_BIND_HOST=0.0.0.0`, `EXPOSE 8000 8001`.
-- [ ] **Step 2: `renderer.Dockerfile`.** Stage `nextjs-builder` copied from the root `Dockerfile`; runtime `node:22-bookworm-slim` with the same three COPY lines into `/app/servers/nextjs`, plus `COPY servers/fastapi/static /app/servers/fastapi/static` (`/api/update-svg` reads icons from disk). `ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 PRESENTON_APP_ROOT=/app`, `WORKDIR /app/servers/nextjs`, `CMD ["node","server.js"]`.
+- [ ] **Step 1: `api.Dockerfile`.** Copy the root `Dockerfile` stages `fastapi-builder`, `assets-builder`, `runtime`. Drop `nextjs-builder`, the `nginx` apt package, the `nginx.conf` copy, and the three Next COPY lines; keep only `COPY servers/nextjs/public /app/servers/nextjs/public` (from the build context). Add `ENV SIMPOSIO_SPLIT_SERVICES=true SIMPOSIO_BIND_HOST=0.0.0.0`, `EXPOSE 8000 8001`.
+- [ ] **Step 2: `renderer.Dockerfile`.** Stage `nextjs-builder` copied from the root `Dockerfile`; runtime `node:22-bookworm-slim` with the same three COPY lines into `/app/servers/nextjs`, plus `COPY servers/fastapi/static /app/servers/fastapi/static` (`/api/update-svg` reads icons from disk). `ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 SIMPOSIO_APP_ROOT=/app`, `WORKDIR /app/servers/nextjs`, `CMD ["node","server.js"]`.
 - [ ] **Step 3: `frontend.Dockerfile`.** `node:22-alpine`: `npm ci`, then `BACKEND_URL= npm run build` (empty, so the baked "classic settings" link is relative, not `localhost:5001`). Runtime `nginx:1.28-alpine` serving `dist`; `frontend.nginx.conf` uses `try_files $uri $uri/ /index.html`, `/assets/` immutable for 1y, `index.html` `no-cache`. The dockerignore excludes `**/node_modules`, `frontend/dist`, `frontend/.env`, `frontend/test-results`.
-- [ ] **Step 4: Build.** `for s in api renderer frontend; do docker build -f docker/prod/$s.Dockerfile -t presenton-prod-$s . || break; done` → three successful builds. Run in the background; it is slow.
+- [ ] **Step 4: Build.** `for s in api renderer frontend; do docker build -f docker/prod/$s.Dockerfile -t simposio-prod-$s . || break; done` → three successful builds. Run in the background; it is slow.
 - [ ] **Step 5: Check contents.**
-  - `docker run --rm presenton-prod-api sh -c 'test ! -e /app/servers/nextjs/server.js && test -d /app/servers/nextjs/public/vendor/fonts && ! command -v nginx && echo OK'` → `OK`
-  - `docker run --rm presenton-prod-frontend sh -c '! grep -rq "localhost:5001" /usr/share/nginx/html && echo OK'` → `OK`
+  - `docker run --rm simposio-prod-api sh -c 'test ! -e /app/servers/nextjs/server.js && test -d /app/servers/nextjs/public/vendor/fonts && ! command -v nginx && echo OK'` → `OK`
+  - `docker run --rm simposio-prod-frontend sh -c '! grep -rq "localhost:5001" /usr/share/nginx/html && echo OK'` → `OK`
 - [ ] **Step 6: Commit** `build: production images for api, renderer and frontend`.
 
 ### Task 3: Proxy config and compose file
@@ -109,7 +109,7 @@ def test_listeners_and_defaults():
 
 def test_only_one_published_port():
     assert re.findall(r'^\s*-\s*"[^"]*:\d+"\s*$', compose, re.M) == [
-        '      - "${PRESENTON_HTTP_HOST_PORT:-5001}:80"']
+        '      - "${SIMPOSIO_HTTP_HOST_PORT:-5001}:80"']
     assert "1455" not in compose
 ```
 
@@ -123,10 +123,10 @@ def test_only_one_published_port():
   - Port 80: the five exact renderer routes (all with the forwarded headers), `/` to `frontend_up`.
   - Port 8080: `/api/v1/`, `/api/v2/`, `/static/`, `/app_data/*` and `/_auth_check` as on port 80; `/` to `renderer_up`. Put the shared locations in `docker/prod/proxy.locations.conf` and `include` it in both servers.
 - [ ] **Step 4: `docker-compose.prod.yml`.**
-  - `name: presenton-prod`; `restart: unless-stopped` on all; builds use context `.` and the Task 2 Dockerfiles.
+  - `name: simposio-prod`; `restart: unless-stopped` on all; builds use context `.` and the Task 2 Dockerfiles.
   - `x-app-env: &app-env` as a **mapping** with every variable from `docker-compose.yml`'s `production.environment`, same defaults, except `PUPPETEER_EXECUTABLE_PATH` and all `CODEX_*`. Add `DISABLE_AUTH: ${DISABLE_AUTH:-}` only if `docker-compose.yml` sets it (it does not today, so omit).
-  - `api`: `<<: *app-env`, `NEXT_PUBLIC_URL: http://proxy:8080`, `PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium`; volumes `${PRESENTON_APP_DATA_PATH:-./app_data}:/app_data`, `./secrets:/secrets`; healthcheck `curl -fsS http://127.0.0.1:8000/api/v1/auth/status`, `start_period: 120s`. Templates are baked into the image, not mounted.
-  - `renderer`: `<<: *app-env`, `FAST_API_INTERNAL_URL: http://api:8000`, `APP_DATA_DIRECTORY: /app_data`, `USER_CONFIG_PATH: /app_data/userConfig.json`, `TEMP_DIRECTORY: /tmp/presenton`; same `app_data` volume; `depends_on: api: service_healthy`.
+  - `api`: `<<: *app-env`, `NEXT_PUBLIC_URL: http://proxy:8080`, `PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium`; volumes `${SIMPOSIO_APP_DATA_PATH:-./app_data}:/app_data`, `./secrets:/secrets`; healthcheck `curl -fsS http://127.0.0.1:8000/api/v1/auth/status`, `start_period: 120s`. Templates are baked into the image, not mounted.
+  - `renderer`: `<<: *app-env`, `FAST_API_INTERNAL_URL: http://api:8000`, `APP_DATA_DIRECTORY: /app_data`, `USER_CONFIG_PATH: /app_data/userConfig.json`, `TEMP_DIRECTORY: /tmp/simposio`; same `app_data` volume; `depends_on: api: service_healthy`.
   - `proxy`: `nginx:1.28-alpine`, the one published port, config files and `app_data` mounted `:ro`; `depends_on` the other three being started.
 - [ ] **Step 5:** the test passes; `docker compose -f docker-compose.prod.yml config -q` → no output.
 - [ ] **Step 6: Commit** `feat: production compose with separate nginx proxy`.
@@ -136,7 +136,7 @@ def test_only_one_published_port():
 **Files:**
 - Modify: `CLAUDE.md` (Frontend section), `README.md` (a short production section)
 
-- [ ] **Step 1: Start on a copy.** `cp -a app_data <scratchpad>/prod-app-data`, then `PRESENTON_APP_DATA_PATH=<scratchpad>/prod-app-data PRESENTON_HTTP_HOST_PORT=5002 docker compose -f docker-compose.prod.yml up -d --build` → all four services up, `api` healthy.
+- [ ] **Step 1: Start on a copy.** `cp -a app_data <scratchpad>/prod-app-data`, then `SIMPOSIO_APP_DATA_PATH=<scratchpad>/prod-app-data SIMPOSIO_HTTP_HOST_PORT=5002 docker compose -f docker-compose.prod.yml up -d --build` → all four services up, `api` healthy.
 - [ ] **Step 2: HTTP checks** against `localhost:5002`:
   - `/` and `/p/anything` → 200 with the Vue `index.html`; no `/_next/` in the body.
   - `/api/v1/auth/status` → 200. `/api/templates` → 200.

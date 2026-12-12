@@ -509,7 +509,7 @@ def _run_generation_with_animate(animate, resolve_mock, *, async_status=None):
                 request=request,
                 presentation_id=presentation_id,
                 async_status=async_status,
-                export_cookie_header="presenton_session=abc",
+                export_cookie_header="simposio_session=abc",
                 sql_session=session,
             )
         )
@@ -530,7 +530,7 @@ def test_generate_with_animate_calls_resolve():
     args = resolve.await_args.args
     presentation = args[1]
     assert presentation.id == presentation_id
-    assert args[2] == "presenton_session=abc"
+    assert args[2] == "simposio_session=abc"
     # Planned only once the slides are saved, and before the export.
     events = [name for name, _ in order]
     first_slides_commit = next(

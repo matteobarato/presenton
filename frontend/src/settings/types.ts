@@ -146,9 +146,9 @@ export interface ProviderConfig {
   CODEX_EMAIL?: string
   CODEX_IS_PRO?: boolean
 
-  // Managed by the sign-in flows (Presenton Cloud)
-  PRESENTON_CONNECTED?: boolean
-  PRESENTON_EMAIL?: string | null
+  // Managed by the sign-in flows (Simposio Cloud)
+  SIMPOSIO_CONNECTED?: boolean
+  SIMPOSIO_EMAIL?: string | null
 
   [key: string]: unknown
 }
@@ -159,8 +159,8 @@ export const OAUTH_MANAGED_FIELDS: readonly string[] = [
   'CODEX_REFRESH_TOKEN',
   'CODEX_TOKEN_EXPIRES',
   'CODEX_ACCOUNT_ID',
-  'PRESENTON_CONNECTED',
-  'PRESENTON_EMAIL',
+  'SIMPOSIO_CONNECTED',
+  'SIMPOSIO_EMAIL',
 ]
 
 /** Sections that edit the provider draft (and share its save bar). */

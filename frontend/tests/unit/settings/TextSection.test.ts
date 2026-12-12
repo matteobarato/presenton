@@ -60,10 +60,10 @@ describe('TextSection', () => {
     const w = mountSection({})
     expect(w.get('button[role="combobox"]').text()).toBe('Select text provider')
     expect(w.find('input').exists()).toBe(false)
-    expect(w.text()).toContain('ChatGPT sign-in and Presenton Cloud are set up in the classic app.')
+    expect(w.text()).toContain('ChatGPT sign-in and Simposio Cloud are set up in the classic app.')
   })
 
-  it('lists the 15 key-based providers and neither ChatGPT nor Presenton', async () => {
+  it('lists the 15 key-based providers and neither ChatGPT nor Simposio', async () => {
     const w = mountSection({})
     await openPicker(w)
     const labels = options().map((o) => o.querySelector('span span')?.textContent)
@@ -71,7 +71,7 @@ describe('TextSection', () => {
     expect(labels).toEqual(TEXT_PROVIDERS.map((r) => r.label))
     const all = options().map((o) => o.textContent).join(' ')
     expect(all).not.toContain('ChatGPT')
-    expect(all).not.toContain('Presenton')
+    expect(all).not.toContain('Simposio')
   })
 
   it('emits the provider when one is picked', async () => {
@@ -257,7 +257,7 @@ describe('TextSection', () => {
     })
 
     it('does not render the advanced settings for the read-only sign-in cards', async () => {
-      for (const config of [{ LLM: 'codex', CODEX_MODEL: 'gpt-5' }, { LLM: 'presenton', PRESENTON_EMAIL: 'a@b.test' }]) {
+      for (const config of [{ LLM: 'codex', CODEX_MODEL: 'gpt-5' }, { LLM: 'simposio', SIMPOSIO_EMAIL: 'a@b.test' }]) {
         const w = mountSection(config)
         await flushPromises()
         expect(w.text()).not.toContain('Advanced text-provider settings')
@@ -267,20 +267,20 @@ describe('TextSection', () => {
       }
     })
 
-    it('shows Presenton Cloud with the account email only', () => {
-      const w = mountSection({ LLM: 'presenton', PRESENTON_EMAIL: 'a@b.test', PRESENTON_CONNECTED: true, PRESENTON_ACCESS_TOKEN: 'tok-fake' })
-      expect(w.text()).toContain('Presenton')
+    it('shows Simposio Cloud with the account email only', () => {
+      const w = mountSection({ LLM: 'simposio', SIMPOSIO_EMAIL: 'a@b.test', SIMPOSIO_CONNECTED: true, SIMPOSIO_ACCESS_TOKEN: 'tok-fake' })
+      expect(w.text()).toContain('Simposio')
       expect(w.text()).toContain('a@b.test')
       expect(w.text()).not.toContain('tok-fake')
       expect(w.text().toLowerCase()).not.toContain('token')
       expect(w.find('input').exists()).toBe(false)
     })
 
-    it('shows the accountEmail prop for Presenton Cloud, and ignores it for other providers', () => {
-      const w = mountSection({ LLM: 'presenton' })
+    it('shows the accountEmail prop for Simposio Cloud, and ignores it for other providers', () => {
+      const w = mountSection({ LLM: 'simposio' })
       expect(w.text()).toContain('Connected account')
       wrapper!.unmount()
-      wrapper = mount(TextSection, { attachTo: document.body, props: { config: { LLM: 'presenton' }, accountEmail: 'a@b.test' } })
+      wrapper = mount(TextSection, { attachTo: document.body, props: { config: { LLM: 'simposio' }, accountEmail: 'a@b.test' } })
       expect(wrapper.text()).toContain('a@b.test')
       wrapper.unmount()
       wrapper = mount(TextSection, { attachTo: document.body, props: { config: { LLM: 'codex', CODEX_MODEL: 'gpt-5' }, accountEmail: 'a@b.test' } })
@@ -288,7 +288,7 @@ describe('TextSection', () => {
     })
 
     it('falls back to "Connected account" without an email', () => {
-      const w = mountSection({ LLM: 'presenton', PRESENTON_EMAIL: null })
+      const w = mountSection({ LLM: 'simposio', SIMPOSIO_EMAIL: null })
       expect(w.text()).toContain('Connected account')
     })
 

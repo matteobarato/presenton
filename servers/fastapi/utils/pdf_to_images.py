@@ -1,6 +1,6 @@
 """Rasterize an exported presentation PDF into per-slide PNG frames.
 
-Presenton exports a deck to PDF through a headless Chromium render where each
+Simposio exports a deck to PDF through a headless Chromium render where each
 slide is pinned to a fixed 1280x720 CSS-pixel page (see
 `app/(export)/pdf-maker/PdfMakerPage.tsx`), so the PDF's page order is the
 deck's slide order and every page has the same size. The video pipeline needs

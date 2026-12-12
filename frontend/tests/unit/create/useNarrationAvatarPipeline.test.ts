@@ -11,7 +11,7 @@ import type { DeckAvatars } from '@/components/editor/inspector/video/useDeckAva
 
 type Cb = { onSuccess?: (d?: unknown) => void; onError?: (e: unknown) => void }
 
-const KEY = 'slideshows.pipeline.p1'
+const KEY = 'simposio.pipeline.p1'
 
 interface FakeSlide {
   id: string

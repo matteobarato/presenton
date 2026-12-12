@@ -16,7 +16,7 @@ from models.sql.user import User
 from utils.datetime_utils import get_current_utc_datetime
 
 
-API_KEY_PREFIX = "sk-presenton-"
+API_KEY_PREFIX = "sk-simposio-"
 DEFAULT_EXPIRY_DAYS = 90
 MAX_EXPIRY_DAYS = 365
 API_KEY_ID_PATTERN = re.compile(r"^[0-9a-f]{16}$")

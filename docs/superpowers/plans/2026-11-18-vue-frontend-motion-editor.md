@@ -38,7 +38,7 @@
 
 **Files:**
 - Create: `servers/fastapi/alembic/versions/c4d6e8f0a2b3_add_slide_animation.py` (down_revision `b3c5d7e9f1a4`)
-- Modify: `servers/fastapi/models/sql/slide.py`, `servers/fastapi/migrations.py` (add an `animation` `_has_column` readiness check beside `slide_ui_ready`, following the existing pattern), `servers/fastapi/services/presenton_cloud_persistence.py` (read/write `animation` next to `ui`)
+- Modify: `servers/fastapi/models/sql/slide.py`, `servers/fastapi/migrations.py` (add an `animation` `_has_column` readiness check beside `slide_ui_ready`, following the existing pattern), `servers/fastapi/services/simposio_cloud_persistence.py` (read/write `animation` next to `ui`)
 - Test: `servers/fastapi/tests/unit/test_migrations.py`, `servers/fastapi/tests/unit/test_slide_model.py` (create)
 
 **Interfaces:**

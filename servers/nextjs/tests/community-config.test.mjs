@@ -11,7 +11,7 @@ let communityConfig;
 let temporaryDirectory;
 
 test.before(async () => {
-  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-community-config-"));
+  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "simposio-community-config-"));
   const entryFile = path.join(temporaryDirectory, "entry.ts");
   const outputFile = path.join(temporaryDirectory, "bundle.mjs");
   await writeFile(

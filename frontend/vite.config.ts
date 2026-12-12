@@ -9,7 +9,7 @@ const sharedRenderer = fileURLToPath(new URL('../servers/nextjs/shared/slide-ren
 
 export default defineConfig({
   // Shown by the "backend unreachable" banner.
-  define: { __SLIDESHOWS_BACKEND_URL__: JSON.stringify(backendUrl) },
+  define: { __SIMPOSIO_BACKEND_URL__: JSON.stringify(backendUrl) },
   plugins: [vue(), tailwindcss()],
   resolve: {
     alias: [
@@ -25,7 +25,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    fs: { allow: [searchForWorkspaceRoot(process.cwd()), sharedRenderer, fileURLToPath(new URL('../servers/nextjs/public/vendor/presenton-chart-config.js', import.meta.url))] },
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), sharedRenderer, fileURLToPath(new URL('../servers/nextjs/public/vendor/simposio-chart-config.js', import.meta.url))] },
     proxy: proxyTargets(backendUrl),
     watch: { usePolling: process.env.CHOKIDAR_USEPOLLING === 'true' },
   },

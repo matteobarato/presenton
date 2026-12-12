@@ -124,12 +124,12 @@ The automated totals are only a screen. I opened these renders and judged them b
 - The per-layout tables below come from the fresh automated run after all fixes. FAIL/MAX rows are candidates to open, not confirmed defects, unless they're listed above.
 - Contact-sheet paths point to the session scratchpad and may be cleared. Re-render with the command below to regenerate them.
 - Rendering ran with the stack off, so anything that needs the API or renderer routes is unverified.
-- Reproduce: `servers/fastapi/.venv/bin/python .claude/skills/slideshows-templates/scripts/validate_layout.py templates/<t>/template.json --quiet` and `node .claude/skills/slideshows-templates/scripts/render_layouts.mjs templates/<t>/template.json --variants sample,max,avatar --out <dir>`.
+- Reproduce: `servers/fastapi/.venv/bin/python .claude/skills/simposio-templates/scripts/validate_layout.py templates/<t>/template.json --quiet` and `node .claude/skills/simposio-templates/scripts/render_layouts.mjs templates/<t>/template.json --variants sample,max,avatar --out <dir>`.
 
 
 ## civic
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/civic/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/civic/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -172,7 +172,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## dynamic
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/dynamic/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/dynamic/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -218,7 +218,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## editorial
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/editorial/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/editorial/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -256,7 +256,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## executive
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/executive/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/executive/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -302,7 +302,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## general
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/general/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/general/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -328,7 +328,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## horizon
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/horizon/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/horizon/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -370,7 +370,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## modern
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/modern/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/modern/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -394,7 +394,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## momentum
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/momentum/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/momentum/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -439,7 +439,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## mosaic
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/mosaic/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/mosaic/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -487,7 +487,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## pulse
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/pulse/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/pulse/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -529,7 +529,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## standard
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/standard/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/standard/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -554,7 +554,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## studio
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/studio/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/studio/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -577,7 +577,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## swift
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/swift/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/swift/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|
@@ -600,7 +600,7 @@ Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-
 
 ## verdant
 
-Contact sheet: `/tmp/claude-1000/-var-www-presenton-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/verdant/contact-sheet.png`
+Contact sheet: `/tmp/claude-1000/-var-www-simposio-frontend/ec3136a5-e8ae-4ac8-a5cf-3348c7244564/scratchpad/final/render/verdant/contact-sheet.png`
 
 | Layout | Status | Findings |
 |---|---|---|

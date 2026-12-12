@@ -19,7 +19,7 @@ vi.mock('@/api/providerSettings', () => ({
   getProviderSettings,
   saveProviderSettings,
   getCodexAuthStatus: vi.fn(),
-  getPresentonLinkStatus: vi.fn(),
+  getSimposioLinkStatus: vi.fn(),
 }))
 vi.mock('@/api/providerModels', () => ({ checkStockImageKey: vi.fn().mockResolvedValue(undefined), listOllamaModels: vi.fn() }))
 vi.mock('@/api/auth', () => ({ getAuthStatus: vi.fn(), logout }))
@@ -313,12 +313,12 @@ describe('SettingsView', () => {
     expect(router.currentRoute.value.name).toBe('login')
   })
 
-  it('shows the Presenton account email without any token, and never PUTs OAuth fields', async () => {
+  it('shows the Simposio account email without any token, and never PUTs OAuth fields', async () => {
     signIn('admin')
     getProviderSettings.mockResolvedValue({
-      LLM: 'presenton',
-      PRESENTON_EMAIL: 'a@b.test',
-      PRESENTON_CONNECTED: true,
+      LLM: 'simposio',
+      SIMPOSIO_EMAIL: 'a@b.test',
+      SIMPOSIO_CONNECTED: true,
       CODEX_ACCESS_TOKEN: 'codex-tok-fake',
       CODEX_REFRESH_TOKEN: 'codex-refresh-fake',
     })
@@ -337,7 +337,7 @@ describe('SettingsView', () => {
     await flushPromises()
     expect(saveProviderSettings).toHaveBeenCalledTimes(1)
     const keys = Object.keys(saveProviderSettings.mock.calls[0]![0])
-    expect(keys.filter((k) => /^(PRESENTON_|CODEX_)/.test(k))).toEqual([])
+    expect(keys.filter((k) => /^(SIMPOSIO_|CODEX_)/.test(k))).toEqual([])
   })
 
   it('redirects a non-admin away from Users and API keys to Account', async () => {

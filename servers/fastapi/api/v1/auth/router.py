@@ -26,11 +26,11 @@ from api.v1.auth.config import (
     persist_admin_credentials,
 )
 from api.v1.auth.personal_keys import PERSONAL_API_KEYS_ROUTER
-from api.v1.auth.presenton_oauth import PRESENTON_OAUTH_ROUTER
+from api.v1.auth.simposio_oauth import SIMPOSIO_OAUTH_ROUTER
 
 
 API_V1_AUTH_ROUTER = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
-API_V1_AUTH_ROUTER.include_router(PRESENTON_OAUTH_ROUTER)
+API_V1_AUTH_ROUTER.include_router(SIMPOSIO_OAUTH_ROUTER)
 API_V1_AUTH_ROUTER.include_router(PERSONAL_API_KEYS_ROUTER)
 
 

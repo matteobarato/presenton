@@ -23,14 +23,14 @@ describe('textSummary', () => {
   it('uses CODEX_MODEL for ChatGPT sign-in', () => {
     expect(textSummary({ LLM: 'codex', CODEX_MODEL: 'gpt-5.4' })).toBe('ChatGPT (gpt-5.4)')
   })
-  it('shows Presenton without a model', () => {
-    expect(textSummary({ LLM: 'presenton' })).toBe('Presenton')
+  it('shows Simposio without a model', () => {
+    expect(textSummary({ LLM: 'simposio' })).toBe('Simposio')
   })
 })
 
 describe('imageSummary', () => {
-  it('is cloud for presenton', () => {
-    expect(imageSummary({ LLM: 'presenton', IMAGE_PROVIDER: 'pexels' })).toBe('Cloud images')
+  it('is cloud for simposio', () => {
+    expect(imageSummary({ LLM: 'simposio', IMAGE_PROVIDER: 'pexels' })).toBe('Cloud images')
   })
   it('reports disabled generation', () => {
     expect(imageSummary({ LLM: 'openai', DISABLE_IMAGE_GENERATION: true })).toBe('Image generation disabled')
@@ -47,8 +47,8 @@ describe('imageSummary', () => {
 })
 
 describe('webSearchSummary', () => {
-  it('is cloud for presenton', () => {
-    expect(webSearchSummary({ LLM: 'presenton' })).toBe('Cloud web search')
+  it('is cloud for simposio', () => {
+    expect(webSearchSummary({ LLM: 'simposio' })).toBe('Cloud web search')
   })
   it('shows the provider when grounding is on', () => {
     expect(webSearchSummary({ LLM: 'openai', WEB_GROUNDING: true, WEB_SEARCH_PROVIDER: 'Tavily' })).toBe('Web: Tavily')

@@ -2073,15 +2073,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/status": {
+    "/api/v1/auth/simposio/status": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Presenton Provider Status */
-        get: operations["presenton_provider_status_api_v1_auth_presenton_status_get"];
+        /** Simposio Provider Status */
+        get: operations["simposio_provider_status_api_v1_auth_simposio_status_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2090,7 +2090,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/logout": {
+    "/api/v1/auth/simposio/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -2099,15 +2099,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout Presenton Account */
-        post: operations["logout_presenton_account_api_v1_auth_presenton_logout_post"];
+        /** Logout Simposio Account */
+        post: operations["logout_simposio_account_api_v1_auth_simposio_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/device/start": {
+    "/api/v1/auth/simposio/device/start": {
         parameters: {
             query?: never;
             header?: never;
@@ -2116,15 +2116,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start Presenton Provider Connection */
-        post: operations["start_presenton_provider_connection_api_v1_auth_presenton_device_start_post"];
+        /** Start Simposio Provider Connection */
+        post: operations["start_simposio_provider_connection_api_v1_auth_simposio_device_start_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/device/poll": {
+    "/api/v1/auth/simposio/device/poll": {
         parameters: {
             query?: never;
             header?: never;
@@ -2133,8 +2133,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Poll Presenton Provider Connection */
-        post: operations["poll_presenton_provider_connection_api_v1_auth_presenton_device_poll_post"];
+        /** Poll Simposio Provider Connection */
+        post: operations["poll_simposio_provider_connection_api_v1_auth_simposio_device_poll_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3225,7 +3225,7 @@ export interface components {
         CreateTemplateRequest: {
             /**
              * Pptx Url
-             * @description Presenton-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
+             * @description Simposio-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
              */
             pptx_url: string;
             /**
@@ -3635,7 +3635,7 @@ export interface components {
             include_title_slide: boolean;
             /**
              * Files
-             * @description Previously uploaded Presenton file paths
+             * @description Previously uploaded Simposio file paths
              */
             files?: string[] | null;
             /** Community Design Ids */
@@ -3926,7 +3926,7 @@ export interface components {
         InitTemplateRequest: {
             /**
              * Pptx Url
-             * @description Presenton-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
+             * @description Simposio-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
              */
             pptx_url: string;
             /**
@@ -4032,7 +4032,7 @@ export interface components {
         McpFilesUploadResponse: {
             /**
              * File Paths
-             * @description Presenton-owned file paths. Pass this exact array as files to Standard or Smart presentation generation.
+             * @description Simposio-owned file paths. Pass this exact array as files to Standard or Smart presentation generation.
              */
             file_paths: string[];
         };
@@ -4047,7 +4047,7 @@ export interface components {
         McpTemplateUploadResponse: {
             /**
              * Pptx Url
-             * @description Ready-to-use Presenton PPTX URL. Pass this exact value to start_template_generation.
+             * @description Ready-to-use Simposio PPTX URL. Pass this exact value to start_template_generation.
              */
             pptx_url: string;
             /**
@@ -4737,13 +4737,13 @@ export interface components {
             /** Archetype */
             archetype?: string | null;
         };
-        /** PresentonDevicePollRequest */
-        PresentonDevicePollRequest: {
+        /** SimposioDevicePollRequest */
+        SimposioDevicePollRequest: {
             /** Device Code */
             device_code: string;
         };
-        /** PresentonDeviceStartRequest */
-        PresentonDeviceStartRequest: {
+        /** SimposioDeviceStartRequest */
+        SimposioDeviceStartRequest: {
             /** Device Name */
             device_name?: string | null;
         };
@@ -5449,7 +5449,7 @@ export interface components {
             thumbnail?: string | null;
             /**
              * Preview Url
-             * @description Absolute URL for viewing this template in the Presenton UI
+             * @description Absolute URL for viewing this template in the Simposio UI
              */
             preview_url?: string | null;
             /**
@@ -5496,7 +5496,7 @@ export interface components {
             thumbnail?: string | null;
             /**
              * Preview Url
-             * @description Absolute URL for viewing this template in the Presenton UI
+             * @description Absolute URL for viewing this template in the Simposio UI
              */
             preview_url?: string | null;
             /**
@@ -9770,7 +9770,7 @@ export interface operations {
             };
         };
     };
-    presenton_provider_status_api_v1_auth_presenton_status_get: {
+    simposio_provider_status_api_v1_auth_simposio_status_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -9790,7 +9790,7 @@ export interface operations {
             };
         };
     };
-    logout_presenton_account_api_v1_auth_presenton_logout_post: {
+    logout_simposio_account_api_v1_auth_simposio_logout_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9810,7 +9810,7 @@ export interface operations {
             };
         };
     };
-    start_presenton_provider_connection_api_v1_auth_presenton_device_start_post: {
+    start_simposio_provider_connection_api_v1_auth_simposio_device_start_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9819,7 +9819,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PresentonDeviceStartRequest"];
+                "application/json": components["schemas"]["SimposioDeviceStartRequest"];
             };
         };
         responses: {
@@ -9843,7 +9843,7 @@ export interface operations {
             };
         };
     };
-    poll_presenton_provider_connection_api_v1_auth_presenton_device_poll_post: {
+    poll_simposio_provider_connection_api_v1_auth_simposio_device_poll_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9852,7 +9852,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PresentonDevicePollRequest"];
+                "application/json": components["schemas"]["SimposioDevicePollRequest"];
             };
         };
         responses: {

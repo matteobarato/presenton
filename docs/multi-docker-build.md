@@ -1,6 +1,6 @@
 # Multi-Arch Docker Release
 
-This document describes how to publish `presenton` as a multi-architecture image to GitHub Container Registry (`ghcr.io`).
+This document describes how to publish `simposio` as a multi-architecture image to GitHub Container Registry (`ghcr.io`).
 
 The flow is:
 
@@ -14,7 +14,7 @@ The flow is:
 After a successful local production build, the image should exist as:
 
 ```text
-presenton-3-production:latest
+simposio-3-production:latest
 ```
 
 ## Release Tags
@@ -33,7 +33,7 @@ ghcr.io/presenton/presenton:latest
 Run this on the Mac machine that built the ARM64 image:
 
 ```bash
-docker tag presenton-3-production:latest \
+docker tag simposio-3-production:latest \
   ghcr.io/presenton/presenton:v0.9.3-beta-arm64
 
 docker push ghcr.io/presenton/presenton:v0.9.3-beta-arm64
@@ -44,7 +44,7 @@ docker push ghcr.io/presenton/presenton:v0.9.3-beta-arm64
 Run this on the Linux machine that built the AMD64 image:
 
 ```bash
-docker tag presenton-3-production:latest \
+docker tag simposio-3-production:latest \
   ghcr.io/presenton/presenton:v0.9.3-beta-amd64
 
 docker push ghcr.io/presenton/presenton:v0.9.3-beta-amd64

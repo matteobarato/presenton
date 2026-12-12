@@ -935,7 +935,7 @@ def _repeated_child_for_index(
     if not isinstance(source, dict):
         return source
 
-    source.pop("__presenton_manual_position", None)
+    source.pop("__simposio_manual_position", None)
     if index >= len(children):
         _normalize_repeated_names(source, index)
     return source

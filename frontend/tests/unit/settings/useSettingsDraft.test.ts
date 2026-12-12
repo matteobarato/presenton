@@ -7,12 +7,12 @@ import { useSettingsDraft } from '@/composables/useSettingsDraft'
 
 const saveProviderSettings = vi.hoisted(() => vi.fn<(c: ProviderConfig) => Promise<ProviderConfig>>())
 const getCodexAuthStatus = vi.hoisted(() => vi.fn<() => Promise<string>>())
-const getPresentonLinkStatus = vi.hoisted(() => vi.fn<() => Promise<boolean>>())
+const getSimposioLinkStatus = vi.hoisted(() => vi.fn<() => Promise<boolean>>())
 const checkStockImageKey = vi.hoisted(() => vi.fn<(p: string, k: string) => Promise<void>>())
 const listOllamaModels = vi.hoisted(() => vi.fn<(u: string) => Promise<{ name: string }[]>>())
 const toast = vi.hoisted(() => ({ error: vi.fn(), warning: vi.fn(), success: vi.fn() }))
 
-vi.mock('@/api/providerSettings', () => ({ saveProviderSettings, getCodexAuthStatus, getPresentonLinkStatus }))
+vi.mock('@/api/providerSettings', () => ({ saveProviderSettings, getCodexAuthStatus, getSimposioLinkStatus }))
 vi.mock('@/api/providerModels', () => ({ checkStockImageKey, listOllamaModels }))
 vi.mock('vue-sonner', () => ({ toast }))
 
@@ -24,7 +24,7 @@ const base = (): ProviderConfig => ({
   IMAGE_PROVIDER: 'dall-e-3',
   DISABLE_IMAGE_GENERATION: 'false' as unknown as boolean,
   CODEX_ACCESS_TOKEN: 'tok',
-  PRESENTON_EMAIL: 'a@b.c',
+  SIMPOSIO_EMAIL: 'a@b.c',
 })
 
 function toastText(): string {
@@ -42,12 +42,12 @@ function setup(config: ProviderConfig = base()) {
 describe('useSettingsDraft', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    for (const m of [saveProviderSettings, getCodexAuthStatus, getPresentonLinkStatus, checkStockImageKey, listOllamaModels])
+    for (const m of [saveProviderSettings, getCodexAuthStatus, getSimposioLinkStatus, checkStockImageKey, listOllamaModels])
       m.mockReset()
     for (const m of Object.values(toast)) m.mockReset()
     saveProviderSettings.mockImplementation(async (c) => ({ ...c }))
     getCodexAuthStatus.mockResolvedValue('authenticated')
-    getPresentonLinkStatus.mockResolvedValue(true)
+    getSimposioLinkStatus.mockResolvedValue(true)
     checkStockImageKey.mockResolvedValue()
     listOllamaModels.mockResolvedValue([{ name: 'llama3' }])
     refreshRuntime = vi.fn().mockResolvedValue(undefined)
@@ -58,7 +58,7 @@ describe('useSettingsDraft', () => {
     const d = setup()
     for (const c of [d.draft.value, d.original.value]) {
       expect(c.CODEX_ACCESS_TOKEN).toBeUndefined()
-      expect(c.PRESENTON_EMAIL).toBeUndefined()
+      expect(c.SIMPOSIO_EMAIL).toBeUndefined()
       expect(c.OPENAI_API_KEY).toBe(KEY)
     }
     expect(d.dirty.value).toBe(false)
@@ -228,7 +228,7 @@ describe('useSettingsDraft', () => {
     expect(body.DISABLE_IMAGE_GENERATION).toBe(false)
     expect(body.OPENAI_MODEL).toBe('gpt-5')
     expect(body.CODEX_ACCESS_TOKEN).toBeUndefined()
-    expect(body.PRESENTON_EMAIL).toBeUndefined()
+    expect(body.SIMPOSIO_EMAIL).toBeUndefined()
     expect(refreshRuntime).toHaveBeenCalledTimes(1)
     expect(d.dirty.value).toBe(false)
     expect(d.saving.value).toBe(false)
@@ -256,18 +256,18 @@ describe('useSettingsDraft', () => {
     })
   })
 
-  it('presenton unlinked stops before the PUT', async () => {
-    getPresentonLinkStatus.mockResolvedValue(false)
-    const d = setup({ LLM: 'presenton' })
+  it('simposio unlinked stops before the PUT', async () => {
+    getSimposioLinkStatus.mockResolvedValue(false)
+    const d = setup({ LLM: 'simposio' })
     expect(await d.save()).toEqual({ ok: false })
     expect(saveProviderSettings).not.toHaveBeenCalled()
-    expect(toast.warning).toHaveBeenCalledWith('Connect Presenton first', {
-      description: 'Sign in to Presenton Cloud before selecting it as the text provider.',
+    expect(toast.warning).toHaveBeenCalledWith('Connect Simposio first', {
+      description: 'Sign in to Simposio Cloud before selecting it as the text provider.',
     })
   })
 
-  it('presenton linked saves and skips the stock check', async () => {
-    const d = setup({ LLM: 'presenton', IMAGE_PROVIDER: 'pexels', PEXELS_API_KEY: KEY })
+  it('simposio linked saves and skips the stock check', async () => {
+    const d = setup({ LLM: 'simposio', IMAGE_PROVIDER: 'pexels', PEXELS_API_KEY: KEY })
     expect((await d.save()).ok).toBe(true)
     expect(checkStockImageKey).not.toHaveBeenCalled()
   })
@@ -330,8 +330,8 @@ describe('useSettingsDraft', () => {
   })
 
   it('a thrown collaborator does not leave saving stuck', async () => {
-    getPresentonLinkStatus.mockRejectedValue(new Error('x'))
-    const d = setup({ LLM: 'presenton' })
+    getSimposioLinkStatus.mockRejectedValue(new Error('x'))
+    const d = setup({ LLM: 'simposio' })
     expect(await d.save()).toEqual({ ok: false })
     expect(d.saving.value).toBe(false)
   })

@@ -54,7 +54,7 @@ class UsernameUserDatabase(BaseUserDatabase[User, uuid.UUID]):
         return await self.session.get(User, id)
 
     async def get_by_email(self, email: str) -> User | None:
-        """FastAPI Users names this hook after email; Presenton passes a username."""
+        """FastAPI Users names this hook after email; Simposio passes a username."""
         statement = select(User).where(
             func.lower(User.username) == func.lower(email.strip())
         )
@@ -105,9 +105,9 @@ async def get_user_db(
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
-    # Presenton intentionally exposes neither self-service password reset nor
+    # Simposio intentionally exposes neither self-service password reset nor
     # verification routes. FastAPI Users still requires these class attributes.
-    reset_password_token_secret = "presenton-admin-managed-passwords"
+    reset_password_token_secret = "simposio-admin-managed-passwords"
     verification_token_secret = reset_password_token_secret
 
     def __init__(self, user_db: UsernameUserDatabase):

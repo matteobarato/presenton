@@ -129,7 +129,7 @@
     "deleteFailed": "Could not delete the presentation"
   },
   "setup": {
-    "title": "Welcome to Slideshows",
+    "title": "Welcome to Simposio",
     "description": "Create the administrator account for this workspace.",
     "username": "Username",
     "password": "Password",

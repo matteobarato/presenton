@@ -30,7 +30,7 @@ REVISION_MULTI_USER_AUTH = "c9f1a2b3d4e5"
 REVISION_USERNAME_PROVIDER_SETTINGS = "d0a2b4c6e8f1"
 REVISION_PRIMARY_ADMIN_SLOT = "e1b3c5d7f9a2"
 REVISION_SMART_GENERATION = "f3a7c1d9e5b2"
-REVISION_PRESENTON_CLOUD_PROVIDER = "c6e8f1a3b5d7"
+REVISION_SIMPOSIO_CLOUD_PROVIDER = "c6e8f1a3b5d7"
 REVISION_SMART_MODE_BACKFILL = "d2f4a6b8c0e1"
 REVISION_TEMPLATE_V2_THEME = "e4c7a9b2d6f1"
 REVISION_UNIFIED_API_KEYS = "026c0ba8b35c"
@@ -154,8 +154,8 @@ def _infer_revision_from_schema(
             inspector, "template_v2", "theme"
         ):
             return REVISION_TEMPLATE_V2_THEME
-        if "presenton_cloud_provider" in tables:
-            return REVISION_PRESENTON_CLOUD_PROVIDER
+        if "simposio_cloud_provider" in tables:
+            return REVISION_SIMPOSIO_CLOUD_PROVIDER
         if "presentations" in tables and _has_column(
             inspector, "presentations", "generation_mode"
         ):
@@ -351,7 +351,7 @@ def _is_unversioned_populated_database(database_url: str) -> bool:
         "user",
         "access_tokens",
         "provider_settings",
-        "presenton_cloud_provider",
+        "simposio_cloud_provider",
     }
     engine = create_engine(database_url)
     try:

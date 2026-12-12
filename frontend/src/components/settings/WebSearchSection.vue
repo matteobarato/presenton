@@ -22,7 +22,7 @@ const OPTIONS = computed(() =>
 const DEFAULT_MAX_RESULTS = '5'
 const labelClass = 'mb-2 block text-[12px] font-medium text-tx-dbe7ef'
 
-const managed = computed(() => props.config.LLM === 'presenton')
+const managed = computed(() => props.config.LLM === 'simposio')
 const enabled = computed(() => !!props.config.WEB_GROUNDING)
 const row = computed<WebSearchProviderRow | undefined>(() => {
   const selected = String(props.config.WEB_SEARCH_PROVIDER ?? '').toLowerCase()

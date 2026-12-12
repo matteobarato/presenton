@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-template-density-"),
+    path.join(tmpdir(), "simposio-template-density-"),
   );
   const outputFile = path.join(temporaryDirectory, "density-utils.mjs");
 

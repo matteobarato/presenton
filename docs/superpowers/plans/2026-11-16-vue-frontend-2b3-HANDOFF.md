@@ -1,6 +1,6 @@
 # Handoff: implement 2b-3 (infographic and container editing)
 
-Paste the section below into a new Claude Code session opened in `/var/www/presenton`.
+Paste the section below into a new Claude Code session opened in `/var/www/simposio`.
 
 ---
 

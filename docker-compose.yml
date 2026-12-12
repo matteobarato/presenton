@@ -1,13 +1,13 @@
 services:
   production:
-    platform: ${PRESENTON_DOCKER_PLATFORM:-linux/amd64}
+    platform: ${SIMPOSIO_DOCKER_PLATFORM:-linux/amd64}
     # image: ghcr.io/presenton/presenton:latest
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      # Set PRESENTON_HTTP_HOST_PORT to change the host port.
-      - "${PRESENTON_HTTP_HOST_PORT:-5001}:80"
+      # Set SIMPOSIO_HTTP_HOST_PORT to change the host port.
+      - "${SIMPOSIO_HTTP_HOST_PORT:-5001}:80"
       # Required for Codex OAuth callback (OpenAI redirects browser directly to localhost:1455)
       - "1455:1455"
     volumes:
@@ -18,12 +18,12 @@ services:
       - ./secrets:/secrets
     environment:
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
-      - PRESENTON_HOST_HTTP_PORT=${PRESENTON_HOST_HTTP_PORT:-5001}
-      - PRESENTON_PUBLIC_URL=${PRESENTON_PUBLIC_URL:-}
+      - SIMPOSIO_HOST_HTTP_PORT=${SIMPOSIO_HOST_HTTP_PORT:-5001}
+      - SIMPOSIO_PUBLIC_URL=${SIMPOSIO_PUBLIC_URL:-}
       - MIGRATE_DATABASE_ON_STARTUP=true
       - CAN_CHANGE_KEYS=${CAN_CHANGE_KEYS:-}
       - PRESENTATION_GENERATION_MODE=${PRESENTATION_GENERATION_MODE:-both}
-      - PRESENTON_COMMUNITY_ENABLED=${PRESENTON_COMMUNITY_ENABLED:-true}
+      - SIMPOSIO_COMMUNITY_ENABLED=${SIMPOSIO_COMMUNITY_ENABLED:-true}
       - LLM=${LLM:-}
       - LLM_RATE_LIMIT_MAX_ATTEMPTS=${LLM_RATE_LIMIT_MAX_ATTEMPTS:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
@@ -160,31 +160,31 @@ services:
       - RESET_AUTH=${RESET_AUTH:-}
 
   # development:
-  #   platform: ${PRESENTON_DOCKER_PLATFORM:-linux/amd64}
+  #   platform: ${SIMPOSIO_DOCKER_PLATFORM:-linux/amd64}
   #   build:
   #     context: .
   #     dockerfile: Dockerfile.dev
   #   ports:
-  #     - "${PRESENTON_HTTP_HOST_PORT:-5001}:80"
+  #     - "${SIMPOSIO_HTTP_HOST_PORT:-5001}:80"
   #     # Required for Codex OAuth callback (OpenAI redirects browser directly to localhost:1455)
   #     - "1455:1455"
   #   volumes:
   #     - .:/app
-  #     - presenton_root_node_modules:/app/node_modules
-  #     - presenton_document_extraction_liteparse:/app/document-extraction-liteparse
-  #     - presenton_presentation_export:/app/presentation-export
+  #     - simposio_root_node_modules:/app/node_modules
+  #     - simposio_document_extraction_liteparse:/app/document-extraction-liteparse
+  #     - simposio_presentation_export:/app/presentation-export
   #     - ./app_data:/app_data
   #   environment:
   #     # Bundled PPTX/PDF export (Puppeteer); matches CI and production image.
   #     - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
-  #     - PRESENTON_HOST_HTTP_PORT=${PRESENTON_HOST_HTTP_PORT:-5001}
-  #     - PRESENTON_PUBLIC_URL=${PRESENTON_PUBLIC_URL:-}
+  #     - SIMPOSIO_HOST_HTTP_PORT=${SIMPOSIO_HOST_HTTP_PORT:-5001}
+  #     - SIMPOSIO_PUBLIC_URL=${SIMPOSIO_PUBLIC_URL:-}
   #     # Ollama is not baked into the image; set START_OLLAMA=true for runtime install, or use OLLAMA_URL.
   #     - START_OLLAMA=${START_OLLAMA:-false}
   #     - MIGRATE_DATABASE_ON_STARTUP=true
   #     - CAN_CHANGE_KEYS=${CAN_CHANGE_KEYS:-}
   #     - PRESENTATION_GENERATION_MODE=${PRESENTATION_GENERATION_MODE:-both}
-  #     - PRESENTON_COMMUNITY_ENABLED=${PRESENTON_COMMUNITY_ENABLED:-true}
+  #     - SIMPOSIO_COMMUNITY_ENABLED=${SIMPOSIO_COMMUNITY_ENABLED:-true}
   #     - LLM=${LLM:-}
   #     - LLM_RATE_LIMIT_MAX_ATTEMPTS=${LLM_RATE_LIMIT_MAX_ATTEMPTS:-}
   #     - OPENAI_API_KEY=${OPENAI_API_KEY:-}
@@ -318,6 +318,6 @@ services:
   #     - RESET_AUTH=${RESET_AUTH:-}
 
 volumes:
-  presenton_root_node_modules:
-  presenton_document_extraction_liteparse:
-  presenton_presentation_export:
+  simposio_root_node_modules:
+  simposio_document_extraction_liteparse:
+  simposio_presentation_export:

@@ -30,7 +30,7 @@ providers.
   (`/api/v1/admin/provider-settings`), not through the Next.js
   `/api/user-config` proxy.
 - Slice 1 covers **everything except the two sign-in providers**
-  (ChatGPT/Codex OAuth and Presenton Cloud device login), which become a
+  (ChatGPT/Codex OAuth and Simposio Cloud device login), which become a
   follow-up slice.
 - Users who cannot edit get a **read-only summary** (not a redirect).
 - Provider forms are driven by a **provider table plus a generic form**, with
@@ -49,11 +49,11 @@ responsive like the rest of the app.
   (`servers/fastapi/api/v1/admin/router.py`), which keeps the config in one DB
   row (`ProviderSettings`) and mirrors it to `userConfig.json`. PUT merges the
   body into the existing config (`merge_provider_settings`): OAuth-managed
-  fields (`CODEX_*`, `PRESENTON_*`) are always kept from the stored copy,
+  fields (`CODEX_*`, `SIMPOSIO_*`) are always kept from the stored copy,
   empty optional advanced fields are removed. The endpoint returns 401
   unauthenticated, 403 for non-admins and 403 "You are not allowed to access
   this resource" when `CAN_CHANGE_KEYS=false`. GET adds
-  `PRESENTON_CONNECTED` and `PRESENTON_EMAIL`.
+  `SIMPOSIO_CONNECTED` and `SIMPOSIO_EMAIL`.
 - `/api/runtime-config` (Next.js, already used by `stores/session.ts`) is the
   redacted view for everyone: secrets replaced with `"__configured__"`.
 - No Smart-mode option appears in settings.
@@ -66,7 +66,7 @@ In scope: routes and nav, the settings page shell, Text provider (15
 key-based providers, model discovery, Ollama, advanced panel), Images (9
 providers), Web search (5 providers), Account, read-only summary, save flow.
 
-Out of scope (later slices): ChatGPT/Codex OAuth, Presenton Cloud device
+Out of scope (later slices): ChatGPT/Codex OAuth, Simposio Cloud device
 login, Privacy toggle, Admin (users, API keys), onboarding (including any
 "not configured yet" redirect), community, fonts. No backend or Next.js
 change.
@@ -173,15 +173,15 @@ Aera look (dark studio palette, existing tokens and motion classes).
   routing options (provider order from `POST
   /api/v1/ppt/openrouter/providers/available`, allow fallbacks, require
   parameters, data collection, ZDR); a "Reset" that clears these fields.
-- **Sign-in providers** (ChatGPT, Presenton): not in the picker. A line under
-  the picker reads "ChatGPT sign-in and Presenton Cloud are set up in the
+- **Sign-in providers** (ChatGPT, Simposio): not in the picker. A line under
+  the picker reads "ChatGPT sign-in and Simposio Cloud are set up in the
   classic app." with a link to `/settings` on the old app (new tab). When the
-  stored `LLM` is `codex` or `presenton`, the section shows that provider
+  stored `LLM` is `codex` or `simposio`, the section shows that provider
   read-only (label, model or account email) with the same link and a
   **Switch to another provider** action that opens the picker. Saving while
   `codex` is selected first calls `GET /api/v1/ppt/codex/auth/status` and
-  refuses with a toast if it is not `authenticated`; while `presenton` is
-  selected it calls `GET /api/v1/auth/presenton/status` and refuses unless
+  refuses with a toast if it is not `authenticated`; while `simposio` is
+  selected it calls `GET /api/v1/auth/simposio/status` and refuses unless
   `linked`.
 
 ### Images
@@ -194,7 +194,7 @@ Aera look (dark studio palette, existing tokens and motion classes).
   API key" link, quality select for DALL·E 3 (`standard | hd`) and
   GPT Image 1.5 (`low | medium | high`), ComfyUI URL + workflow JSON
   textarea, Open WebUI URL + key, OpenAI-compatible base URL + key + model.
-- With `LLM === 'presenton'`, the section shows "Managed by Presenton Cloud"
+- With `LLM === 'simposio'`, the section shows "Managed by Simposio Cloud"
   instead of the form.
 
 ### Web search
@@ -203,7 +203,7 @@ Aera look (dark studio palette, existing tokens and motion classes).
 - Picker with 5 providers: Default (Model), SearXNG, Tavily, Exa, Brave.
   Each shows its URL or key field from `WEB_SEARCH_PROVIDERS`.
 - Max results (`WEB_SEARCH_MAX_RESULTS`, default "5").
-- With `LLM === 'presenton'`: "Managed by Presenton Cloud".
+- With `LLM === 'simposio'`: "Managed by Simposio Cloud".
 
 ### Account
 
@@ -218,7 +218,7 @@ Username and role from the session store, and **Sign out**
   - `getProviderSettings(): Promise<ProviderConfig>` → `GET
     /api/v1/admin/provider-settings`.
   - `saveProviderSettings(config): Promise<ProviderConfig>` → `PUT` same path.
-  - `getCodexAuthStatus()`, `getPresentonLinkStatus()` for the save guard.
+  - `getCodexAuthStatus()`, `getSimposioLinkStatus()` for the save guard.
 - `api/providerModels.ts`:
   - `listOpenAiCompatibleModels({ url, apiKey })` → `POST
     /api/v1/ppt/openai/models/available` `{ url, api_key }`.
@@ -253,12 +253,12 @@ Username and role from the session store, and **Sign out**
 
 - Loads the config (in `edit` mode), strips the OAuth-managed fields
   (`CODEX_ACCESS_TOKEN`, `CODEX_REFRESH_TOKEN`, `CODEX_TOKEN_EXPIRES`,
-  `CODEX_ACCOUNT_ID`, `PRESENTON_CONNECTED`, `PRESENTON_EMAIL`) from the
+  `CODEX_ACCOUNT_ID`, `SIMPOSIO_CONNECTED`, `SIMPOSIO_EMAIL`) from the
   editable copy, and keeps `original` and `draft`.
 - `dirty` = deep inequality of draft and original; `set(field, value)`,
   `discard()`.
 - `save()` steps, stopping at the first failure with a toast:
-  1. sign-in guard (codex / presenton, §3);
+  1. sign-in guard (codex / simposio, §3);
   2. `normalise`;
   3. `validate` → toast "Cannot save settings" with the message, and switch
      to the section that owns the failing field;

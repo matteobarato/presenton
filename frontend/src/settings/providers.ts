@@ -68,7 +68,7 @@ export const DEFAULT_OLLAMA_URL = 'http://host.docker.internal:11434'
 export const LOCALHOST_OLLAMA_URL = 'http://localhost:11434'
 
 /** The classic app lives on the backend origin; same-origin /settings is this app. */
-export const CLASSIC_SETTINGS_URL = `${__SLIDESHOWS_BACKEND_URL__}/settings`
+export const CLASSIC_SETTINGS_URL = `${__SIMPOSIO_BACKEND_URL__}/settings`
 
 export const TEXT_PROVIDERS: TextProviderRow[] = [
   {
@@ -297,10 +297,10 @@ export function textProvider(value?: string): TextProviderRow | undefined {
 }
 
 /** Providers that sign in instead of taking an API key. */
-export const SIGN_IN_PROVIDERS: Record<'codex' | 'presenton', { label: string; icon: string; modelField?: string }> = {
-  presenton: {
-    label: 'Presenton',
-    icon: '/providers/presenton.png',
+export const SIGN_IN_PROVIDERS: Record<'codex' | 'simposio', { label: string; icon: string; modelField?: string }> = {
+  simposio: {
+    label: 'Simposio',
+    icon: '/providers/simposio.png',
   },
   codex: {
     label: 'ChatGPT',

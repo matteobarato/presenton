@@ -596,7 +596,7 @@ function repeatedItemsAtDensity(
         : Math.min(index, items.length - 1);
     const source = cloneLayout(items[sourceIndex]);
     if (!isRecord(source)) return source;
-    delete source.__presenton_manual_position;
+    delete source.__simposio_manual_position;
     if (index >= items.length) normalizeRepeatedNames(source, index);
     return source;
   });
@@ -1137,7 +1137,7 @@ function syncElementCanvasFields(
       "size",
       "rotation",
       "points",
-      "__presenton_manual_position",
+      "__simposio_manual_position",
     ]);
     syncElementCanvasFields(targetElement.children, sourceElement.children);
     syncElementCanvasFields(targetElement.elements, sourceElement.elements);

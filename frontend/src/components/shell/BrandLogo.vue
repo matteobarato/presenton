@@ -12,8 +12,8 @@ const lightSrc = '/slideshow-logo-light-long.svg'
 
 <template>
   <span class="inline-flex flex-none items-center">
-    <img :src="darkSrc" alt="Slideshows" :class="['brand-logo brand-logo--dark', $props.class]" />
-    <img :src="lightSrc" alt="Slideshows" aria-hidden="true" :class="['brand-logo brand-logo--light', $props.class]" />
+    <img :src="darkSrc" alt="Simposio" :class="['brand-logo brand-logo--dark', $props.class]" />
+    <img :src="lightSrc" alt="Simposio" aria-hidden="true" :class="['brand-logo brand-logo--light', $props.class]" />
   </span>
 </template>
 

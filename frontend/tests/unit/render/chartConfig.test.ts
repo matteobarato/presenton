@@ -1,12 +1,12 @@
-import '../../../../servers/nextjs/public/vendor/presenton-chart-config.js'
+import '../../../../servers/nextjs/public/vendor/simposio-chart-config.js'
 
 // Data labels on bars and slices take a readable colour against their fill, in the editor and the video.
 function labelColor(position: string, type: string, fill: string) {
   const config = {
     data: { datasets: [{ backgroundColor: [fill] }] },
-    options: { plugins: { datalabels: { color: '#475467', presentonOutsideColor: '#475467', presentonPosition: position } } },
+    options: { plugins: { datalabels: { color: '#475467', simposioOutsideColor: '#475467', simposioPosition: position } } },
   }
-  window.presentonPrepareTemplateChartConfig(config as never)
+  window.simposioPrepareTemplateChartConfig(config as never)
   const color = (config.options.plugins.datalabels as { color: unknown }).color
   const context = { chart: { getDatasetMeta: () => ({ type }) }, datasetIndex: 0, dataIndex: 0, dataset: config.data.datasets[0] }
   return typeof color === 'function' ? color(context) : color

@@ -62,7 +62,7 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
     start,
     clear,
   } = useAsyncTask(taskId, {
-    storageKey: `slideshows.task.tts.${presentationId.value}`,
+    storageKey: `simposio.task.tts.${presentationId.value}`,
     onDone: (t) => {
       const data = t.data as { failed_slide_indexes?: number[]; total_slides?: number } | null | undefined
       const failed = Array.isArray(data?.failed_slide_indexes) ? data.failed_slide_indexes : []

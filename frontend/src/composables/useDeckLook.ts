@@ -13,7 +13,7 @@ export interface DeckLook {
   templateTask?: string
 }
 
-export const deckLookKey = (presentationId: string) => `slideshows.deckLook.${presentationId}`
+export const deckLookKey = (presentationId: string) => `simposio.deckLook.${presentationId}`
 
 /** Bumped on every write, so computeds reading the record see a pick made elsewhere in the app. */
 const version = ref(0)

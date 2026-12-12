@@ -126,7 +126,7 @@ async function refetch() {
 }
 
 const { task, status, error, start, clear } = useAsyncTask(taskId, {
-  storageKey: `slideshows.task.mp4.${props.presentationId}`,
+  storageKey: `simposio.task.mp4.${props.presentationId}`,
   onDone: (completed) => {
     const data = completed.data as { video?: VideoExport; preview?: PreviewWindow } | null
     if (data?.video && data.preview) {

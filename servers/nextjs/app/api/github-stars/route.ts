@@ -14,7 +14,7 @@ export async function GET() {
     const response = await fetch(GITHUB_REPOSITORY_API_URL, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "presenton-dashboard",
+        "User-Agent": "simposio-dashboard",
       },
       next: { revalidate },
     });

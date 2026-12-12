@@ -44,8 +44,8 @@ SLIDE_HEIGHT = 720
 
 _ATTRIBUTE_URL = re.compile(r"""(\s(?:src|href|xlink:href)\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE)
 _CSS_URL = re.compile(r"url\(\s*(&quot;|\"|')?(.*?)(?:&quot;|\"|')?\s*\)")
-_SMART_FRAME = re.compile(r'(<iframe data-presenton-smart[^>]*?srcdoc=")([^"]+)(")')
-_SMART_SOURCE = re.compile(r'(<textarea hidden id="presenton-smart-source">)(.*?)(</textarea>)', re.DOTALL)
+_SMART_FRAME = re.compile(r'(<iframe data-simposio-smart[^>]*?srcdoc=")([^"]+)(")')
+_SMART_SOURCE = re.compile(r'(<textarea hidden id="simposio-smart-source">)(.*?)(</textarea>)', re.DOTALL)
 _LOCAL_PREFIXES = ("/app_data/", "/static/", "/vendor/")
 
 AssetResolver = Callable[[str], Optional[str]]
@@ -290,14 +290,14 @@ def timeline_script(entries: Sequence[dict[str, object]], total_seconds: float) 
         f"tl.set({{}},{{}},{total_seconds:.4f});"
         "function register(){window.__timelines=window.__timelines||{};"
         f"window.__timelines[{_script_json(COMPOSITION_ID)}]=tl}}"
-        "var smart=Array.from(document.querySelectorAll('iframe[data-presenton-smart]'));"
+        "var smart=Array.from(document.querySelectorAll('iframe[data-simposio-smart]'));"
         "var ready=new Map();window.addEventListener('message',function(event){"
         "var frame=smart.find(function(item){return item.contentWindow===event.source});"
-        "if(frame&&event.data&&typeof event.data.presentonSmartReady==='boolean')ready.set(frame,event.data)});"
-        "function wait(){var c=window.__PRESENTON_JSON_CHARTS__;"
+        "if(frame&&event.data&&typeof event.data.simposioSmartReady==='boolean')ready.set(frame,event.data)});"
+        "function wait(){var c=window.__SIMPOSIO_JSON_CHARTS__;"
         "if((c&&c.status==='pending')||ready.size!==smart.length){setTimeout(wait,25);return}"
         "if(c&&c.status==='error')throw new Error(c.message||'Chart failed to render');"
-        "for(var status of ready.values())if(!status.presentonSmartReady)throw new Error(status.error);"
+        "for(var status of ready.values())if(!status.simposioSmartReady)throw new Error(status.error);"
         "register()}"
         "document.body.getBoundingClientRect();"
         "Promise.all([document.fonts.ready,...Array.from(document.images,function(img){return img.decode()})])"

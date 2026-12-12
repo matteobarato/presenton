@@ -13,7 +13,7 @@ imported template should ship with real, designed presenter layouts that look li
 
 The import gets an option, **on by default**, "Add presenter slides". When on, in-app AI agents add a
 set of extra layouts with a 9:16 avatar slot, built in the imported template's own colours, fonts,
-backgrounds and shapes. The agents follow the same loop as the `slideshows-decks` skill: plan → draft →
+backgrounds and shapes. The agents follow the same loop as the `simposio-decks` skill: plan → draft →
 check → render → independent review → fix (bounded) → keep or drop.
 
 ## Goals
@@ -22,7 +22,7 @@ check → render → independent review → fix (bounded) → keep or drop.
   number of imported slides (`len(slide_image_urls)`). 8 slides → 3, 30 → 6, 60+ → 10.
 - The layouts look native to the template (same palette, fonts, background treatment, shapes) and are
   varied (different archetypes and slot positions), so a deck doesn't repeat one presenter slide.
-- Every kept layout meets the avatar-slot contract (`.claude/skills/slideshows-templates/references/avatar-placeholder.md`)
+- Every kept layout meets the avatar-slot contract (`.claude/skills/simposio-templates/references/avatar-placeholder.md`)
   and passed a visual review.
 - Deck generation picks them up with no further change (`has_video` is derived from
   `find_video_placeholder` at generation time).
@@ -72,7 +72,7 @@ check → render → independent review → fix (bounded) → keep or drop.
 |---|---|---|
 | A | Port `derive.py`: swap each picked image layout's content picture for the slot, small LLM pick | Fast, cheap, most faithful; fails on templates with few/no photo layouts, low variety |
 | B | Agents (planner, designer, fixer) + deterministic contract check, no visual review | Works on any template; ugly-but-valid layouts slip through |
-| **C (chosen)** | **B + render + independent vision reviewer + bounded fix loop, with A as the first draft where possible** | Best quality and closest to the `slideshows-decks` harness; slowest (~1–3 extra minutes) and costliest |
+| **C (chosen)** | **B + render + independent vision reviewer + bounded fix loop, with A as the first draft where possible** | Best quality and closest to the `simposio-decks` harness; slowest (~1–3 extra minutes) and costliest |
 
 The user picked C with A as the seed ("what you recommended", 2026-11-30).
 
@@ -186,7 +186,7 @@ slides were added" / "Presenter slides couldn't be added this time". No error st
   the partial/failed notice.
 - e2e (mocked): import with the switch on and off.
 - Manual: import 2–3 real decks (photo-heavy, text-only corporate, dark theme), and check the
-  layouts with the `slideshows-templates` renderer (`render_layouts.mjs --variants sample,avatar`).
+  layouts with the `simposio-templates` renderer (`render_layouts.mjs --variants sample,avatar`).
 
 ## My calls (check these)
 

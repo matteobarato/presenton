@@ -185,7 +185,7 @@ describe('NewView', () => {
     })
 
     it('keeps a draft language the voice cannot speak selectable, marked slides only', async () => {
-      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { language: 'Quechua (Runasimi)' }, savedAt: Date.now() }))
+      localStorage.setItem('simposio.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { language: 'Quechua (Runasimi)' }, savedAt: Date.now() }))
       const { wrapper } = await mountView()
       await flushPromises()
       const labels = settings(wrapper).findAll('#opt-language option').map((o) => o.text())
@@ -204,7 +204,7 @@ describe('NewView', () => {
     })
 
     it('a draft saved with the old Auto language gets the locale language', async () => {
-      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { language: 'Auto (English)' }, savedAt: Date.now() }))
+      localStorage.setItem('simposio.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { language: 'Auto (English)' }, savedAt: Date.now() }))
       const { wrapper } = await mountView()
       expect(languageOf(wrapper)).toBe('English')
     })
@@ -363,7 +363,7 @@ describe('NewView', () => {
     })
 
     it('asks for a lost draft photo again and keeps the deck voice only', async () => {
-      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', hadPhoto: true, savedAt: Date.now() }))
+      localStorage.setItem('simposio.newDraft.v1', JSON.stringify({ prompt: 'Kept', hadPhoto: true, savedAt: Date.now() }))
       const { wrapper } = await mountView()
       await goTo(wrapper, 'presenter')
       expect(wrapper.text()).toContain('Add your presenter photo again')
@@ -436,11 +436,11 @@ describe('NewView', () => {
     const checked = wrapper.find('[aria-label="Presenter video count"] [role="radio"][aria-checked="true"]')
     expect(checked.text()).toBe('50%')
     await submit(wrapper)
-    expect(localStorage.getItem('slideshows.videoShare.abc')).toBe('50%')
+    expect(localStorage.getItem('simposio.videoShare.abc')).toBe('50%')
   })
 
   it.each(['', '0'])('turns an old draft’s "%s" presenter count into 50%%', async (videos) => {
-    localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { videos }, savedAt: Date.now() }))
+    localStorage.setItem('simposio.newDraft.v1', JSON.stringify({ prompt: 'Kept', options: { videos }, savedAt: Date.now() }))
     const { wrapper } = await mountView()
     await addPhoto(wrapper)
     await goTo(wrapper, 'presenter')
@@ -458,7 +458,7 @@ describe('NewView', () => {
     await wrapper.findAll('[aria-label="Presenter video count"] [role="radio"]').find((b) => b.text() === '30%')!.trigger('click')
     await submit(wrapper)
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: null }))
-    expect(localStorage.getItem('slideshows.videoShare.abc')).toBe('30%')
+    expect(localStorage.getItem('simposio.videoShare.abc')).toBe('30%')
   })
 
   it('forgets nothing and asks for no videos when voice only follows a share', async () => {
@@ -472,7 +472,7 @@ describe('NewView', () => {
     await wrapper.get('[data-testid="presenter-remove-photo"]').trigger('click')
     await submit(wrapper)
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ n_videos: 0 }))
-    expect(localStorage.getItem('slideshows.videoShare.abc')).toBeNull()
+    expect(localStorage.getItem('simposio.videoShare.abc')).toBeNull()
   })
 
   it('sends n_videos as 0 without a presenter photo', async () => {
@@ -557,7 +557,7 @@ describe('NewView', () => {
     expect(on.wrapper.get('#opt-animate').attributes('aria-checked')).toBe('true')
     await submit(on.wrapper)
     expect(m.createPresentation.mock.calls[0]![0]).not.toHaveProperty('animate')
-    expect(sessionStorage.getItem('slideshows.animate.abc')).toBe('1')
+    expect(sessionStorage.getItem('simposio.animate.abc')).toBe('1')
     expect(on.router.currentRoute.value.name).toBe('create')
 
     sessionStorage.clear()
@@ -566,7 +566,7 @@ describe('NewView', () => {
     await typeTopic(off.wrapper)
     await off.wrapper.get('#opt-animate').trigger('click')
     await submit(off.wrapper)
-    expect(sessionStorage.getItem('slideshows.animate.def')).toBeNull()
+    expect(sessionStorage.getItem('simposio.animate.def')).toBeNull()
   })
 
   it('uploads, decomposes and sends the extracted paths', async () => {
@@ -769,7 +769,7 @@ describe('NewView', () => {
       expect(router.currentRoute.value.params).toMatchObject({ id: 'abc', step: 'outline' })
       expect(router.currentRoute.value.query).toEqual({ template: 'c1' })
       // The deck remembers its look: the Outline step finds it even when reached without the query.
-      expect(JSON.parse(localStorage.getItem('slideshows.deckLook.abc')!)).toEqual({ template: 'c1' })
+      expect(JSON.parse(localStorage.getItem('simposio.deckLook.abc')!)).toEqual({ template: 'c1' })
       const payload = m.createPresentation.mock.calls[0][0]
       expect(payload).not.toHaveProperty('template')
       expect(payload).not.toHaveProperty('layout')
@@ -808,15 +808,15 @@ describe('NewView', () => {
       m.createPresentation.mockResolvedValue({ id: 'abc' })
       const { wrapper } = await mountView()
       await typeTopic(wrapper, 'Octopuses')
-      expect(localStorage.getItem('slideshows.newDraft.v1')).toContain('Octopuses')
+      expect(localStorage.getItem('simposio.newDraft.v1')).toContain('Octopuses')
       await submit(wrapper)
-      expect(localStorage.getItem('slideshows.newDraft.v1')).toBeNull()
+      expect(localStorage.getItem('simposio.newDraft.v1')).toBeNull()
     })
 
     it('asks to re-add documents when a restored draft had files', async () => {
       const first = await mountView()
       await attach(first.wrapper)
-      expect(JSON.parse(localStorage.getItem('slideshows.newDraft.v1')!).hadFiles).toBe(true)
+      expect(JSON.parse(localStorage.getItem('simposio.newDraft.v1')!).hadFiles).toBe(true)
       first.wrapper.unmount()
       const second = await mountView()
       expect(second.wrapper.text()).toContain("Re-add your documents; files aren't kept after a reload.")
@@ -827,15 +827,15 @@ describe('NewView', () => {
       const { wrapper } = await mountView()
       await typeTopic(wrapper, 'Octopuses')
       await submit(wrapper)
-      expect(localStorage.getItem('slideshows.newDraft.v1')).toContain('Octopuses')
+      expect(localStorage.getItem('simposio.newDraft.v1')).toContain('Octopuses')
       await goTo(wrapper, 'topic')
       await typeTopic(wrapper, 'Squids')
-      expect(localStorage.getItem('slideshows.newDraft.v1')).toContain('Squids')
+      expect(localStorage.getItem('simposio.newDraft.v1')).toContain('Squids')
     })
 
     it('restores a draft left in localStorage by a killed tab (sessionStorage is empty)', async () => {
       sessionStorage.clear()
-      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kraken', options: { slides: '9' }, hadFiles: true, hadPhoto: false, savedAt: Date.now() }))
+      localStorage.setItem('simposio.newDraft.v1', JSON.stringify({ prompt: 'Kraken', options: { slides: '9' }, hadFiles: true, hadPhoto: false, savedAt: Date.now() }))
       const { wrapper } = await mountView()
       expect((wrapper.get('#create-prompt').element as HTMLTextAreaElement).value).toBe('Kraken')
       expect(wrapper.get('[data-testid="duration-auto"]').attributes('aria-checked')).toBe('true')
@@ -843,13 +843,13 @@ describe('NewView', () => {
     })
 
     it('drops a draft older than two weeks', async () => {
-      localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Stale', options: {}, hadFiles: false, hadPhoto: false, savedAt: Date.now() - 15 * 24 * 3600 * 1000 }))
+      localStorage.setItem('simposio.newDraft.v1', JSON.stringify({ prompt: 'Stale', options: {}, hadFiles: false, hadPhoto: false, savedAt: Date.now() - 15 * 24 * 3600 * 1000 }))
       const { wrapper } = await mountView()
       expect((wrapper.get('#create-prompt').element as HTMLTextAreaElement).value).toBe('')
     })
 
     it('survives unusable storage', async () => {
-      localStorage.setItem('slideshows.newDraft.v1', '{not json')
+      localStorage.setItem('simposio.newDraft.v1', '{not json')
       const { wrapper } = await mountView()
       expect((wrapper.get('#create-prompt').element as HTMLTextAreaElement).value).toBe('')
     })
@@ -1222,9 +1222,9 @@ describe('From PowerPoint', () => {
     expect(m.createPresentation).not.toHaveBeenCalled()
     expect(router.currentRoute.value.fullPath).toBe('/p/new-id/create/preview')
     // No template look, no animation flag; the draft is done.
-    expect(localStorage.getItem('slideshows.deckLook.new-id')).toBeNull()
+    expect(localStorage.getItem('simposio.deckLook.new-id')).toBeNull()
     expect(Object.keys(sessionStorage).filter((k) => k.includes('new-id'))).toEqual([])
-    expect(localStorage.getItem('slideshows.newDraft.v1')).toBeNull()
+    expect(localStorage.getItem('simposio.newDraft.v1')).toBeNull()
   })
 
   it('an import starts at 50% of the PowerPoint’s slides', async () => {
@@ -1283,7 +1283,7 @@ describe('From PowerPoint', () => {
     const first = await mountView('both', {}, '/new?start=pptx&mode=both')
     expect(first.wrapper.text()).not.toContain(note)
     await uploadDeck(first.wrapper)
-    expect(JSON.parse(localStorage.getItem('slideshows.newDraft.v1')!).hadPptx).toBe(true)
+    expect(JSON.parse(localStorage.getItem('simposio.newDraft.v1')!).hadPptx).toBe(true)
     first.wrapper.unmount()
 
     const second = await mountView('both', {}, '/new?start=pptx&mode=both')
@@ -1298,7 +1298,7 @@ describe('From PowerPoint', () => {
     const topic = await mountView()
     expect(topic.wrapper.find('[data-testid="pptx-lost"]').exists()).toBe(false)
     topic.wrapper.unmount()
-    localStorage.removeItem('slideshows.newDraft.v1')
+    localStorage.removeItem('simposio.newDraft.v1')
     const fresh = await mountView('both', {}, '/new?start=pptx&mode=both')
     expect(fresh.wrapper.find('[data-testid="pptx-lost"]').exists()).toBe(false)
   })
@@ -1450,7 +1450,7 @@ describe('PowerPoint template only', () => {
     await submit(wrapper)
     expect(m.startImport).toHaveBeenCalledWith(preview, { name: 'Acme', presenterLayouts: true, hidden: true })
     expect(m.createPresentation).toHaveBeenCalledWith(expect.objectContaining({ content: 'Octopuses', file_paths: [], generation_mode: 'standard' }))
-    expect(JSON.parse(localStorage.getItem('slideshows.deckLook.abc')!)).toEqual({ template: 'tpl-1', own: true, templateTask: 'task-1' })
+    expect(JSON.parse(localStorage.getItem('simposio.deckLook.abc')!)).toEqual({ template: 'tpl-1', own: true, templateTask: 'task-1' })
     expect(router.currentRoute.value.fullPath).toBe('/p/abc/create/outline?template=tpl-1')
   })
 

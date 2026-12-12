@@ -25,7 +25,7 @@ function writePackage(root, packageName, packageJson) {
 }
 
 function makeSharpRuntime() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "presenton-sharp-runtime-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "simposio-sharp-runtime-"));
   writePackage(root, "sharp", {
     version: "0.35.3",
     optionalDependencies: {

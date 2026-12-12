@@ -1727,7 +1727,7 @@
                     "x": 3.12,
                     "y": 0
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 },
                 {
                   "type": "text",
@@ -2086,7 +2086,7 @@
                     "x": 1.29,
                     "y": 168.49
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 }
               ],
               "name": "headline_and_summary",
@@ -15341,7 +15341,7 @@
                             "x": 0,
                             "y": 59.16
                           },
-                          "__presenton_manual_position": true
+                          "__simposio_manual_position": true
                         }
                       ],
                       "name": "agenda_item_heading_description",
@@ -37312,7 +37312,7 @@
                             "x": 0,
                             "y": 59.16
                           },
-                          "__presenton_manual_position": true
+                          "__simposio_manual_position": true
                         }
                       ],
                       "name": "agenda_item_heading_description",
@@ -39651,7 +39651,7 @@
                     "x": 3.12,
                     "y": 0
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 },
                 {
                   "type": "text",
@@ -42182,7 +42182,7 @@
                     "x": 1.29,
                     "y": 168.49
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 }
               ],
               "name": "headline_and_summary",

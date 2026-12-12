@@ -5,8 +5,8 @@ import {
   type RawElement,
 } from "@/components/slide-editor/model/model";
 
-export const HTML_TEXT_WIDTH_ATTR = "presentonHtmlTextWidth";
-export const HTML_TEXT_HEIGHT_ATTR = "presentonHtmlTextHeight";
+export const HTML_TEXT_WIDTH_ATTR = "simposioHtmlTextWidth";
+export const HTML_TEXT_HEIGHT_ATTR = "simposioHtmlTextHeight";
 
 export function shouldRenderTextElementAsHtml(element: RawElement) {
   const type = readString(element.type);

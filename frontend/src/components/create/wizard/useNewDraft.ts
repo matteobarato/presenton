@@ -1,8 +1,8 @@
 import { ref, watch, type Ref } from 'vue'
 import type { CreateOptions } from '@/components/create/options'
 
-export const NEW_DRAFT_KEY = 'slideshows.newDraft.v1'
-const LEGACY_KEY = 'slideshows.newDraft'
+export const NEW_DRAFT_KEY = 'simposio.newDraft.v1'
+const LEGACY_KEY = 'simposio.newDraft'
 /** A draft older than this is dropped on restore. */
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000
 

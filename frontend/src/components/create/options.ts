@@ -139,7 +139,7 @@ export const VERBOSITIES: { value: CreateBody['verbosity']; label: string; hint:
  * The create endpoint has no `animate`: the choice travels to the editor as a one-shot session flag on the
  * new deck, which the editor consumes when generation finishes.
  */
-export const animateFlagKey = (presentationId: string) => `slideshows.animate.${presentationId}`
+export const animateFlagKey = (presentationId: string) => `simposio.animate.${presentationId}`
 
 const VIDEO_SHARES = ['10%', '30%', '50%', '80%', '100%']
 
@@ -152,7 +152,7 @@ export function shareCount(share: string, base: number): number {
   return Math.min(base, Math.max(1, Math.round((base * Number.parseInt(share, 10)) / 100)))
 }
 
-const videoShareKey = (presentationId: string) => `slideshows.videoShare.${presentationId}`
+const videoShareKey = (presentationId: string) => `simposio.videoShare.${presentationId}`
 
 /**
  * A new deck has no slide count yet: its share is kept in this browser until the Outline step turns it into one.

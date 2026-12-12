@@ -240,8 +240,8 @@ describe('validateConfig', () => {
   })
 
   describe('valid configs', () => {
-    it('accepts presenton with nothing else set', () => {
-      expect(validateConfig({ LLM: 'presenton' })).toBeNull()
+    it('accepts simposio with nothing else set', () => {
+      expect(validateConfig({ LLM: 'simposio' })).toBeNull()
     })
 
     it('accepts a complete openai config with images disabled', () => {

@@ -228,7 +228,7 @@
     "closeTitle": "Close (Ctrl+K)",
     "emptyHeadlineStart": "Your idea.",
     "emptyHeadlineEnd": "A little more extraordinary.",
-    "emptyBody": "Ask Slideshows to change the deck, rewrite a slide or answer questions about it.",
+    "emptyBody": "Ask Simposio to change the deck, rewrite a slide or answer questions about it.",
     "placeholder": "What are you imagining?",
     "messageAria": "Message",
     "slideNumber": "Slide {n}",
