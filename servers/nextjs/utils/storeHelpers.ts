@@ -99,7 +99,7 @@ export const getLLMConfigValidationError = (
   }
 
   const llm = llmConfig.LLM;
-  if (llm === "presenton") {
+  if (llm === "simposio") {
     return null;
   }
 
@@ -383,8 +383,8 @@ export function syncStoreAfterCodexSignOut(): void {
   );
 }
 
-/** Clear the stale cloud selection immediately after Presenton is disconnected. */
-export function syncStoreAfterPresentonDisconnect(): void {
+/** Clear the stale cloud selection immediately after Simposio is disconnected. */
+export function syncStoreAfterSimposioDisconnect(): void {
   const prev = store.getState().userConfig.llm_config;
   store.dispatch(
     setLLMConfig({

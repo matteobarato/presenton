@@ -11,6 +11,7 @@ from sqlalchemy.dialects import sqlite
 from api.v1.async_tasks.router import (
     API_V1_ASYNC_TASKS_ROUTER,
     check_async_task_status,
+    delete_export_task,
     list_async_tasks,
 )
 from enums.async_task_status import AsyncTaskStatus
@@ -32,9 +33,17 @@ class _FakeAsyncSession:
     def __init__(self, get_results: dict[Any, Any] | None = None):
         self._get_results = get_results or {}
         self.executed_statement = None
+        self.deleted = None
+        self.committed = False
 
     async def get(self, _model: Any, key: Any):
         return self._get_results.get(key)
+
+    async def delete(self, task: Any):
+        self.deleted = task
+
+    async def commit(self):
+        self.committed = True
 
     async def execute(self, statement: Any):
         self.executed_statement = statement
@@ -42,11 +51,11 @@ class _FakeAsyncSession:
 
 
 def _request(*, mcp: bool = False) -> Request:
-    headers = [(b"host", b"presenton.example.com")]
+    headers = [(b"host", b"simposio.example.com")]
     if mcp:
         headers.extend(
             [
-                (b"x-presenton-mcp-request", b"1"),
+                (b"x-simposio-mcp-request", b"1"),
                 (b"x-forwarded-proto", b"https"),
             ]
         )
@@ -131,7 +140,7 @@ def test_check_async_task_status_returns_404_for_missing_task():
 
 
 def test_check_async_task_status_qualifies_mcp_result_links(monkeypatch):
-    monkeypatch.delenv("PRESENTON_PUBLIC_URL", raising=False)
+    monkeypatch.delenv("SIMPOSIO_PUBLIC_URL", raising=False)
     task = AsyncTaskModel(
         type="presentation.generate",
         status="completed",
@@ -150,14 +159,14 @@ def test_check_async_task_status_qualifies_mcp_result_links(monkeypatch):
     )
 
     assert response["data"] == {
-        "path": "https://presenton.example.com/app_data/exports/deck.pptx",
-        "edit_path": "https://presenton.example.com/presentation?id=deck-id",
+        "path": "https://simposio.example.com/app_data/exports/deck.pptx",
+        "edit_path": "https://simposio.example.com/presentation?id=deck-id",
     }
     assert task.data["path"] == "/app_data/exports/deck.pptx"
 
 
 def test_check_async_task_status_uses_configured_public_url(monkeypatch):
-    monkeypatch.setenv("PRESENTON_PUBLIC_URL", "https://slides.example.com/root/")
+    monkeypatch.setenv("SIMPOSIO_PUBLIC_URL", "https://slides.example.com/root/")
     task = AsyncTaskModel(
         type="presentation.generate",
         status="completed",
@@ -218,3 +227,86 @@ def test_list_async_tasks_filters_and_orders_tasks(task_types):
     assert "async_tasks.created_at <= '2026-06-30 00:00:00.000000'" in compiled
     assert "ORDER BY async_tasks.updated_at ASC" in compiled
     assert "LIMIT 25 OFFSET 5" in compiled
+
+
+def _delete(task_id: str, session: _FakeAsyncSession):
+    return asyncio.run(delete_export_task(id=task_id, sql_session=session))
+
+
+def test_delete_export_task_removes_row_and_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    exports = tmp_path / "exports"
+    exports.mkdir()
+    file = exports / "deck.pptx"
+    file.write_bytes(b"pptx")
+    task = AsyncTaskModel(
+        type="presentation.export.pptx",
+        status="completed",
+        data={"path": "/app_data/exports/deck.pptx"},
+    )
+    session = _FakeAsyncSession({task.id: task})
+
+    _delete(task.id, session)
+
+    assert session.deleted is task and session.committed
+    assert not file.exists()
+
+
+def test_delete_export_task_keeps_video_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    video = tmp_path / "videos" / "deck" / "video.mp4"
+    video.parent.mkdir(parents=True)
+    video.write_bytes(b"mp4")
+    task = AsyncTaskModel(
+        type="presentation.video",
+        status="completed",
+        data={"video": {"url": "/app_data/videos/deck/video.mp4"}},
+    )
+    session = _FakeAsyncSession({task.id: task})
+
+    _delete(task.id, session)
+
+    assert session.deleted is task
+    assert video.exists()
+
+
+def test_delete_export_task_keeps_file_shared_with_another_task(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    exports = tmp_path / "exports"
+    exports.mkdir()
+    file = exports / "deck.pdf"
+    file.write_bytes(b"pdf")
+    data = {"path": "/app_data/exports/deck.pdf"}
+    old = AsyncTaskModel(type="presentation.export.pdf", status="completed", data=data)
+    new = AsyncTaskModel(type="presentation.export.pdf", status="completed", data=data)
+    session = _FakeAsyncSession({old.id: old, new.id: new})
+
+    _delete(old.id, session)
+
+    assert session.deleted is old
+    assert file.exists()
+
+
+@pytest.mark.parametrize(
+    ("task_type", "status", "code"),
+    [
+        ("presentation.export.pdf", "pending", 409),
+        ("template.create", "completed", 400),
+    ],
+)
+def test_delete_export_task_rejects_unsafe_tasks(task_type, status, code):
+    task = AsyncTaskModel(type=task_type, status=status)
+    session = _FakeAsyncSession({task.id: task})
+
+    with pytest.raises(HTTPException) as exc:
+        _delete(task.id, session)
+
+    assert exc.value.status_code == code
+    assert session.deleted is None
+
+
+def test_delete_export_task_returns_404_for_missing_task():
+    with pytest.raises(HTTPException) as exc:
+        _delete("task-missing", _FakeAsyncSession())
+
+    assert exc.value.status_code == 404

@@ -37,11 +37,11 @@ import VertexAzureManualFields from "@/components/VertexAzureManualFields";
 import BedrockManualFields from "@/components/BedrockManualFields";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import OllamaConfig from "@/components/OllamaConfig";
-import OnboardingPresentonAccount from "@/components/OnBoarding/OnboardingPresentonAccount";
+import OnboardingSimposioAccount from "@/components/OnBoarding/OnboardingSimposioAccount";
 import Image from "next/image";
 import CreatableModelInput from "@/components/CreatableModelInput";
 import AdvancedTextProviderSettings from "@/components/AdvancedTextProviderSettings";
-import { syncStoreAfterPresentonDisconnect } from "@/utils/storeHelpers";
+import { syncStoreAfterSimposioDisconnect } from "@/utils/storeHelpers";
 
 interface OpenAIConfigProps {
   onInputChange: (value: string | boolean | number | string[], field: string) => void;
@@ -577,7 +577,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
             </div>
             <div
               className={`relative flex min-w-0 flex-col  justify-end ${
-                selectedProvider === "presenton"
+                selectedProvider === "simposio"
                   ? "w-[440px] max-w-full shrink-0 items-stretch"
                   : selectedProvider === "codex"
                   ? "items-end w-[262px]  max-w-full shrink-0"
@@ -585,12 +585,12 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
               }`}
             >
               <div className="flex flex-col justify-start w-full ">
-                {selectedProvider === "presenton" ? (
-                  <OnboardingPresentonAccount
+                {selectedProvider === "simposio" ? (
+                  <OnboardingSimposioAccount
                     variant="settings"
                     onDisconnect={() => {
                       onInputChange("", "LLM");
-                      syncStoreAfterPresentonDisconnect();
+                      syncStoreAfterSimposioDisconnect();
                     }}
                   />
                 ) : selectedProvider === "ollama" ? (
@@ -804,7 +804,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                 )}
               </div>
               {!isManualModelProvider &&
-                selectedProvider !== "presenton" &&
+                selectedProvider !== "simposio" &&
                 selectedProvider !== "codex" &&
                 selectedProvider !== "ollama" &&
                 !modelsChecked && (
@@ -843,7 +843,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
           </div>
           {/* Remote discovery is advisory; users may always enter a model ID. */}
           {!isManualModelProvider &&
-          selectedProvider !== "presenton" &&
+          selectedProvider !== "simposio" &&
           selectedProvider !== "codex" &&
           selectedProvider !== "ollama" &&
           modelsChecked ? (
@@ -861,7 +861,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         </div>
       </div>
       {/* Show message if no models found */}
-      {selectedProvider !== "presenton" &&
+      {selectedProvider !== "simposio" &&
         selectedProvider !== "ollama" &&
         modelsChecked &&
         availableModels.length === 0 && (
@@ -873,7 +873,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
         </div>
       )}
 
-      {selectedProvider !== "presenton" && (
+      {selectedProvider !== "simposio" && (
         <AdvancedTextProviderSettings
           config={llmConfig}
           onChange={onInputChange}

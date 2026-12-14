@@ -377,6 +377,7 @@
     "listAnd": "and",
     "scopePaid": "Presenter videos are rendered by a paid service and use credits.",
     "footerRunning": "You can leave this page; we'll keep going.",
+    "loadingStatus": "Loading narration and presenter status…",
     "footerVideos": "Includes {count} presenter video · uses credits | Includes {count} presenter videos · uses credits",
     "narrate": "Narrate {count} slide | Narrate {count} slides",
     "narrateRemaining": "Narrate {count} remaining slide | Narrate {count} remaining slides",

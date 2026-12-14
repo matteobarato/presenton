@@ -32,7 +32,7 @@ async function mountStep(missing?: DeckProgress['missing']) {
   })
   await router.push('/p/p1/create/export?template=modern')
   await router.isReady()
-  const wrapper = mount(ExportStep, { props: { presentation: deck, progress: progress(missing) }, global: { plugins: [router, [VueQueryPlugin, { queryClient: new QueryClient() }]] }, attachTo: document.body })
+  const wrapper = mount(ExportStep, { props: { presentation: deck, progress: progress(missing), mediaReady: true }, global: { plugins: [router, [VueQueryPlugin, { queryClient: new QueryClient() }]] }, attachTo: document.body })
   await flushPromises()
   return { wrapper, router }
 }
@@ -60,7 +60,7 @@ describe('ExportStep', () => {
   })
 
   it('offers to save a hidden look to the templates, once', async () => {
-    localStorage.setItem('slideshows.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true }))
+    localStorage.setItem('simposio.deckLook.p1', JSON.stringify({ template: 'tpl-1', own: true }))
     m.isTemplateHidden.mockResolvedValue(true)
     m.saveTemplate.mockResolvedValue(undefined)
     const { wrapper } = await mountStep()

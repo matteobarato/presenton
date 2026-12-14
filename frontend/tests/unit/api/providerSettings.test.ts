@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   getCodexAuthStatus,
-  getPresentonLinkStatus,
+  getSimposioLinkStatus,
   getProviderSettings,
   saveProviderSettings,
 } from '@/api/providerSettings'
@@ -19,8 +19,8 @@ describe('providerSettings api', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('getProviderSettings GETs the admin endpoint', async () => {
-    const f = mockFetch({ LLM: 'openai', PRESENTON_CONNECTED: false })
-    expect(await getProviderSettings()).toEqual({ LLM: 'openai', PRESENTON_CONNECTED: false })
+    const f = mockFetch({ LLM: 'openai', SIMPOSIO_CONNECTED: false })
+    expect(await getProviderSettings()).toEqual({ LLM: 'openai', SIMPOSIO_CONNECTED: false })
     expect(f.mock.calls[0][0]).toBe('/api/v1/admin/provider-settings')
     expect(f.mock.calls[0][1]?.method).toBeUndefined()
   })
@@ -66,20 +66,20 @@ describe('providerSettings api', () => {
     expect(await getCodexAuthStatus()).toBe('')
   })
 
-  it('getPresentonLinkStatus is true only for linked === true', async () => {
+  it('getSimposioLinkStatus is true only for linked === true', async () => {
     const f = mockFetch({ linked: true })
-    expect(await getPresentonLinkStatus()).toBe(true)
-    expect(f.mock.calls[0][0]).toBe('/api/v1/auth/presenton/status')
+    expect(await getSimposioLinkStatus()).toBe(true)
+    expect(f.mock.calls[0][0]).toBe('/api/v1/auth/simposio/status')
     mockFetch({ linked: 'yes' })
-    expect(await getPresentonLinkStatus()).toBe(false)
+    expect(await getSimposioLinkStatus()).toBe(false)
     mockFetch({})
-    expect(await getPresentonLinkStatus()).toBe(false)
+    expect(await getSimposioLinkStatus()).toBe(false)
   })
 
-  it('getPresentonLinkStatus is false on failure', async () => {
+  it('getSimposioLinkStatus is false on failure', async () => {
     mockFetch({ detail: 'x' }, 500)
-    expect(await getPresentonLinkStatus()).toBe(false)
+    expect(await getSimposioLinkStatus()).toBe(false)
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network')))
-    expect(await getPresentonLinkStatus()).toBe(false)
+    expect(await getSimposioLinkStatus()).toBe(false)
   })
 })

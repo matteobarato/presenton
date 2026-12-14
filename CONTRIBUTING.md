@@ -1,7 +1,7 @@
-# Contributing to Presenton
+# Contributing to Simposio
 
 Welcome! 🚀  
-Thanks for helping improve **Presenton — the open-source AI presentation generator.**
+Thanks for helping improve **Simposio — the open-source AI presentation generator.**
 
 ## Quick Links
 
@@ -15,7 +15,7 @@ Thanks for helping improve **Presenton — the open-source AI presentation gener
 
 # Current Contribution Scope
 
-Presenton is a hosted web application deployed with Docker. The repository contains:
+Simposio is a hosted web application deployed with Docker. The repository contains:
 
 - `frontend/` — Vue 3 + Vite web app
 - `servers/fastapi/` — FastAPI backend
@@ -149,5 +149,5 @@ CODE_OF_CONDUCT.md
 
 ---
 
-Thanks for helping make **Presenton better for everyone.**
+Thanks for helping make **Simposio better for everyone.**
 ```

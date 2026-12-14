@@ -4,7 +4,7 @@ Written 2026-11-18 so a new session can resume without this conversation.
 
 ## Resume in one step
 
-Open Claude Code in `/var/www/presenton` and say:
+Open Claude Code in `/var/www/simposio` and say:
 
 > Resume the motion editor. Read `docs/superpowers/plans/2026-11-18-vue-frontend-motion-editor-HANDOFF.md`, then execute the plan with superpowers:subagent-driven-development.
 
@@ -42,7 +42,7 @@ Open Claude Code in `/var/www/presenton` and say:
 - Regenerating `schema.d.ts` / `openai_spec.json` will also pick up those unrelated local changes; check the diff is only what you expect.
 - Commit only task by task as the plan says; commit messages end with the attribution trailers from the session's system reminder.
 - Project rules (CLAUDE.md): new frontend is template-based only; keep Aera look and extend additively; dev stack is `docker compose up production` then `docker compose -f docker-compose.frontend.yml up`.
-- Memory notes already exist for Aera fidelity and the floating element bar (`~/.claude/projects/-var-www-presenton/memory/`).
+- Memory notes already exist for Aera fidelity and the floating element bar (`~/.claude/projects/-var-www-simposio/memory/`).
 
 ## Task order
 

@@ -39,7 +39,7 @@ def test_listeners_and_defaults():
 def test_only_one_published_port():
     compose = COMPOSE.read_text(encoding="utf-8")
     assert re.findall(r'^\s*-\s*"[^"]*:\d+"[ \t]*$', compose, re.M) == [
-        '      - "${PRESENTON_HTTP_HOST_PORT:-5001}:80"'
+        '      - "${SIMPOSIO_HTTP_HOST_PORT:-5001}:80"'
     ]
     assert "1455" not in compose
 

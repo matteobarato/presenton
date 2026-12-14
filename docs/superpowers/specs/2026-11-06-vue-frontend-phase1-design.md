@@ -22,7 +22,7 @@ must expose the backend features the old one never surfaced.
   manipulation editing on the slide (text, images, charts, tables,
   infographics). Phase 3 = settings/providers, admin, templates, custom
   templates, fonts, community, onboarding. Each phase gets its own spec.
-- Product name in the UI stays **Presenton**; Aera contributes only the
+- Product name in the UI stays **Simposio**; Aera contributes only the
   visual design. The app lives in **`/frontend`**; `aera-frontend/` stays a
   read-only reference.
 - Present mode = classic full-screen slides **plus an optional narrated
@@ -119,14 +119,14 @@ Escape; Ask overlay never takes layout space from the slide.
 ### Dev compose (approach A)
 
 `docker-compose.frontend.yml` (standalone file, own project name
-`presenton-frontend`):
+`simposio-frontend`):
 
 - service `frontend`: image `node:22-alpine`, `working_dir: /app`,
   bind-mount `./frontend:/app`, named volume for `/app/node_modules`,
   command `sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"`,
-  port `${PRESENTON_FRONTEND_PORT:-5173}:5173`,
+  port `${SIMPOSIO_FRONTEND_PORT:-5173}:5173`,
   `extra_hosts: ["host.docker.internal:host-gateway"]`,
-  env `BACKEND_URL=${PRESENTON_BACKEND_URL:-http://host.docker.internal:5001}`,
+  env `BACKEND_URL=${SIMPOSIO_BACKEND_URL:-http://host.docker.internal:5001}`,
   `CHOKIDAR_USEPOLLING=true`.
 
 `vite.config.ts` proxies to `BACKEND_URL` (default `http://localhost:5001`

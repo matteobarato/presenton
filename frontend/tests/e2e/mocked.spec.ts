@@ -68,6 +68,7 @@ test.describe('mocked backend', () => {
     let videoCompleted = false
     let pptxStatus: string | undefined
     let pdfFailed = false
+    let pdfDeleted = false
     let finishPptx!: () => void
     const pptxResponse = new Promise<void>((resolve) => { finishPptx = resolve })
     const exportApi: Record<string, Handler> = {
@@ -86,16 +87,23 @@ test.describe('mocked backend', () => {
             } })
             break
           case 'presentation.export.pdf':
-            if (pdfFailed) rows.push({ ...base, status: 'error', data: { presentation_id: DECK_ID }, error: { detail: 'PDF renderer failed' } })
+            if (pdfFailed && !pdfDeleted) rows.push({ ...base, status: 'error', data: { presentation_id: DECK_ID }, error: { detail: 'PDF renderer failed' } })
             break
           default:
             expect(type).toBe('presentation.video')
             rows.push({ ...base, status: videoCompleted ? 'completed' : 'pending',
-              data: { presentation_id: DECK_ID, language: 'en', phase: 'encode', completed: 3, total: 4 },
+              data: {
+                presentation_id: DECK_ID, language: 'en', phase: 'encode', completed: 3, total: 4,
+                ...(videoCompleted ? { video: { url: '/app_data/videos/deck/video.mp4' } } : {}),
+              },
             })
           }
         }
         return json(rows)(route)
+      },
+      'DELETE /api/v1/async-tasks/presentation.export.pdf': (route) => {
+        pdfDeleted = true
+        return route.fulfill({ status: 204 })
       },
       [`GET /api/v1/ppt/presentation/${DECK_ID}/narration/voice`]: json({ voice: null }),
       'GET /api/v1/ppt/presentation/speaker-notes/tts/voices': json([]),
@@ -149,6 +157,7 @@ test.describe('mocked backend', () => {
       await expect(pdf).toContainText('Failed')
       await expect(pdf).toContainText('PDF renderer failed')
       await expect(video).toContainText('Completed', { timeout: 10_000 })
+      await expect(video.getByRole('link', { name: 'Download MP4' })).toHaveAttribute('href', '/app_data/videos/deck/video.mp4', { timeout: 10_000 })
 
       owner = 'other-account'
       await otherDevice.reload()
@@ -163,12 +172,17 @@ test.describe('mocked backend', () => {
     owner = 'e2e-admin'
     for (const format of ['pptx', 'pdf', 'mp4']) {
       const row = all.getByRole('row').filter({ has: page.getByRole('cell', { name: format.toUpperCase(), exact: true }) })
-      await row.getByRole('link', { name: /Quarterly Review/ }).click()
+      await row.getByRole('link', { name: /^Quarterly Review/ }).click()
       await expect(page).toHaveURL(`/p/${DECK_ID}/create/export?format=${format}`)
       await expect(page.getByTestId(`format-${format}`)).toHaveAttribute('aria-checked', 'true')
       await expect(page.getByTestId(`export-${format}`)).toBeVisible()
       await page.goBack()
     }
+
+    const pdfRow = all.getByRole('row').filter({ has: page.getByRole('cell', { name: 'PDF', exact: true }) })
+    await pdfRow.getByTestId('export-delete').click()
+    await page.getByTestId('export-delete-confirm').click()
+    await expect(page.getByRole('cell', { name: 'PDF', exact: true })).toHaveCount(0)
     expect(unexpected, 'API calls without a mock').toEqual([])
   })
 
@@ -249,7 +263,7 @@ test.describe('mocked backend', () => {
     })
 
     await page.goto('/')
-    await expect(page.getByText("Can't reach the Slideshows backend")).toBeVisible()
+    await expect(page.getByText("Can't reach the Simposio backend")).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
     expect(unexpected, 'API calls without a mock').toEqual([])
   })
@@ -599,7 +613,7 @@ test.describe('on-slide editing (mocked)', () => {
         expect(fit, `${name} active`).toEqual({ overflow: 0, outside: 0 })
       }
       await page.getByRole('tab', { name: 'Insert' }).click()
-      await list.screenshot({ path: `/tmp/claude-1000/-var-www-presenton/9a49d1de-f03d-46e6-9382-5baa95b1d623/scratchpad/tabs-${width}.png` })
+      await list.screenshot({ path: `/tmp/claude-1000/-var-www-simposio/9a49d1de-f03d-46e6-9382-5baa95b1d623/scratchpad/tabs-${width}.png` })
       expect(unexpected, 'API calls without a mock').toEqual([])
     })
   }
@@ -1310,7 +1324,7 @@ test.describe('settings (mocked)', () => {
       ANTHROPIC_API_KEY: 'sk-ant-test-fake',
       ANTHROPIC_MODEL: 'claude-sonnet-4-20250514',
     })
-    expect(Object.keys(body).filter((k) => /^(CODEX_|PRESENTON_)/.test(k))).toEqual([])
+    expect(Object.keys(body).filter((k) => /^(CODEX_|SIMPOSIO_)/.test(k))).toEqual([])
     expect(unexpected, 'API calls without a mock').toEqual([])
   })
 

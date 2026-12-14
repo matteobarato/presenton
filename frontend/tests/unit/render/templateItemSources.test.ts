@@ -29,8 +29,8 @@ describe('templateV2ItemSources', () => {
       { kind: 'component', index: 0 },
       { kind: 'component', index: 1 },
     ])
-    // placeholder layer is the one animation targets skip
-    expect(templateV2AnimationTargets(ui).map((t) => t.id)).toEqual(['e0'])
+    // The presenter shares the same annotation ID in editing and video.
+    expect(templateV2AnimationTargets(ui).map((t) => t.id)).toEqual(['e0', 'e1'])
   })
 
   it('moves a lifted root placeholder to the end, keeping its element index', () => {

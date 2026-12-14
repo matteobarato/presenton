@@ -21,7 +21,7 @@ function str(value: unknown): string {
 }
 
 function signInProvider(key: string) {
-  return key === 'codex' || key === 'presenton' ? SIGN_IN_PROVIDERS[key] : undefined
+  return key === 'codex' || key === 'simposio' ? SIGN_IN_PROVIDERS[key] : undefined
 }
 
 export function textSummary(config: ProviderConfig): string {
@@ -33,7 +33,7 @@ export function textSummary(config: ProviderConfig): string {
 }
 
 export function imageSummary(config: ProviderConfig): string {
-  if (str(config.LLM) === 'presenton') return i18n.global.t('settings.summary.cloudImages')
+  if (str(config.LLM) === 'simposio') return i18n.global.t('settings.summary.cloudImages')
   if (config.DISABLE_IMAGE_GENERATION) return i18n.global.t('settings.summary.imageDisabled')
   const provider = str(config.IMAGE_PROVIDER)
   if (provider) return IMAGE_PROVIDERS.find((row) => row.value === provider)?.label ?? provider
@@ -41,7 +41,7 @@ export function imageSummary(config: ProviderConfig): string {
 }
 
 export function webSearchSummary(config: ProviderConfig): string {
-  if (str(config.LLM) === 'presenton') return i18n.global.t('settings.summary.cloudWebSearch')
+  if (str(config.LLM) === 'simposio') return i18n.global.t('settings.summary.cloudWebSearch')
   if (config.WEB_GROUNDING) {
     const key = str(config.WEB_SEARCH_PROVIDER).toLowerCase()
     const row = WEB_SEARCH_PROVIDERS.find((candidate) => candidate.value === key)

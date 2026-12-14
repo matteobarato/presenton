@@ -151,7 +151,7 @@ Same content as today's NewView panels, moved into the shell. Changes:
 - Primary action on step 3: "Create outline" (today's submit, with its upload/decompose stages shown in the
   footer status line). Topic missing → disabled with "Add a topic or a document" and a link to step 1.
 - The step bar badge for Avatar reflects the videos option (decision 3).
-- Draft persistence (my call): prompt + options are kept in `sessionStorage` (`slideshows.newDraft`) so a
+- Draft persistence (my call): prompt + options are kept in `sessionStorage` (`simposio.newDraft`) so a
   reload of `/new` doesn't lose them; cleared after the deck is created. Template/theme stay in the query
   string as today. Files are not persisted (the user re-adds them; the composer says so if a draft had files).
 - After the deck exists these steps are read-only summary panels built from the presentation: topic
@@ -213,7 +213,7 @@ Layout: left column "Setup", right column "Slides".
      error), then refetch TTS.
   3. Avatars — if required and HeyGen available: `generate` with `pendingIndices = eligibleSlides`,
      `force: false`; wait for the run.
-  - A `sessionStorage` key `slideshows.pipeline.<id>` holds `{ phase, startedAt }` while running. On mount, if
+  - A `sessionStorage` key `simposio.pipeline.<id>` holds `{ phase, startedAt }` while running. On mount, if
     the key exists: follow the running server task of the current phase (both tasks already resume), then
     continue to the next phase. If the key is gone and a task is running (started from the editor), the step
     just shows that task's progress without chaining.

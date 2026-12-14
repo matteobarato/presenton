@@ -18,7 +18,7 @@ import { useSmartChartInjection } from "./useSmartChartInjection";
 const SLIDE_WIDTH = 1280;
 const SLIDE_HEIGHT = 720;
 const USE_LINUX_IN_PAGE_RENDERER =
-  process.env.NEXT_PUBLIC_PRESENTON_ELECTRON_PLATFORM === "linux";
+  process.env.NEXT_PUBLIC_SIMPOSIO_ELECTRON_PLATFORM === "linux";
 
 const SANITIZE_CONFIG: DOMPurifyConfig = {
   USE_PROFILES: { html: true, svg: true, svgFilters: true },

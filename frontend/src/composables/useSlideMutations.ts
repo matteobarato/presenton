@@ -47,7 +47,7 @@ interface QueuedSave {
  * Per-deck save queue: only the network PATCH is serialized. `waiting` holds the saves queued
  * but not started, oldest first, so a save can see that a newer one will send the cache anyway.
  */
-const queues = new Map<string, { tail: Promise<void>; waiting: QueuedSave[] }>()
+const queues = new Map<string, { tail: Promise<void>; waiting: QueuedSave[]; failed?: boolean }>()
 
 /**
  * Settles once every deck save queued so far has settled (it never rejects). Index-addressed
@@ -55,6 +55,18 @@ const queues = new Map<string, { tail: Promise<void>; waiting: QueuedSave[] }>()
  */
 export function deckSaveSettled(deckId: string): Promise<void> {
   return queues.get(deckId)?.tail ?? Promise.resolve()
+}
+
+/** Wait for the persisted state an export can safely read. */
+export async function deckSaveSucceeded(deckId: string): Promise<boolean> {
+  const queue = queues.get(deckId)
+  if (!queue) return true
+  let tail: Promise<void>
+  do {
+    tail = queue.tail
+    await tail
+  } while (tail !== queue.tail)
+  return !queue.failed
 }
 
 /** How `editSlideUi` reports progress and joins history. */
@@ -146,13 +158,18 @@ export function useSlideMutations(presentationId: Ref<string>) {
           title: snapshot.title || undefined,
           theme: snapshot.theme ?? undefined,
         })
+        // Only a save with slides sends the whole cached deck; a title-only save leaves earlier failed edits unsent.
+        if (withSlides) q.failed = false
         // Slides were written: indexes may have moved and element ids (positional) may now point at other
         // elements, so the animations cache (its targets, statuses and signatures) must be refetched.
         if (withSlides) void queryClient.invalidateQueries({ queryKey: animationKeys.one(deckId) })
       } catch (error) {
+        q.failed = true
         toast.error(i18n.global.t('editor.mutations.couldNot', { action: label.toLowerCase() }), { description: error instanceof Error ? error.message : undefined })
         try {
           await queryClient.fetchQuery({ queryKey: keyOf(deckId), queryFn: () => getPresentation(deckId), staleTime: 0 })
+          // The cache is server truth again: nothing is left unsaved.
+          q.failed = false
         } catch {
           // Offline: the banner explains; the next successful save resyncs.
         }

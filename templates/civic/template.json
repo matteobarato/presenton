@@ -5352,7 +5352,7 @@
                             "x": 0,
                             "y": 31.87
                           },
-                          "__presenton_manual_position": true
+                          "__simposio_manual_position": true
                         }
                       ],
                       "name": "single_image_item_copy",
@@ -29789,7 +29789,7 @@
                             "x": 0,
                             "y": 31.87
                           },
-                          "__presenton_manual_position": true
+                          "__simposio_manual_position": true
                         }
                       ],
                       "name": "single_image_item_copy",

@@ -134,6 +134,10 @@
   },
   "export": {
     "format": "Export format",
+    "status": {
+      "ready": "Already exported",
+      "generating": "Generating"
+    },
     "formats": {
       "pptx": {
         "name": "PowerPoint",
@@ -163,6 +167,10 @@
       "couldNotStart": "Could not start the video export",
       "couldNotDelete": "Could not delete the video",
       "animationsMissing": "Animations are missing on {missing} of {total} slides.",
+      "previewSlide": "Preview this slide",
+      "previewPrevious": "Earlier preview. Generate a new preview for the current settings.",
+      "previousExport": "Earlier export",
+      "saveFailed": "Save the presentation changes before rendering video.",
       "renderAgain": "Render again",
       "renderMp4": "Render MP4",
       "queued": "Queued...",
@@ -220,7 +228,7 @@
     "closeTitle": "Close (Ctrl+K)",
     "emptyHeadlineStart": "Your idea.",
     "emptyHeadlineEnd": "A little more extraordinary.",
-    "emptyBody": "Ask Slideshows to change the deck, rewrite a slide or answer questions about it.",
+    "emptyBody": "Ask Simposio to change the deck, rewrite a slide or answer questions about it.",
     "placeholder": "What are you imagining?",
     "messageAria": "Message",
     "slideNumber": "Slide {n}",

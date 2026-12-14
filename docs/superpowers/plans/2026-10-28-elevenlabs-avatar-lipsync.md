@@ -236,7 +236,7 @@ Model: haiku · effort: lower
 
 **Files:**
 - Modify: `.env.example`, `docker-compose.yml` (both service blocks, next to `OPENAI_COMPAT_TTS_*`), `README.md`, `servers/fastapi/openai_spec.json` (regenerate via `scripts/generate_openapi_spec.py`, never hand-edit)
-- Modify: `/home/matteo/.claude/projects/-var-www-presenton/memory/narrated-playback-actor-model.md` (avatars can now be generated via ElevenLabs as well as uploaded)
+- Modify: `/home/matteo/.claude/projects/-var-www-simposio/memory/narrated-playback-actor-model.md` (avatars can now be generated via ElevenLabs as well as uploaded)
 - [ ] **Step 1:** Add the three env vars (empty defaults). README section per spec §6 incl. curl for `POST /videos/generate`, skip reasons, the 9:16 portrait tip and the credits note.
 - [ ] **Step 2: Run** the spec generator; `git diff --stat` shows only the new routes/models changed in `openai_spec.json`.
 - [ ] **Step 3: Commit** `docs: ElevenLabs avatar generation setup`.

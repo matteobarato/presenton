@@ -12,7 +12,7 @@ let insertElements;
 let temporaryDirectory;
 
 test.before(async () => {
-  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-arrows-"));
+  temporaryDirectory = await mkdtemp(path.join(tmpdir(), "simposio-arrows-"));
   const outputFile = path.join(temporaryDirectory, "renderer.mjs");
   const insertOutputFile = path.join(temporaryDirectory, "insert-elements.mjs");
 

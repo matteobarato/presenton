@@ -239,7 +239,7 @@ function StaticHtmlTextRun({
   if (isLatexTextRun(run)) {
     return (
       <span
-        className="presenton-math"
+        className="simposio-math"
         style={{
           ...style,
           display: run.display_mode ? "block" : "inline-block",

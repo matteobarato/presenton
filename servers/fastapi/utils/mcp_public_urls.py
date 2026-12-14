@@ -3,10 +3,10 @@ from typing import Any
 
 from fastapi import Request
 
-from utils.get_env import get_presenton_public_url
+from utils.get_env import get_simposio_public_url
 
 
-MCP_REQUEST_HEADER = "X-Presenton-MCP-Request"
+MCP_REQUEST_HEADER = "X-Simposio-MCP-Request"
 MCP_LINK_FIELDS = frozenset({"path", "edit_path", "preview_url"})
 
 
@@ -19,7 +19,7 @@ def absolute_mcp_url(request: Request, value: str) -> str:
     if not is_mcp_request(request) or not value.startswith("/"):
         return value
 
-    configured_origin = get_presenton_public_url()
+    configured_origin = get_simposio_public_url()
     if configured_origin:
         return f"{configured_origin}{value}"
 

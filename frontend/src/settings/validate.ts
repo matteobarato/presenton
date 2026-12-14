@@ -27,7 +27,7 @@ export function validateConfig(input: ProviderConfig): ConfigIssue | null {
   }
 
   const llm = config.LLM
-  if (llm === 'presenton') {
+  if (llm === 'simposio') {
     return null
   }
 

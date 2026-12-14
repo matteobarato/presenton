@@ -11,7 +11,7 @@
     "signOut": "Sign out"
   },
   "banner": {
-    "unreachable": "Can't reach the Slideshows backend at {url} (via this server's /api proxy). Retrying when you return to this window…"
+    "unreachable": "Can't reach the Simposio backend at {url} (via this server's /api proxy). Retrying when you return to this window…"
   },
   "footer": {
     "tagline": "Tomorrow's presentations, made today.",

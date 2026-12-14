@@ -20,7 +20,7 @@ export const failToast = (e: unknown) => toast.error(e instanceof Error ? e.mess
 export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<Presentation>) {
   const qc = useQueryClient()
 
-  const { data: languages } = useQuery({ queryKey: ['tts-languages'], queryFn: listTtsLanguages, staleTime: Infinity })
+  const { data: languages, isFetched: languagesFetched } = useQuery({ queryKey: ['tts-languages'], queryFn: listTtsLanguages, staleTime: Infinity })
   const { language, setLanguage, unsupported: languageUnsupported } = useTtsLanguage(presentationId, presentation)
   const languageName = computed(() => languages.value?.find((l) => l.code === language.value)?.name ?? language.value)
 
@@ -62,7 +62,7 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
     start,
     clear,
   } = useAsyncTask(taskId, {
-    storageKey: `slideshows.task.tts.${presentationId.value}`,
+    storageKey: `simposio.task.tts.${presentationId.value}`,
     onDone: (t) => {
       const data = t.data as { failed_slide_indexes?: number[]; total_slides?: number } | null | undefined
       const failed = Array.isArray(data?.failed_slide_indexes) ? data.failed_slide_indexes : []
@@ -121,6 +121,7 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
 
   return {
     languages,
+    languagesFetched,
     language,
     languageName,
     /** The deck's own language can't be narrated (the voice doesn't speak it). */

@@ -490,13 +490,13 @@ def test_normalize_community_ids_rejects_invalid_and_excess_references():
 
 
 def test_community_is_enabled_by_default(monkeypatch):
-    monkeypatch.delenv("PRESENTON_COMMUNITY_ENABLED", raising=False)
+    monkeypatch.delenv("SIMPOSIO_COMMUNITY_ENABLED", raising=False)
 
     assert is_community_enabled()
 
 
 def test_disabled_community_is_rejected_before_network_access(monkeypatch):
-    monkeypatch.setenv("PRESENTON_COMMUNITY_ENABLED", "false")
+    monkeypatch.setenv("SIMPOSIO_COMMUNITY_ENABLED", "false")
 
     with pytest.raises(HTTPException) as exc_info:
         require_community_enabled()

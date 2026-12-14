@@ -135,7 +135,7 @@ const IDLE_LOADING_STATE: LoadingState = {
   extra_info: "",
 };
 
-const NAVIGATION_HINT_STORAGE_KEY = "presenton:editor-navigation-hint:v1";
+const NAVIGATION_HINT_STORAGE_KEY = "simposio:editor-navigation-hint:v1";
 const NAVIGATION_HINT_KEYS = ["←", "↑", "↓", "→"];
 const NAVIGATION_SCROLL_THRESHOLD = 240;
 const NAVIGATION_SCROLL_WINDOW_MS = 800;

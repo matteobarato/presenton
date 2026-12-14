@@ -65,7 +65,7 @@ const readOnlyMode = computed(() => (access.mode.value === 'locked' || access.mo
 const runtimeConfig = computed(() => session.runtime?.config ?? {})
 // Only the stored email string (never a token) reaches the editor; the draft itself stays stripped.
 const accountEmail = computed(() => {
-  const email = access.config.value?.PRESENTON_EMAIL
+  const email = access.config.value?.SIMPOSIO_EMAIL
   return typeof email === 'string' && email.trim() ? email : undefined
 })
 

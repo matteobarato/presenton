@@ -1,6 +1,6 @@
-# Slideshows frontend (Vue 3)
+# Simposio frontend (Vue 3)
 
-The new Slideshows web app: Vue 3, Vite, shadcn-vue (reka-ui), Tailwind v4, TanStack Query and Pinia.
+The new Simposio web app: Vue 3, Vite, shadcn-vue (reka-ui), Tailwind v4, TanStack Query and Pinia.
 It will replace the Next.js app in `servers/nextjs` in phases; the old app is not modified.
 
 ## Phase 1 scope
@@ -37,8 +37,8 @@ Both commands run from the repository root. Two variables adjust the frontend co
 
 | Variable                  | Default                             | Meaning                                  |
 | ------------------------- | ----------------------------------- | ---------------------------------------- |
-| `SLIDESHOWS_BACKEND_URL`   | `http://host.docker.internal:5001`  | Where the dev proxy forwards API calls   |
-| `SLIDESHOWS_FRONTEND_PORT` | `5173`                              | Host port the dev server is published on |
+| `SIMPOSIO_BACKEND_URL`   | `http://host.docker.internal:5001`  | Where the dev proxy forwards API calls   |
+| `SIMPOSIO_FRONTEND_PORT` | `5173`                              | Host port the dev server is published on |
 
 ### Locally
 
@@ -74,7 +74,7 @@ All commands run from `frontend/`.
 directory needs its `node_modules` installed; if it lacks them, point at a checkout that has them:
 
 ```bash
-OLD_FRONTEND_DIR=/path/to/presenton/servers/nextjs npm run test:golden
+OLD_FRONTEND_DIR=/path/to/simposio/servers/nextjs npm run test:golden
 ```
 
 **E2E, mocked.** The first run needs a browser: `npx playwright install chromium`. Playwright starts

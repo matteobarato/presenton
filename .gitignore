@@ -28,7 +28,7 @@ skills-lock.json
 .codex
 eng.traineddata
 
-# presenton-export runtime (downloaded via scripts/sync-presentation-export.cjs or Docker build)
+# simposio-export runtime (downloaded via scripts/sync-presentation-export.cjs or Docker build)
 presentation-export/
 .cache/presentation-export/
 servers/fastapi/build/
@@ -39,5 +39,5 @@ pptxcollection/
 *.pyc
 frontend/scripts/.theme/
 
-# slideshows-decks skill run folders (decks, renders, exports)
-.claude/skills/slideshows-decks-workspace/
+# simposio-decks skill run folders (decks, renders, exports)
+.claude/skills/simposio-decks-workspace/

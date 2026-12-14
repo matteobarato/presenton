@@ -1,4 +1,4 @@
-// Ported from servers/nextjs/app/(presentation-generator)/(dashboard)/settings/SettingPage.tsx (getCodexAuthStatus, getPresentonLinkStatus)
+// Ported from servers/nextjs/app/(presentation-generator)/(dashboard)/settings/SettingPage.tsx (getCodexAuthStatus, getSimposioLinkStatus)
 import { requestJson } from './client'
 import type { ProviderConfig } from '@/settings/types'
 
@@ -23,10 +23,10 @@ export async function getCodexAuthStatus(): Promise<string> {
   }
 }
 
-/** Whether this install is linked to a Presenton Cloud account; `false` on any failure. */
-export async function getPresentonLinkStatus(): Promise<boolean> {
+/** Whether this install is linked to a Simposio Cloud account; `false` on any failure. */
+export async function getSimposioLinkStatus(): Promise<boolean> {
   try {
-    const data = await requestJson<{ linked?: unknown }>('/api/v1/auth/presenton/status', {
+    const data = await requestJson<{ linked?: unknown }>('/api/v1/auth/simposio/status', {
       cache: 'no-store',
     })
     return data?.linked === true

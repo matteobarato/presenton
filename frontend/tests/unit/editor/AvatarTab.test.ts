@@ -255,7 +255,7 @@ describe('AvatarTab: avatar of the active slide', () => {
     dialogButton('Generate').click()
     await flushPromises()
     expect(m.startAvatarGeneration).toHaveBeenCalledWith('p1', { slide_indices: [0], language: 'en-US', force: false })
-    expect(sessionStorage.getItem('slideshows.task.avatars.p1')).toBe('g1')
+    expect(sessionStorage.getItem('simposio.task.avatars.p1')).toBe('g1')
   })
 
   it('shows the provider message on a failed slide', async () => {
@@ -307,7 +307,7 @@ describe('AvatarTab: avatars for the whole deck', () => {
     await flushPromises()
     dialogButton('Generate').click()
     await flushPromises()
-    expect(sessionStorage.getItem('slideshows.task.avatars.p1')).toBe('g7')
+    expect(sessionStorage.getItem('simposio.task.avatars.p1')).toBe('g7')
     expect(m.getTask).toHaveBeenCalledWith('g7')
   })
 

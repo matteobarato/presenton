@@ -11,6 +11,7 @@
   "emptyAll": "No exports yet.",
   "presentation": "Presentation",
   "started": "Started",
+  "actions": "Actions",
   "status": "Status",
   "statusLabels": {
     "pending": "In progress",
@@ -19,6 +20,11 @@
     "unknown": "Status unavailable"
   },
   "download": "Download {format}",
+  "downloadFor": "Download {format} of {title}",
+  "deleteFor": "Delete {format} export of {title}",
+  "deleteTitle": "Delete this export?",
+  "deleteDescription": "This removes the entry from your export history. PPTX and PDF files are deleted too. A rendered video stays with its presentation.",
+  "deleteFailed": "Could not delete the export.",
   "previous": "Previous",
   "page": "Page {page}"
 }

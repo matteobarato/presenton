@@ -208,7 +208,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
   );
 
   useEffect(() => {
-    if (!config.LLM || config.LLM === "presenton") return;
+    if (!config.LLM || config.LLM === "simposio") return;
 
     const controller = new AbortController();
     fetch(getApiUrl("/api/v1/ppt/generation/defaults"), {
@@ -329,7 +329,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
     setProviderPickerOpen(false);
   };
 
-  if (!config.LLM || config.LLM === "presenton") {
+  if (!config.LLM || config.LLM === "simposio") {
     return null;
   }
 

@@ -8,7 +8,7 @@ import { useSessionStore } from '@/stores/session'
 
 const { t } = useI18n()
 const session = useSessionStore()
-const backendUrl = __SLIDESHOWS_BACKEND_URL__
+const backendUrl = __SIMPOSIO_BACKEND_URL__
 
 async function retry() {
   if (backendStatus.value !== 'unreachable') return

@@ -6,14 +6,14 @@ from utils.service_urls import get_bind_host, get_web_base_url
 
 
 def test_defaults(monkeypatch):
-    monkeypatch.delenv("PRESENTON_BIND_HOST", raising=False)
+    monkeypatch.delenv("SIMPOSIO_BIND_HOST", raising=False)
     monkeypatch.delenv("NEXT_PUBLIC_URL", raising=False)
     assert get_bind_host() == "127.0.0.1"
     assert get_web_base_url() == "http://localhost"
 
 
 def test_overrides(monkeypatch):
-    monkeypatch.setenv("PRESENTON_BIND_HOST", "0.0.0.0")
+    monkeypatch.setenv("SIMPOSIO_BIND_HOST", "0.0.0.0")
     monkeypatch.setenv("NEXT_PUBLIC_URL", "http://proxy:8080/")
     assert get_bind_host() == "0.0.0.0"
     assert get_web_base_url() == "http://proxy:8080"

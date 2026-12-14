@@ -58,20 +58,20 @@ test("Docker images use the pinned presentation export", async () => {
   assert.equal(
     (
       dockerCompose.match(
-        /presenton_presentation_export:\/app\/presentation-export/g,
+        /simposio_presentation_export:\/app\/presentation-export/g,
       ) || []
     ).length,
     2,
   );
   assert.match(
     dockerCompose,
-    /\nvolumes:\n(?:  .+\n)*  presenton_presentation_export:\n/,
+    /\nvolumes:\n(?:  .+\n)*  simposio_presentation_export:\n/,
   );
 });
 
 test("presentation export sync preserves a mounted runtime root", async (t) => {
   const runtimeRoot = await mkdtemp(
-    path.join(os.tmpdir(), "presenton-export-runtime-"),
+    path.join(os.tmpdir(), "simposio-export-runtime-"),
   );
   t.after(() => rm(runtimeRoot, { recursive: true, force: true }));
   await mkdir(path.join(runtimeRoot, "node_modules", "stale"), {

@@ -16,7 +16,11 @@
     "skipLibCheck": true,
     "types": ["vite/client", "vitest/globals"],
     "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] }
+    "paths": {
+      "@/render/legacy/*": ["../servers/nextjs/shared/slide-renderer/*"],
+      "@/*": ["./src/*"],
+      "katex": ["./node_modules/katex"]
+    }
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts"],
   "exclude": ["tests/golden/**", "tests/e2e/**"]

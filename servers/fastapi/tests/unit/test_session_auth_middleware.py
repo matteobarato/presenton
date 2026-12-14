@@ -36,15 +36,15 @@ def test_other_app_data_prefixes_still_require_auth():
     assert middleware._requires_auth("/app_data/exports/deck.pdf") is True
 
 
-def test_presenton_provider_endpoints_require_a_local_session():
+def test_simposio_provider_endpoints_require_a_local_session():
     middleware = SessionAuthMiddleware(app=None)
 
-    assert middleware._requires_auth("/api/v1/auth/presenton/status") is True
-    assert middleware._requires_auth("/api/v1/auth/presenton/device/start") is True
-    assert middleware._requires_auth("/api/v1/auth/presenton/device/poll") is True
+    assert middleware._requires_auth("/api/v1/auth/simposio/status") is True
+    assert middleware._requires_auth("/api/v1/auth/simposio/device/start") is True
+    assert middleware._requires_auth("/api/v1/auth/simposio/device/poll") is True
 
 
-def test_auth_disabled_runtime_still_checks_presenton_cloud_proxy(monkeypatch):
+def test_auth_disabled_runtime_still_checks_simposio_cloud_proxy(monkeypatch):
     captured = {}
 
     class SessionContext:
@@ -65,7 +65,7 @@ def test_auth_disabled_runtime_still_checks_presenton_cloud_proxy(monkeypatch):
     monkeypatch.setattr(middlewares, "async_session_maker", SessionContext)
     monkeypatch.setattr(
         middlewares,
-        "maybe_proxy_presenton_cloud_request",
+        "maybe_proxy_simposio_cloud_request",
         proxy,
     )
 
@@ -136,7 +136,7 @@ def test_template_generation_routes_allow_authenticated_normal_users(monkeypatch
     monkeypatch.setattr(middlewares, "async_session_maker", SessionContext)
     monkeypatch.setattr(middlewares, "resolve_request_principal", resolve_principal)
     monkeypatch.setattr(
-        middlewares, "maybe_proxy_presenton_cloud_request", no_cloud_proxy
+        middlewares, "maybe_proxy_simposio_cloud_request", no_cloud_proxy
     )
     request = Request(
         {

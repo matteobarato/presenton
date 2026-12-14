@@ -165,7 +165,7 @@ it('blocks Next while Custom is empty', async () => {
   expect(m.createPresentation).not.toHaveBeenCalled()
 })
 it('opens an old draft on Auto', async () => {
-  localStorage.setItem('slideshows.newDraft.v1', JSON.stringify({ prompt: 'Kraken', options: { slides: '9' }, savedAt: Date.now() }))
+  localStorage.setItem('simposio.newDraft.v1', JSON.stringify({ prompt: 'Kraken', options: { slides: '9' }, savedAt: Date.now() }))
   m.createPresentation.mockResolvedValue({ id: 'new-id' })
   const { wrapper } = await mountView()
   await submit(wrapper)

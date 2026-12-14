@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-json-to-html-metadata-"),
+    path.join(tmpdir(), "simposio-json-to-html-metadata-"),
   );
   const outputFile = path.join(temporaryDirectory, "renderer.mjs");
 

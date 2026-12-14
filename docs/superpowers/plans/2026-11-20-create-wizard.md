@@ -19,7 +19,7 @@
 - Never a disabled primary action without a visible reason in the footer status line.
 - Never start a HeyGen run twice (double click, reload, second tab).
 - Step keys (exact strings): `topic | look | details | outline | preview | avatar | export`. Deck routes: `/p/:id/create/:step` with `step ∈ outline|preview|avatar|export`, route name `create`.
-- Storage keys (exact): `slideshows.newDraft` (sessionStorage, New page draft), `slideshows.pipeline.<presentationId>` (sessionStorage, pipeline phase).
+- Storage keys (exact): `simposio.newDraft` (sessionStorage, New page draft), `simposio.pipeline.<presentationId>` (sessionStorage, pipeline phase).
 - Verification for every task: `cd frontend && npx vitest run <test files>`; before each commit also `npx vue-tsc -b` passes.
 
 ## Review Focus
@@ -139,7 +139,7 @@ Rules (from the spec):
 
 **Interfaces:**
 - Consumes: `WizardLayout`, `WizardFooter`, `WIZARD_STEPS`, `avatarHint`, `AVATAR_BADGE`.
-- Produces: `useNewDraft(prompt: Ref<string>, options: Ref<CreateOptions>): { clear(): void; hadFiles: Ref<boolean> }` — restores from and writes to `sessionStorage['slideshows.newDraft']` as `{ prompt, options, hadFiles }` (try/catch around storage); `clear()` removes the key.
+- Produces: `useNewDraft(prompt: Ref<string>, options: Ref<CreateOptions>): { clear(): void; hadFiles: Ref<boolean> }` — restores from and writes to `sessionStorage['simposio.newDraft']` as `{ prompt, options, hadFiles }` (try/catch around storage); `clear()` removes the key.
 - NewView behaviour changes:
   - Items: topic/look/details from page state; outline/preview/export `locked` with reason `Create the outline first`; avatar `locked` with `badge = AVATAR_BADGE[avatarHint(options.videos)]`.
   - Look primary "Continue" disabled until a template is chosen; footer status `Pick a template to continue`. Theme stays optional.
@@ -199,7 +199,7 @@ Rules (from the spec):
   }
   ```
 - Behaviour: `notes` runs `generateNotes` only if some slide has an empty `speaker_note`; `voice` runs `startTts.mutate({})` only if any slide is `missing`/`stale` and waits until `narration.running` goes false; error if `narration.taskError`. `avatars` runs only if required and `generation_available !== false`: set `avatars.pendingIndices.value = eligibleSlides.map(s => s.index)`, `avatars.generate.mutate(false)`, wait for `avatars.running` false. Retry of failed slides: `plan.avatars` counts placeholder slides whose plan state is `failed` or that have no video.
-- Persistence: write `sessionStorage['slideshows.pipeline.<id>'] = JSON.stringify({ phase })` on each phase change; remove on `done`/`error`. On creation: if the key exists, set `phase` from it and, once the corresponding server task stops running, continue to the next phase. If no key but a server task runs, `running` is true and nothing chains.
+- Persistence: write `sessionStorage['simposio.pipeline.<id>'] = JSON.stringify({ phase })` on each phase change; remove on `done`/`error`. On creation: if the key exists, set `phase` from it and, once the corresponding server task stops running, continue to the next phase. If no key but a server task runs, `running` is true and nothing chains.
 
 - [ ] **Step 1: Write failing tests** with fake reactive narration/avatars objects (refs + `vi.fn` mutates): `runs notes, voice, then avatars in order`, `skips notes when every slide has notes`, `skips avatars when generation unavailable`, `stops and reports failed phase on tts error`, `retry restarts from failed phase`, `start is a no-op while running` (call twice → `generate.mutate` once), `resumes after reload and starts avatars once` (pre-set storage `{phase:'voice'}`, narration.running true→false → `generate.mutate` called exactly once), `blocker asks for portrait only when avatars would run`.
 - [ ] **Step 2: Run** `npx vitest run tests/unit/create/useNarrationAvatarPipeline.test.ts` — FAIL.

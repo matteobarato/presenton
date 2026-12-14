@@ -118,7 +118,7 @@ says:
 
 ## 3. ElevenLabs client (`services/elevenlabs_lipsync.py`)
 
-Thin, Presenton-independent, `httpx.AsyncClient`, injectable transport for
+Thin, Simposio-independent, `httpx.AsyncClient`, injectable transport for
 tests.
 
 - Config getters in `utils/get_env.py`: `ELEVENLABS_API_KEY`,

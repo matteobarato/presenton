@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-component-bounds-"),
+    path.join(tmpdir(), "simposio-component-bounds-"),
   );
   const outputFile = path.join(temporaryDirectory, "template-v2-import.mjs");
 

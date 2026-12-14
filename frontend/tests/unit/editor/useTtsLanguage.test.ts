@@ -66,14 +66,14 @@ describe('useTtsLanguage', () => {
   })
 
   it('matches the "Name (Endonym)" label saved by deck creation, over the last used language', async () => {
-    localStorage.setItem('slideshows.tts.lang', 'en-US')
+    localStorage.setItem('simposio.tts.lang', 'en-US')
     const { api } = useIn('deck-label', 'French (Français)')
     await flushPromises()
     expect(api.language.value).toBe('fr-FR')
   })
 
   it('never swaps a deck language the voice lacks for another one: no language, marked unsupported', async () => {
-    localStorage.setItem('slideshows.tts.lang', 'fr-FR')
+    localStorage.setItem('simposio.tts.lang', 'fr-FR')
     const a = useIn('deck-x1', 'Klingon')
     await flushPromises()
     expect(a.api.language.value).toBe('')
@@ -85,7 +85,7 @@ describe('useTtsLanguage', () => {
   })
 
   it('an older deck without a real language falls back to the last language used anywhere, then to English', async () => {
-    localStorage.setItem('slideshows.tts.lang', 'fr-FR')
+    localStorage.setItem('simposio.tts.lang', 'fr-FR')
     const a = useIn('deck-x2', 'Auto (English)')
     await flushPromises()
     expect(a.api.language.value).toBe('fr-FR')
@@ -104,9 +104,9 @@ describe('useTtsLanguage', () => {
     two.api.setLanguage('it-IT')
     expect(one.api.language.value).toBe('fr-FR')
     expect(two.api.language.value).toBe('it-IT')
-    expect(localStorage.getItem('slideshows.tts.lang.deck-1')).toBe('fr-FR')
-    expect(localStorage.getItem('slideshows.tts.lang.deck-2')).toBe('it-IT')
-    expect(localStorage.getItem('slideshows.tts.lang')).toBe('it-IT')
+    expect(localStorage.getItem('simposio.tts.lang.deck-1')).toBe('fr-FR')
+    expect(localStorage.getItem('simposio.tts.lang.deck-2')).toBe('it-IT')
+    expect(localStorage.getItem('simposio.tts.lang')).toBe('it-IT')
   })
 
   it('makes the slide status dots follow a change made elsewhere on the page', async () => {

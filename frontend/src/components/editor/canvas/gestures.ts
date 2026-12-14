@@ -275,7 +275,7 @@ export function applyResize(
       const geometry = isVectorType(readString(current.type))
         ? polygonElementFromFrame(scaled, at, scaleX, scaleY)
         : { ...scaled, position: at, size: { width: next.width, height: next.height } }
-      return isManualPositioned(current) ? { ...geometry, __presenton_manual_position: true } : geometry
+      return isManualPositioned(current) ? { ...geometry, __simposio_manual_position: true } : geometry
     })
   let result = build(position)
   if (total === own) return result

@@ -36,7 +36,7 @@ const selectClass =
 const linkClass =
   'mt-1.5 inline-block text-[11px] text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-const managed = computed(() => props.config.LLM === 'presenton')
+const managed = computed(() => props.config.LLM === 'simposio')
 const enabled = computed(() => !props.config.DISABLE_IMAGE_GENERATION)
 const row = computed<ImageProviderRow | undefined>(() => IMAGE_PROVIDERS.find((p) => p.value === props.config.IMAGE_PROVIDER))
 const quality = computed(() => (row.value ? QUALITY[row.value.value] : undefined))

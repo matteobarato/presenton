@@ -1,7 +1,7 @@
 import { notify } from "@/components/ui/sonner";
 import type { LLMConfig } from "@/types/llm_config";
 
-const NON_SOTA_TEMPLATE_TOAST_KEY = "presenton.nonSotaTemplateToastDismissed";
+const NON_SOTA_TEMPLATE_TOAST_KEY = "simposio.nonSotaTemplateToastDismissed";
 const NON_SOTA_TEMPLATE_TOAST_ID = "non-sota-template-generation";
 
 const OPENAI_SOTA_VISION_MODELS = [
@@ -45,7 +45,7 @@ function matchesOpenAIModel(model: string, family: string): boolean {
 }
 
 function isSotaTemplateModel(config: LLMConfig): boolean {
-    if (config.LLM === "presenton") return true;
+    if (config.LLM === "simposio") return true;
 
     const model = normalizeModelName(selectedTextModel(config));
 

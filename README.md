@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./readme_assets/images/logo.png" alt="Presenton" />
+  <img src="./readme_assets/images/logo.png" alt="Simposio" />
 </p>
 
 <p align="center">
@@ -17,20 +17,20 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/18582?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-18582" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/18582" alt="presenton%2Fpresenton | Trendshift" width="250" height="55" /></a>
+  <a href="https://trendshift.io/repositories/18582?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-18582" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/18582" alt="simposio%2Fsimposio | Trendshift" width="250" height="55" /></a>
 </p>
 
 # Open-Source AI Presentation Generator and API (Gamma, Canva, Beautiful AI, Decktopus, Presentations AI Alternative)
 
-Discover what Presenton can do from AI-powered presentation generation to editing, exporting, and flexible model providers.
+Discover what Simposio can do from AI-powered presentation generation to editing, exporting, and flexible model providers.
 
-[▶ Watch Presenton in Action](https://github.com/user-attachments/assets/93e541dc-8487-4dcf-a9a0-95ad5ca94453)
+[▶ Watch Simposio in Action](https://github.com/user-attachments/assets/93e541dc-8487-4dcf-a9a0-95ad5ca94453)
 
-### ✨ Why Presenton
+### ✨ Why Simposio
 
 No SaaS lock-in · No forced subscriptions · Full control over models and data
 
-What makes Presenton different?
+What makes Simposio different?
 
 - Use Fully **self-hosted** in Web through [Docker Package](https://docs.presenton.ai/v3/get-started/quickstart)
 - Works with Ollama, LM Studio, OpenAI, Gemini, Vertex AI, Azure OpenAI, Amazon Bedrock, Fireworks, Together AI, Anthropic, or any other OpenAI compatible providers
@@ -43,7 +43,7 @@ What makes Presenton different?
 > **Star us!** A ⭐ shows your support and encourages us to keep building! 😇
 
 <p align="center">
-  <img src="./readme_assets/images/banner_bg.gif" alt="Presenton" />
+  <img src="./readme_assets/images/banner_bg.gif" alt="Simposio" />
 </p>
 
 #
@@ -53,11 +53,11 @@ What makes Presenton different?
 Create presentations from a prompt, an uploaded document, or your own PowerPoint design. Choose from built-in templates, bring your preferred AI provider and API key, polish manually with drag-edit interface and export a fully editable deck.
 
 <p align="center">
-  <img src="./readme_assets/images/drag-and-edit.gif" alt="Drag-and-drop editing in the Presenton slide editor" />
+  <img src="./readme_assets/images/drag-and-edit.gif" alt="Drag-and-drop editing in the Simposio slide editor" />
 </p>
 
 <p align="center">
-  <img src="./readme_assets/images/features.png" alt="Presenton features: custom designs, AI generation, bring your own API key, and built-in templates" />
+  <img src="./readme_assets/images/features.png" alt="Simposio features: custom designs, AI generation, bring your own API key, and built-in templates" />
 </p>
 
 <p align="center">
@@ -68,7 +68,7 @@ Create presentations from a prompt, an uploaded document, or your own PowerPoint
 
 ### 🎨 In-Built AI Presentation Templates for PowerPoint
 
-Browse in-built AI presentation templates for pitch decks, business reports, executive updates, educational presentations, and more. Preview each editable slide layout, choose a design, and use Presenton to generate fully editable PowerPoint (`.pptx`) or PDF presentations from a prompt or document.
+Browse in-built AI presentation templates for pitch decks, business reports, executive updates, educational presentations, and more. Preview each editable slide layout, choose a design, and use Simposio to generate fully editable PowerPoint (`.pptx`) or PDF presentations from a prompt or document.
 
 <table border="1" cellpadding="16" cellspacing="0" width="100%">
 <tr>
@@ -174,7 +174,7 @@ Browse in-built AI presentation templates for pitch decks, business reports, exe
 
 #
 
-Presenton gives you complete control over your AI presentation workflow. Choose your models, customize your experience, and keep your data private.
+Simposio gives you complete control over your AI presentation workflow. Choose your models, customize your experience, and keep your data private.
 
 - Custom Templates & Themes — Create unlimited presentation designs with HTML and Tailwind CSS
 - AI Template Generation — Create presentation templates from existing Powerpoint documents.
@@ -196,56 +196,56 @@ Presenton gives you complete control over your AI presentation workflow. Choose 
 
 #
 
-### ☁️ Presenton Cloud
+### ☁️ Simposio Cloud
 
-Run Presenton directly in your browser — no installation, no setup required. Start creating presentations instantly from anywhere.
+Run Simposio directly in your browser — no installation, no setup required. Start creating presentations instantly from anywhere.
 
 <p align="center">
   <a href="https://presenton.ai">
-    <img src="./readme_assets/images/cloud-banner.png" alt="Presenton Cloud" />
+    <img src="./readme_assets/images/cloud-banner.png" alt="Simposio Cloud" />
   </a>
 </p>
 
 #
 
-### 🏢 Presenton Enterprise
+### 🏢 Simposio Enterprise
 
-Deploy and manage Presenton across your organization with versioned Helm charts for Kubernetes, detailed audit logs, and a centralized admin console. Enterprise authentication supports SSO and automated user provisioning through OAuth, OIDC, and SCIM.
+Deploy and manage Simposio across your organization with versioned Helm charts for Kubernetes, detailed audit logs, and a centralized admin console. Enterprise authentication supports SSO and automated user provisioning through OAuth, OIDC, and SCIM.
 
 <p align="center">
   <a href="https://presenton.ai/enterprise">
-    <img src="./readme_assets/images/readme_Enterprise.png" alt="Presenton Enterprise features: Helm chart deployment, audit logs, centralized administration, and enterprise SSO and provisioning" />
+    <img src="./readme_assets/images/readme_Enterprise.png" alt="Simposio Enterprise features: Helm chart deployment, audit logs, centralized administration, and enterprise SSO and provisioning" />
   </a>
 </p>
 
 #
 
-### ⚡ Running Presenton
+### ⚡ Running Simposio
 
   <p>
-    Presenton is a hosted web app: run it with <strong>Docker</strong> for a
+    Simposio is a hosted web app: run it with <strong>Docker</strong> for a
     one-command setup without installing a local dev stack.
   </p>
 
-- Start Presenton
+- Start Simposio
   Linux/MacOS (Bash/Zsh Shell):
-  <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+  <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
   Windows (PowerShell):
-  <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -v "${PWD}\app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+  <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -v "${PWD}\app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
-- Open Presenton
+- Open Simposio
   <p>
   Open <a href="http://localhost:5001">http://localhost:5001</a> in the browser
-  of your choice to use Presenton.
+  of your choice to use Simposio.
   </p>
 
   <blockquote>
   <p>
     <strong>Note:</strong> You can replace <code>5001</code> with any other port
-    number of your choice to run Presenton on a different port number. If you use
-    Docker Compose, set <code>PRESENTON_HTTP_HOST_PORT</code>, for example
-    <code>PRESENTON_HTTP_HOST_PORT=8080 docker compose up production</code>.
+    number of your choice to run Simposio on a different port number. If you use
+    Docker Compose, set <code>SIMPOSIO_HTTP_HOST_PORT</code>, for example
+    <code>SIMPOSIO_HTTP_HOST_PORT=8080 docker compose up production</code>.
   </p>
   </blockquote>
 
@@ -257,10 +257,8 @@ Deploy and manage Presenton across your organization with versioned Helm charts 
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Serves the app on port 5001 (`PRESENTON_HTTP_HOST_PORT` changes it) with data in
-the named Docker volume `app_data` (`presenton-prod_app_data`), which survives
-rebuilds and redeploys. Set `PRESENTON_APP_DATA_PATH` to an absolute host path to
-use a folder instead. Four containers: an nginx `proxy`, the
+Serves the app on port 5001 (`SIMPOSIO_HTTP_HOST_PORT` changes it) with data in
+`./app_data` (`SIMPOSIO_APP_DATA_PATH`). Four containers: an nginx `proxy`, the
 `frontend`, the `api`, and a hidden `renderer`. The renderer is the previous
 Next.js app, still needed for PDF/PPTX/video export and templates.
 
@@ -276,15 +274,15 @@ Other optional variables exist in code (for example advanced Mem0 paths, LitePar
 #### Air-gapped deployments
 
 The Community gallery is enabled by default and reads presentation designs from
-the Presenton community service. Air-gapped deployments must disable it:
+the Simposio community service. Air-gapped deployments must disable it:
 
 ```env
-PRESENTON_COMMUNITY_ENABLED=false
+SIMPOSIO_COMMUNITY_ENABLED=false
 ```
 
 For Docker Compose, add the value to the `.env` file next to
-`docker-compose.yml` before starting Presenton. For `docker run`, pass
-`-e PRESENTON_COMMUNITY_ENABLED=false`. This removes Community from the UI and
+`docker-compose.yml` before starting Simposio. For `docker run`, pass
+`-e SIMPOSIO_COMMUNITY_ENABLED=false`. This removes Community from the UI and
 prevents the backend from sending Community gallery or design-reference
 requests.
 
@@ -293,9 +291,9 @@ requests.
 | Variable | Values / default | Purpose |
 | --- | --- | --- |
 | **CAN_CHANGE_KEYS** | `true` / `false` | Set to `false` to keep API keys hidden and unmodifiable. |
-| **PRESENTON_PUBLIC_URL** | Optional URL | Browser-reachable Presenton origin, such as `http://localhost:5001` or `https://slides.example.com`. Generated download, edit, and preview links use this origin. |
+| **SIMPOSIO_PUBLIC_URL** | Optional URL | Browser-reachable Simposio origin, such as `http://localhost:5001` or `https://slides.example.com`. Generated download, edit, and preview links use this origin. |
 | **PRESENTATION_GENERATION_MODE** | `both` (default), `standard`, `smart` | Controls the modes available in the UI and MCP server. A single-mode value hides the selector; `smart` also hides template features. See the **[presentation generation modes guide](docs/presentation-generation-modes.md)**. |
-| **PRESENTON_COMMUNITY_ENABLED** | `true` (default), `false` | Controls the cloud-backed Community gallery and design references. Set to `false` for air-gapped deployments to hide the feature and prevent community API requests. |
+| **SIMPOSIO_COMMUNITY_ENABLED** | `true` (default), `false` | Controls the cloud-backed Community gallery and design references. Set to `false` for air-gapped deployments to hide the feature and prevent community API requests. |
 | **LLM** | `openai`, `deepseek`, `google`, `vertex`, `azure`, `bedrock`, `openrouter`, `fireworks`, `together`, `cerebras`, `anthropic`, `litellm`, `lmstudio`, `ollama`, `custom`, `codex` | Selects the text LLM provider. |
 | **LLM_RATE_LIMIT_MAX_ATTEMPTS** | `10` (default) | Total calls made for one LLM request while the provider is rate limiting (HTTP 429, or a gateway such as Bifrost relaying an upstream 429 inside a 400). Waits back off from about 2s to 30s between calls, or follow `Retry-After`. `1` turns the retry off. |
 | **OPENAI_API_KEY** | Required for `LLM=openai` | OpenAI API key. |
@@ -479,7 +477,7 @@ Speaker note audio is generated per slide through `POST /api/v1/ppt/presentation
 | --- | --- | --- |
 | **SLIDE_VIDEO_MAX_UPLOAD_MB** | `100` (default) | Largest avatar video accepted per slide. The bundled nginx caps `/api/v1/` request bodies at 110 MB, so raise both together. |
 
-Any template slide can carry one avatar video (MP4 or WebM), made outside Presenton and lip-synced to that slide's TTS narration. The avatar is silent: any audio track in the uploaded file is ignored, and the narration comes from the slide's speaker note audio. Upload it with `PUT /api/v1/ppt/presentation/{id}/videos/{slide_index}` (multipart `file`; optional `x`, `y`, `width`, `height` in 1280×720 slide coordinates; optional `language` form field, the narration language the avatar was synced to). When `language` is omitted it defaults to the deck's only narrated language, and when the deck has no narration yet or several languages it is left unset, meaning "any language". The upload adds a placeholder to the slide's `ui`: an image element tagged `"video_placeholder": true`, in a component of its own (`"id": "video_placeholder"`) on top of the slide, placed bottom-right if the slide has none. Its poster is transparent, so the placeholder is invisible in PDF/PPTX exports while still marking where the video plays. Because it is a component, the placeholder is layered like any other: in the editor select it and use Bring Forward / Send Backward (or Alt+K / Alt+J), and slide content above it is drawn over the avatar. Coordinates are always slide coordinates, wherever the placeholder sits. A placeholder stored in the slide's root `elements` by earlier versions is treated as on top and is moved into its own component the next time the slide is edited or the placeholder changes. Deleting the video (`DELETE …/videos/{slide_index}`) removes the placeholder too. A video is reported `stale` with a `stale_reason`: `note_changed` when the speaker note was edited after the upload, or `audio_regenerated` when the narration audio in the avatar's language was regenerated after the upload (for example with a different TTS voice or provider). Stale avatars are still played.
+Any template slide can carry one avatar video (MP4 or WebM), made outside Simposio and lip-synced to that slide's TTS narration. The avatar is silent: any audio track in the uploaded file is ignored, and the narration comes from the slide's speaker note audio. Upload it with `PUT /api/v1/ppt/presentation/{id}/videos/{slide_index}` (multipart `file`; optional `x`, `y`, `width`, `height` in 1280×720 slide coordinates; optional `language` form field, the narration language the avatar was synced to). When `language` is omitted it defaults to the deck's only narrated language, and when the deck has no narration yet or several languages it is left unset, meaning "any language". The upload adds a placeholder to the slide's `ui`: an image element tagged `"video_placeholder": true`, in a component of its own (`"id": "video_placeholder"`) on top of the slide, placed bottom-right if the slide has none. Its poster is transparent, so the placeholder is invisible in PDF/PPTX exports while still marking where the video plays. Because it is a component, the placeholder is layered like any other: in the editor select it and use Bring Forward / Send Backward (or Alt+K / Alt+J), and slide content above it is drawn over the avatar. Coordinates are always slide coordinates, wherever the placeholder sits. A placeholder stored in the slide's root `elements` by earlier versions is treated as on top and is moved into its own component the next time the slide is edited or the placeholder changes. Deleting the video (`DELETE …/videos/{slide_index}`) removes the placeholder too. A video is reported `stale` with a `stale_reason`: `note_changed` when the speaker note was edited after the upload, or `audio_regenerated` when the narration audio in the avatar's language was regenerated after the upload (for example with a different TTS voice or provider). Stale avatars are still played.
 
 `GET /api/v1/ppt/presentation/{id}/playback?language=it` describes the narration slide by slide for a player. The presenter is one actor across the deck:
 - `actor: "video"` slides play the muted avatar video inside `placeholder`, over the slide's narration `audio`.
@@ -492,7 +490,7 @@ In a player, transitions follow from consecutive slides: the bubble expands into
 
 #### Generated Avatars (HeyGen Avatar 6 Turbo via OpenRouter)
 
-Instead of uploading avatar videos, Presenton can generate them. It sends the deck's presenter portrait and each slide's narration audio to [HeyGen Avatar 6 Turbo](https://openrouter.ai/heygen/heygen-avatar-6-turbo) through OpenRouter's video API (`POST /api/v1/videos`, 1080p) to lip-sync the still image and stores the returned video in that slide's placeholder, saved like an upload (`source: "heygen"`). The generated avatar plays muted, lip-synced to the slide's TTS audio.
+Instead of uploading avatar videos, Simposio can generate them. It sends the deck's presenter portrait and each slide's narration audio to [HeyGen Avatar 6 Turbo](https://openrouter.ai/heygen/heygen-avatar-6-turbo) through OpenRouter's video API (`POST /api/v1/videos`, 1080p) to lip-sync the still image and stores the returned video in that slide's placeholder, saved like an upload (`source: "heygen"`). The generated avatar plays muted, lip-synced to the slide's TTS audio.
 
 | Variable | Values / default | Purpose |
 | --- | --- | --- |
@@ -562,7 +560,7 @@ Slides with an avatar play it muted in their placeholder, starting exactly when 
 
 #### Multi-user authentication
 
-Presenton supports multiple accounts with a private workspace for each user. The
+Simposio supports multiple accounts with a private workspace for each user. The
 first account becomes the primary administrator and can create, reset, or remove
 other accounts from **Admin → Users**.
 
@@ -572,12 +570,12 @@ other owned data stay attached to the same account.
 
 ##### Set up the primary administrator
 
-On a new installation, open Presenton and follow the account setup screen. For an
+On a new installation, open Simposio and follow the account setup screen. For an
 unattended Docker deployment, you can create the primary administrator on first boot
 with environment variables:
 
 ```bash
-docker run -it --name presenton \
+docker run -it --name simposio \
   -p 5001:80 \
   -e AUTH_USERNAME=admin \
   -e AUTH_PASSWORD=change-this-password \
@@ -597,23 +595,23 @@ Usernames must contain at least 3 characters, and new passwords must contain at 
 | **AUTH_OVERRIDE_FROM_ENV**=[true/false] | Replace the primary administrator's credentials from the environment on the next startup. Use this for a deployment-managed credential rotation. |
 | **RESET_AUTH**=[true/false] | Recover access to the existing primary administrator without replacing the account or its data. |
 
-##### Presenton Cloud provider
+##### Simposio Cloud provider
 
-Presenton Cloud is an optional, installation-wide generation provider. It is not an
+Simposio Cloud is an optional, installation-wide generation provider. It is not an
 authentication method for the self-hosted instance. Create or sign in to the local
-administrator account first, then connect Presenton from provider onboarding.
+administrator account first, then connect Simposio from provider onboarding.
 
 Only the local administrator can connect, replace, or disconnect the provider. The
-browser displays a short device code and opens the hosted Presenton approval page.
+browser displays a short device code and opens the hosted Simposio approval page.
 After approval, the delegated access and rotating refresh tokens are encrypted at rest
 and stored as one global provider credential; they are never returned to the browser or
 stored per local user.
 
-Selecting Presenton as the text provider saves `LLM=presenton`. Presentation generation
-and document uploads then use the Presenton Cloud API and its token. Connecting the
+Selecting Simposio as the text provider saves `LLM=simposio`. Presentation generation
+and document uploads then use the Simposio Cloud API and its token. Connecting the
 provider alone does not change generation: when another provider is selected, the
 existing local generation pipeline remains unchanged. Disconnecting revokes and removes
-the global credentials and deselects Presenton.
+the global credentials and deselects Simposio.
 
 No OAuth client registration, client secret, or environment configuration is required.
 Official builds contain the cloud URL and first-party public device-flow client ID.
@@ -621,9 +619,9 @@ Official builds contain the cloud URL and first-party public device-flow client 
 To rotate credentials from the environment:
 
 ```bash
-docker stop presenton
-docker rm presenton
-docker run -it --name presenton \
+docker stop simposio
+docker rm simposio
+docker run -it --name simposio \
   -p 5001:80 \
   -e AUTH_USERNAME=admin \
   -e AUTH_PASSWORD=new-secure-password \
@@ -639,7 +637,7 @@ one-time flag after the successful startup.
 
 > [!IMPORTANT]
 > Do not remove authentication fields from `app_data/userConfig.json` to reset
-> access. Presenton stores a hashed recovery copy of the primary administrator
+> access. Simposio stores a hashed recovery copy of the primary administrator
 > credentials and the session-signing secret there. Use the recovery variables above
 > to preserve the database account and its ownership links.
 
@@ -647,12 +645,12 @@ To sign out, open **Settings → Other → Sign out**.
 
 #### API and MCP authentication
 
-Presenton exposes a client-neutral MCP 2025-11-25 Streamable HTTP endpoint at
+Simposio exposes a client-neutral MCP 2025-11-25 Streamable HTTP endpoint at
 `/mcp`. When authentication is enabled, REST API and MCP clients use the same
 administrator-provisioned, user-scoped API key. Browser JWT cookies are not
 accepted as MCP credentials.
 
-1. An administrator creates the target Presenton user, then calls
+1. An administrator creates the target Simposio user, then calls
    `POST /api/v1/admin/api-keys` from an authenticated admin session with
    `{"user_id":"...","label":"My API client","expiry_days":90}`. The response
    contains the new key. Listing and revocation use
@@ -662,17 +660,17 @@ accepted as MCP credentials.
    `GET /api/v1/admin/api-keys/{api_key_id}/token`.
 
 2. Configure any Streamable HTTP MCP client to send the generated
-   `sk-presenton-...` key on
+   `sk-simposio-...` key on
    every request:
 
 ```json
 {
   "servers": {
-    "presenton": {
+    "simposio": {
       "url": "http://localhost:5001/mcp",
       "type": "http",
       "headers": {
-        "Authorization": "Bearer sk-presenton-0123456789abcdef.REPLACE_WITH_SECRET"
+        "Authorization": "Bearer sk-simposio-0123456789abcdef.REPLACE_WITH_SECRET"
       }
     }
   },
@@ -687,7 +685,7 @@ Notes:
   conforming MCP client.
 - API keys retain an Argon2 authentication hash and an encrypted, admin-only
   recoverable copy. They expire by default after 90 days and represent exactly
-  the selected Presenton user. The same key authenticates general REST endpoints
+  the selected Simposio user. The same key authenticates general REST endpoints
   and MCP, but cannot sign in to the browser or change admin/provider settings.
 - The API key is exchanged inside the MCP process for a short-lived internal
   user session. The long-lived key is never forwarded to presentation APIs.
@@ -711,55 +709,55 @@ Notes:
 Same variables as compose; use `-e` instead of `.env` when running `docker run` directly.
 
 - Using OpenAI
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="openai" -e OPENAI_API_KEY="******" -e IMAGE_PROVIDER="dall-e-3" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="openai" -e OPENAI_API_KEY="******" -e IMAGE_PROVIDER="dall-e-3" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Google
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="google" -e GOOGLE_API_KEY="******" -e IMAGE_PROVIDER="gemini_flash" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="google" -e GOOGLE_API_KEY="******" -e IMAGE_PROVIDER="gemini_flash" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Vertex AI (API key mode)
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="vertex" -e VERTEX_API_KEY="******" -e VERTEX_MODEL="gemini-2.5-flash" -e IMAGE_PROVIDER="gemini_flash" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="vertex" -e VERTEX_API_KEY="******" -e VERTEX_MODEL="gemini-2.5-flash" -e IMAGE_PROVIDER="gemini_flash" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Azure OpenAI
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="azure" -e AZURE_OPENAI_API_KEY="******" -e AZURE_OPENAI_MODEL="gpt-4.1" -e AZURE_OPENAI_API_VERSION="2024-10-21" -e AZURE_OPENAI_ENDPOINT="https://YOUR-RESOURCE.openai.azure.com" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="azure" -e AZURE_OPENAI_API_KEY="******" -e AZURE_OPENAI_MODEL="gpt-4.1" -e AZURE_OPENAI_API_VERSION="2024-10-21" -e AZURE_OPENAI_ENDPOINT="https://YOUR-RESOURCE.openai.azure.com" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Amazon Bedrock (on-demand model ID) — see **[docs/amazon-bedrock.md](docs/amazon-bedrock.md)** for inference profiles, IAM, and troubleshooting.
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="us.anthropic.claude-3-5-haiku-20241022-v1:0" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="us.anthropic.claude-3-5-haiku-20241022-v1:0" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Amazon Bedrock (inference profile ARN, e.g. Claude Sonnet 4.6)
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="arn:aws:bedrock:us-east-1:YOUR_ACCOUNT_ID:inference-profile/us.anthropic.claude-sonnet-4-6" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="bedrock" -e BEDROCK_REGION="us-east-1" -e BEDROCK_AWS_ACCESS_KEY_ID="******" -e BEDROCK_AWS_SECRET_ACCESS_KEY="******" -e BEDROCK_MODEL="arn:aws:bedrock:us-east-1:YOUR_ACCOUNT_ID:inference-profile/us.anthropic.claude-sonnet-4-6" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Fireworks
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="fireworks" -e FIREWORKS_API_KEY="******" -e FIREWORKS_MODEL="accounts/fireworks/models/llama-v3p1-8b-instruct" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="fireworks" -e FIREWORKS_API_KEY="******" -e FIREWORKS_MODEL="accounts/fireworks/models/llama-v3p1-8b-instruct" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Together AI
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="together" -e TOGETHER_API_KEY="******" -e TOGETHER_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="together" -e TOGETHER_API_KEY="******" -e TOGETHER_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Ollama
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using Anthropic
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="anthropic" -e ANTHROPIC_API_KEY="******" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="anthropic" -e ANTHROPIC_API_KEY="******" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using LM Studio (local)
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e LLM="lmstudio" -e LMSTUDIO_BASE_URL="http://host.docker.internal:1234" -e LMSTUDIO_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e LLM="lmstudio" -e LMSTUDIO_BASE_URL="http://host.docker.internal:1234" -e LMSTUDIO_MODEL="openai/gpt-oss-20b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using OpenAI Compatible LLM API
     <pre><code class="language-bash">docker run -it -p 5001:80 -e CAN_CHANGE_KEYS="false"  -e LLM="custom" -e CUSTOM_LLM_URL="http://*****" -e CUSTOM_LLM_API_KEY="*****" -e CUSTOM_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e  PEXELS_API_KEY="********" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
-- Running Presenton with GPU Support
+- Running Simposio with GPU Support
   To use GPU acceleration with Ollama models, you need to install and configure the NVIDIA Container Toolkit. This allows Docker containers to access your NVIDIA GPU.
-  Once the NVIDIA Container Toolkit is installed and configured, you can run Presenton with GPU support by adding the `--gpus=all` flag:
-    <pre><code class="language-bash">docker run -it --name presenton --gpus=all -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+  Once the NVIDIA Container Toolkit is installed and configured, you can run Simposio with GPU support by adding the `--gpus=all` flag:
+    <pre><code class="language-bash">docker run -it --name simposio --gpus=all -p 5001:80 -e LLM="ollama" -e OLLAMA_MODEL="llama3.2:3b" -e IMAGE_PROVIDER="pexels" -e PEXELS_API_KEY="*******" -e CAN_CHANGE_KEYS="false" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Using an OpenAI-Compatible Image Provider
 
   This routes all slide image requests through your OpenAI-compatible gateway (LiteLLM, Azure, vLLM, etc.) while keeping the text LLM configuration independent:
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e IMAGE_PROVIDER="openai_compatible" -e OPENAI_COMPAT_IMAGE_BASE_URL="https://proxy.example.com/v1" -e OPENAI_COMPAT_IMAGE_API_KEY="******" -e OPENAI_COMPAT_IMAGE_MODEL="gpt-image-1" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e IMAGE_PROVIDER="openai_compatible" -e OPENAI_COMPAT_IMAGE_BASE_URL="https://proxy.example.com/v1" -e OPENAI_COMPAT_IMAGE_API_KEY="******" -e OPENAI_COMPAT_IMAGE_MODEL="gpt-image-1" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 - Narrating Speaker Notes
 
   This points speaker note audio at an OpenAI-compatible speech endpoint, leaving the text LLM and image configuration untouched:
-    <pre><code class="language-bash">docker run -it --name presenton -p 5001:80 -e OPENAI_COMPAT_TTS_BASE_URL="https://proxy.example.com/v1" -e OPENAI_COMPAT_TTS_API_KEY="******" -e OPENAI_COMPAT_TTS_MODEL="google/gemini-3.1-flash-tts-preview" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
+    <pre><code class="language-bash">docker run -it --name simposio -p 5001:80 -e OPENAI_COMPAT_TTS_BASE_URL="https://proxy.example.com/v1" -e OPENAI_COMPAT_TTS_API_KEY="******" -e OPENAI_COMPAT_TTS_MODEL="google/gemini-3.1-flash-tts-preview" -v "./app_data:/app_data" ghcr.io/presenton/presenton:latest</code></pre>
 
 #
 
@@ -775,7 +773,7 @@ Same variables as compose; use `-e` instead of `.env` when running `docker run` 
 
 <p>
 <strong>Authentication (API key):</strong><br>
-All <code>/api/v1/</code> routes except the public authentication endpoints require authentication. An administrator creates an access key under <strong>Admin → API keys</strong>. Send that <code>sk-presenton-...</code> key as <code>Authorization: Bearer YOUR_KEY</code>. API keys act as their owning user and cannot call browser-session-only administrator endpoints.
+All <code>/api/v1/</code> routes except the public authentication endpoints require authentication. An administrator creates an access key under <strong>Admin → API keys</strong>. Send that <code>sk-simposio-...</code> key as <code>Authorization: Bearer YOUR_KEY</code>. API keys act as their owning user and cannot call browser-session-only administrator endpoints.
 </p>
 
 **Request Body**
@@ -802,7 +800,7 @@ All <code>/api/v1/</code> routes except the public authentication endpoints requ
 <td><code>slides_markdown</code></td>
 <td>string[] | null</td>
 <td>No</td>
-<td>Provide one Markdown string per slide instead of asking Presenton to generate the slide outlines. The array length determines the number of slides.</td>
+<td>Provide one Markdown string per slide instead of asking Simposio to generate the slide outlines. The array length determines the number of slides.</td>
 </tr>
 
 <tr>
@@ -910,7 +908,7 @@ Options: <code>pptx</code>, <code>pdf</code>
 
 <pre><code class="language-bash">curl \
   -X POST http://localhost:5001/api/v1/ppt/presentation/generate \
-  -H "Authorization: Bearer sk-presenton-YOUR_KEY" \
+  -H "Authorization: Bearer sk-simposio-YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
    "content": "Introduction to Machine Learning",
@@ -929,7 +927,7 @@ want to provide an additional overall prompt.
 
 <pre><code class="language-bash">curl \
   -X POST http://localhost:5001/api/v1/ppt/presentation/generate \
-  -H "Authorization: Bearer sk-presenton-YOUR_KEY" \
+  -H "Authorization: Bearer sk-simposio-YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "content": "",
@@ -945,13 +943,13 @@ want to provide an additional overall prompt.
 
 **Example: provide numeric data for a chart or table layout**
 
-Markdown tables with numeric columns help Presenton select a compatible chart or
+Markdown tables with numeric columns help Simposio select a compatible chart or
 table layout. You can use <code>instructions</code> for presentation-level visual
 direction without adding those directions to the visible slide text.
 
 <pre><code class="language-bash">curl \
   -X POST http://localhost:5001/api/v1/ppt/presentation/generate \
-  -H "Authorization: Bearer sk-presenton-YOUR_KEY" \
+  -H "Authorization: Bearer sk-simposio-YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "content": "",
@@ -967,7 +965,7 @@ direction without adding those directions to the visible slide text.
 <blockquote>
 <strong>How <code>slides_markdown</code> works:</strong>
 It skips AI outline generation, but it is not a deterministic Markdown-to-slide renderer.
-Presenton still uses the configured text LLM to select suitable layouts and map each
+Simposio still uses the configured text LLM to select suitable layouts and map each
 Markdown item into the template's structured fields, so text may be rephrased to fit.
 Provide at most 50 array items. Each item is limited to 100 words by default; longer
 items are truncated. Self-hosted deployments can change the per-slide limit with
@@ -993,7 +991,7 @@ Prepend your server’s root URL to <code>path</code> and
 <ul>
   <li>
     <a href="https://docs.presenton.ai/v3/get-started/quickstart">
-      Deploy Presenton
+      Deploy Simposio
     </a>
   </li>
   <li>

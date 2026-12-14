@@ -1147,7 +1147,7 @@
                     "x": 0,
                     "y": 0
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 },
                 {
                   "type": "text",
@@ -1187,7 +1187,7 @@
                     "x": 0,
                     "y": 291.93
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 }
               ],
               "name": "headline_copy_stack",
@@ -5256,7 +5256,7 @@
                   "name": "top_label",
                   "max_length": 40,
                   "min_length": 12,
-                  "__presenton_manual_position": true,
+                  "__simposio_manual_position": true,
                   "position": {
                     "x": 0,
                     "y": 0
@@ -5296,7 +5296,7 @@
                   "name": "title",
                   "max_length": 15,
                   "min_length": 7,
-                  "__presenton_manual_position": true,
+                  "__simposio_manual_position": true,
                   "position": {
                     "x": 0,
                     "y": 34.73
@@ -13512,7 +13512,7 @@
                       "name": "metric_content_stack",
                       "max_children": 2,
                       "min_children": 2,
-                      "__presenton_manual_position": true,
+                      "__simposio_manual_position": true,
                       "position": {
                         "x": 76.77,
                         "y": 0
@@ -13691,7 +13691,7 @@
                       "name": "metric_content_stack",
                       "max_children": 2,
                       "min_children": 2,
-                      "__presenton_manual_position": true,
+                      "__simposio_manual_position": true,
                       "position": {
                         "x": 80.43,
                         "y": -1.15
@@ -13870,7 +13870,7 @@
                       "name": "metric_content_stack",
                       "max_children": 2,
                       "min_children": 2,
-                      "__presenton_manual_position": true,
+                      "__simposio_manual_position": true,
                       "position": {
                         "x": 76.07,
                         "y": -1.15
@@ -31315,7 +31315,7 @@
                   "name": "top_label",
                   "max_length": 40,
                   "min_length": 12,
-                  "__presenton_manual_position": true,
+                  "__simposio_manual_position": true,
                   "position": {
                     "x": 0,
                     "y": 0
@@ -31355,7 +31355,7 @@
                   "name": "title",
                   "max_length": 15,
                   "min_length": 7,
-                  "__presenton_manual_position": true,
+                  "__simposio_manual_position": true,
                   "position": {
                     "x": 0,
                     "y": 34.73
@@ -33468,7 +33468,7 @@
                     "x": 0,
                     "y": 0
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 },
                 {
                   "type": "text",
@@ -33508,7 +33508,7 @@
                     "x": 0,
                     "y": 291.93
                   },
-                  "__presenton_manual_position": true
+                  "__simposio_manual_position": true
                 }
               ],
               "name": "headline_copy_stack",
@@ -38973,7 +38973,7 @@
                       "name": "metric_content_stack",
                       "max_children": 2,
                       "min_children": 2,
-                      "__presenton_manual_position": true,
+                      "__simposio_manual_position": true,
                       "position": {
                         "x": 76.77,
                         "y": 0
@@ -39152,7 +39152,7 @@
                       "name": "metric_content_stack",
                       "max_children": 2,
                       "min_children": 2,
-                      "__presenton_manual_position": true,
+                      "__simposio_manual_position": true,
                       "position": {
                         "x": 80.43,
                         "y": -1.15
@@ -39331,7 +39331,7 @@
                       "name": "metric_content_stack",
                       "max_children": 2,
                       "min_children": 2,
-                      "__presenton_manual_position": true,
+                      "__simposio_manual_position": true,
                       "position": {
                         "x": 76.07,
                         "y": -1.15

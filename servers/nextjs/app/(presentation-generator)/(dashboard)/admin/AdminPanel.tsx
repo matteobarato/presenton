@@ -708,7 +708,7 @@ export default function AdminPanel({ embedded = false }: AdminPanelProps) {
                           )}
                         </div>
                         <code className="mt-1 block truncate text-xs text-[#344054]">
-                          {isVisible && token ? token : `sk-presenton-••••••••${apiKey.id.slice(-4)}`}
+                          {isVisible && token ? token : `sk-simposio-••••••••${apiKey.id.slice(-4)}`}
                         </code>
                         <p className="mt-1 text-[11px] text-[#98A2B3]">
                           {user?.username ?? apiKey.user_id} · Expires {new Date(apiKey.expires_at).toLocaleDateString()}

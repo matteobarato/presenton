@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-infographics-"),
+    path.join(tmpdir(), "simposio-infographics-"),
   );
   const outputFile = path.join(temporaryDirectory, "renderer.mjs");
 
@@ -88,7 +88,7 @@ test("renders every structural infographic through the export HTML surface", () 
     assert.ok(html, `${type} should produce HTML`);
     assert.match(
       html,
-      /data-presenton-infographic-surface="true"/,
+      /data-simposio-infographic-surface="true"/,
       `${type} should use the fixed-layout export surface`,
     );
     assert.doesNotMatch(html, /NaN|undefined/, `${type} output must be valid`);
@@ -146,11 +146,11 @@ test("preserves infographic item offsets and image edits in export HTML", () => 
     items: [
       {
         heading: "Foundation",
-        __presenton_offset: { x: 14, y: -9 },
+        __simposio_offset: { x: 14, y: -9 },
       },
     ],
   });
-  assert.match(movedGroup, /data-presenton-infographic-item="true"/);
+  assert.match(movedGroup, /data-simposio-infographic-item="true"/);
   assert.match(movedGroup, /transform:translate\(14px,-9px\)/);
 
   const movedGanttRow = renderInfographic("gantt", {
@@ -159,7 +159,7 @@ test("preserves infographic item offsets and image edits in export HTML", () => 
       {
         label: "Research",
         items: [],
-        __presenton_offset: { x: 8, y: 4 },
+        __simposio_offset: { x: 8, y: 4 },
       },
     ],
   });
@@ -218,10 +218,10 @@ test("keeps progress and gauge exports on their native meter renderers", () => {
   });
 
   assert.match(progress, /width:65%/);
-  assert.doesNotMatch(progress, /data-presenton-infographic-surface/);
+  assert.doesNotMatch(progress, /data-simposio-infographic-surface/);
   assert.match(gauge, /<svg/);
   assert.equal([...gauge.matchAll(/<path\b/g)].length, 2);
   assert.doesNotMatch(gauge, /<text\b/);
   assert.doesNotMatch(gauge, />75<\//);
-  assert.doesNotMatch(gauge, /data-presenton-infographic-surface/);
+  assert.doesNotMatch(gauge, /data-simposio-infographic-surface/);
 });

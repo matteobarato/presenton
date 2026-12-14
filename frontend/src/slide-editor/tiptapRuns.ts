@@ -312,7 +312,7 @@ export function blankTextAt(ui: RawUi, sel: ElementSelection): RawUi {
 
 export function cssFontFamilyStack(family: string) {
   const escaped = family.trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n\f]/g, ' ')
-  return `"${escaped || 'Arial'}", Helvetica, sans-serif`
+  return `"${escaped || 'Arial'}", Arial, sans-serif`
 }
 
 function cssColor(color: unknown) {

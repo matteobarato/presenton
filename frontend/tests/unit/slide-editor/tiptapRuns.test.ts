@@ -3,6 +3,7 @@ import type { TextRun } from '@/render/legacy/components/slide-editor/types'
 import { absoluteBoxForSelection, getElementAtSelection, type ElementSelection, type RawUi } from '@/slide-editor/model'
 import {
   blankTableCellAt,
+  cssFontFamilyStack,
   blankTextAt,
   docTextAlign,
   docToRuns,
@@ -208,5 +209,14 @@ describe('blankTableCellAt', () => {
     const blank = blankTableCellAt(ui, tableSel, { row: 2, col: 1 })
     expect(cellTexts(blank)).toEqual([['a', 'b'], ['c', 'd'], ['e', '']])
     expect(cellTexts(ui)).toEqual([['a', 'b'], ['c', 'd'], ['e', 'f']])
+  })
+})
+
+describe('cssFontFamilyStack', () => {
+  // Same fallback as the slide renderer: Arial is the bundled Liberation Sans, so text keeps its font
+  // when inline editing starts or ends, even for a family with no font file.
+  it('falls back to Arial like the rendered slide', () => {
+    expect(cssFontFamilyStack('Segoe UI Symbol')).toBe('"Segoe UI Symbol", Arial, sans-serif')
+    expect(cssFontFamilyStack('')).toBe('"Arial", Arial, sans-serif')
   })
 })

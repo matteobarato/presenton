@@ -1,6 +1,6 @@
 # Handoff: start Phase 3 of the Vue frontend (settings, admin, fonts, community, onboarding)
 
-Paste the section below into a new Claude Code session opened in `/var/www/presenton`.
+Paste the section below into a new Claude Code session opened in `/var/www/simposio`.
 
 ---
 
@@ -61,12 +61,12 @@ admin, templates, custom templates, fonts, community, onboarding.
 | Settings | `settings/`: `SettingPage`, `SettingSideBar`, `TextProvider`, `ImageProvider`, `WebSearchProvider`, `SettingCodex`, `UserAccountSettings`, `PrivacySettings` | about 3,100 lines |
 | Admin | `admin/AdminPanel.tsx` (users, passwords, API keys) | about 900 lines |
 | Community | `community/` (`CommunityPage`, `CommunityDesignPreviewDialog`) | about 1,000 lines |
-| Onboarding | `servers/nextjs/components/OnBoarding/` (`PresentonMode`, `OnboardingPresentonAccount`, `FinalStep`, …) and `servers/nextjs/app/ConfigurationInitializer.tsx` | not measured |
+| Onboarding | `servers/nextjs/components/OnBoarding/` (`SimposioMode`, `OnboardingSimposioAccount`, `FinalStep`, …) and `servers/nextjs/app/ConfigurationInitializer.tsx` | not measured |
 | Fonts | `servers/nextjs/app/(presentation-generator)/custom-template/components/FontManager.tsx` (lives inside the shelved builder) | not measured |
 
 **Endpoints those pages call** (from a grep, not verified one by one):
 
-- FastAPI: `/api/v1/auth/presenton/{status,logout,device/start,device/poll}`,
+- FastAPI: `/api/v1/auth/simposio/{status,logout,device/start,device/poll}`,
   `/api/v1/ppt/{openai,google,anthropic}/models/available`,
   `/api/v1/ppt/codex/auth/{initiate,exchange,status,refresh,logout}`,
   `/api/v1/admin/users` (plus `/{id}` and `/{id}/password`),
@@ -106,7 +106,7 @@ One spec and one plan per slice.
   option that only affects smart presentations; ask if one is ambiguous.
 - Keep the Aera look and extend additively: reuse the shell, shadcn-vue
   components and the styles already in `frontend/src`. The UI is branded
-  Presenton. British spelling in UI copy ("Colour").
+  Simposio. British spelling in UI copy ("Colour").
 - API calls go through the typed client in `frontend/src/api/` (one module
   per area, `unwrap`, `ApiError`), as `templates.ts` and `themes.ts` do.
 - Secrets: API keys must never be logged, put in URLs, or written into test

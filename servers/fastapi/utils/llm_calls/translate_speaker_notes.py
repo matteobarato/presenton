@@ -25,7 +25,9 @@ from utils.llm_provider import get_model
 from utils.llm_utils import generate_structured_with_schema_retries
 
 TRANSLATE_NOTE_CONCURRENCY = 4
-TRANSLATE_NOTE_MAX_CHARACTERS = 1200
+# Room for the longest note written (4,500 characters at very-high length)
+# and for languages that run longer; speech input is clipped separately.
+TRANSLATE_NOTE_MAX_CHARACTERS = 6000
 
 TRANSLATE_NOTE_SYSTEM_PROMPT = (
     "You translate the spoken script a presenter delivers over a slide. The "

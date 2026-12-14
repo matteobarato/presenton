@@ -27,8 +27,8 @@
 **Shell setup used by every task** (run once per shell):
 
 ```bash
-cd /var/www/presenton
-export SP=/tmp/claude-1000/-var-www-presenton/c8a20b70-d78b-42d7-9024-f2457fcbab35/scratchpad
+cd /var/www/simposio
+export SP=/tmp/claude-1000/-var-www-simposio/c8a20b70-d78b-42d7-9024-f2457fcbab35/scratchpad
 export FF=$SP/ffmpeg/ffmpeg-n7.1-latest-linux64-gpl-7.1
 export FFMPEG_BINARY=$FF/bin/ffmpeg FFPROBE_BINARY=$FF/bin/ffprobe
 export HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome
@@ -553,7 +553,7 @@ The README must say:
 
 Run: `.venv/bin/python -m pytest -q tests -rs` → all pass, nothing skipped for missing ffmpeg/HyperFrames.
 Run (servers/nextjs): `node --test tests/*.test.mjs` → all pass; type check against the baseline (Task 1).
-Run: `docker build -f Dockerfile -t presenton:narrated-video .` → succeeds (`npm ci` for `video-render-hyperframes`, `ffmpeg` installed). Then `docker run --rm presenton:narrated-video sh -c 'ffmpeg -version | head -1 && test -d /app/video-render-hyperframes/node_modules/@hyperframes/producer && echo ok'` → `ffmpeg version 7.1...` and `ok`.
+Run: `docker build -f Dockerfile -t simposio:narrated-video .` → succeeds (`npm ci` for `video-render-hyperframes`, `ffmpeg` installed). Then `docker run --rm simposio:narrated-video sh -c 'ffmpeg -version | head -1 && test -d /app/video-render-hyperframes/node_modules/@hyperframes/producer && echo ok'` → `ffmpeg version 7.1...` and `ok`.
 
 - [ ] **Step 3: Commit** — `docs: silent avatars, video-export options and HyperFrames setup`
 

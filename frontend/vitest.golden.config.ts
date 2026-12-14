@@ -10,6 +10,7 @@ const oldDir = resolve(here, process.env.OLD_FRONTEND_DIR ?? '../servers/nextjs'
 export default defineConfig({
   resolve: {
     alias: [
+      { find: /^@new\/render\/legacy\//, replacement: resolve(here, '../servers/nextjs/shared/slide-renderer') + '/' },
       { find: /^@new\//, replacement: resolve(here, 'src') + '/' },
       { find: /^@\//, replacement: oldDir + '/' },
       // The old tree has no node_modules in worktrees: resolve its bare imports here.
@@ -21,6 +22,5 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     include: ['tests/golden/**/*.test.ts'],
-    setupFiles: ['tests/unit/setup-i18n.ts'],
   },
 })

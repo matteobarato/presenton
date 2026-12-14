@@ -1,8 +1,8 @@
 {
-  "name": "presenton-video-render-hyperframes",
+  "name": "simposio-video-render-hyperframes",
   "private": true,
   "type": "module",
-  "description": "Renders Presenton's animated video compositions with HyperFrames",
+  "description": "Renders Simposio's animated video compositions with HyperFrames",
   "engines": {
     "node": ">=22"
   },

@@ -104,6 +104,12 @@ def test_video_annotation_preserves_existing_plan_and_checks_layout():
     assert plan_status(stored, {**entry, "elements": _ELS[:1] + video}) == "stale_layout"
 
 
+def test_smart_capture_html_does_not_make_the_slide_animatable():
+    entry = {"animatable": False, "html": "<iframe></iframe>", "elements": []}
+    assert plan_status(None, entry) == "unsupported"
+    assert plan_status(_plan("user", _OLD_HTML, _ELS), entry) == "unsupported"
+
+
 def test_video_target_can_be_generated_and_saved_manually():
     slide = SlideModel(id=uuid.uuid4(), index=0, layout="template-v2")
     video = _elements("e0", kind="video")

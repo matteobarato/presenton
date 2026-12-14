@@ -1221,17 +1221,15 @@ export interface paths {
          * Generate Presentation Video Endpoint
          * @description Render a narrated video of a presentation, or return a cached one.
          *
-         *     The deck is exported to PDF and rendered to frames through the same
-         *     Chromium pipeline as `/export`, so it needs the same authenticated cookie
-         *     that step relies on. Narration is generated for any slide missing it
+         *     Template V2 and Smart slides are captured from their browser scene.
+         *     Legacy layouts use the authenticated PDF renderer. Narration is generated for any slide missing it
          *     unless `generate_missing_audio` is turned off. A render whose inputs
          *     exactly match a previous one is returned as-is; pass `regenerate` to force
          *     a fresh render.
          *
-         *     With `animate`, the elements of every Template-v2 slide animate in (an
-         *     LLM-planned entrance, rendered with HyperFrames) instead of the slide
-         *     appearing as a still. If that render is not possible the video is made
-         *     from stills and `animation.reason` says why.
+         *     With `animate`, HyperFrames plays the stored entrances for Template V2
+         *     elements. A failed requested animation reports a render error and
+         *     preserves the previous successful export.
          *
          *     Narrated slides carry a small animated "speaker is talking" bubble in the
          *     top-right corner; `speaker_indicator: false` leaves it out.
@@ -1271,6 +1269,23 @@ export interface paths {
          *     itself runs after this response has already been sent.
          */
         post: operations["generate_presentation_video_async_api_v1_ppt_presentation__id__video_export_async_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ppt/presentation/{id}/video-preview/{slide_id}/async": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Presentation Video Preview Async */
+        post: operations["generate_presentation_video_preview_async_api_v1_ppt_presentation__id__video_preview__slide_id__async_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2058,15 +2073,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/status": {
+    "/api/v1/auth/simposio/status": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Presenton Provider Status */
-        get: operations["presenton_provider_status_api_v1_auth_presenton_status_get"];
+        /** Simposio Provider Status */
+        get: operations["simposio_provider_status_api_v1_auth_simposio_status_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2075,7 +2090,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/logout": {
+    "/api/v1/auth/simposio/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -2084,15 +2099,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout Presenton Account */
-        post: operations["logout_presenton_account_api_v1_auth_presenton_logout_post"];
+        /** Logout Simposio Account */
+        post: operations["logout_simposio_account_api_v1_auth_simposio_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/device/start": {
+    "/api/v1/auth/simposio/device/start": {
         parameters: {
             query?: never;
             header?: never;
@@ -2101,15 +2116,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start Presenton Provider Connection */
-        post: operations["start_presenton_provider_connection_api_v1_auth_presenton_device_start_post"];
+        /** Start Simposio Provider Connection */
+        post: operations["start_simposio_provider_connection_api_v1_auth_simposio_device_start_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/presenton/device/poll": {
+    "/api/v1/auth/simposio/device/poll": {
         parameters: {
             query?: never;
             header?: never;
@@ -2118,8 +2133,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Poll Presenton Provider Connection */
-        post: operations["poll_presenton_provider_connection_api_v1_auth_presenton_device_poll_post"];
+        /** Poll Simposio Provider Connection */
+        post: operations["poll_simposio_provider_connection_api_v1_auth_simposio_device_poll_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2437,6 +2452,26 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/async-tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Export Task
+         * @description Remove one finished export from the history, along with its PPTX/PDF file.
+         */
+        delete: operations["delete_export_task_api_v1_async_tasks__id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3190,7 +3225,7 @@ export interface components {
         CreateTemplateRequest: {
             /**
              * Pptx Url
-             * @description Presenton-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
+             * @description Simposio-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
              */
             pptx_url: string;
             /**
@@ -3600,7 +3635,7 @@ export interface components {
             include_title_slide: boolean;
             /**
              * Files
-             * @description Previously uploaded Presenton file paths
+             * @description Previously uploaded Simposio file paths
              */
             files?: string[] | null;
             /** Community Design Ids */
@@ -3891,7 +3926,7 @@ export interface components {
         InitTemplateRequest: {
             /**
              * Pptx Url
-             * @description Presenton-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
+             * @description Simposio-hosted PPTX URL returned as pptx_url by upload_template_assets. External client attachment IDs are not valid.
              */
             pptx_url: string;
             /**
@@ -3997,7 +4032,7 @@ export interface components {
         McpFilesUploadResponse: {
             /**
              * File Paths
-             * @description Presenton-owned file paths. Pass this exact array as files to Standard or Smart presentation generation.
+             * @description Simposio-owned file paths. Pass this exact array as files to Standard or Smart presentation generation.
              */
             file_paths: string[];
         };
@@ -4012,7 +4047,7 @@ export interface components {
         McpTemplateUploadResponse: {
             /**
              * Pptx Url
-             * @description Ready-to-use Presenton PPTX URL. Pass this exact value to start_template_generation.
+             * @description Ready-to-use Simposio PPTX URL. Pass this exact value to start_template_generation.
              */
             pptx_url: string;
             /**
@@ -4702,13 +4737,13 @@ export interface components {
             /** Archetype */
             archetype?: string | null;
         };
-        /** PresentonDevicePollRequest */
-        PresentonDevicePollRequest: {
+        /** SimposioDevicePollRequest */
+        SimposioDevicePollRequest: {
             /** Device Code */
             device_code: string;
         };
-        /** PresentonDeviceStartRequest */
-        PresentonDeviceStartRequest: {
+        /** SimposioDeviceStartRequest */
+        SimposioDeviceStartRequest: {
             /** Device Name */
             device_name?: string | null;
         };
@@ -5414,7 +5449,7 @@ export interface components {
             thumbnail?: string | null;
             /**
              * Preview Url
-             * @description Absolute URL for viewing this template in the Presenton UI
+             * @description Absolute URL for viewing this template in the Simposio UI
              */
             preview_url?: string | null;
             /**
@@ -5461,7 +5496,7 @@ export interface components {
             thumbnail?: string | null;
             /**
              * Preview Url
-             * @description Absolute URL for viewing this template in the Presenton UI
+             * @description Absolute URL for viewing this template in the Simposio UI
              */
             preview_url?: string | null;
             /**
@@ -8242,6 +8277,42 @@ export interface operations {
             };
         };
     };
+    generate_presentation_video_preview_async_api_v1_ppt_presentation__id__video_preview__slide_id__async_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                slide_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresentationVideoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AsyncTaskModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_existing_presentation_api_v1_ppt_presentation__id__export_post: {
         parameters: {
             query?: never;
@@ -9699,7 +9770,7 @@ export interface operations {
             };
         };
     };
-    presenton_provider_status_api_v1_auth_presenton_status_get: {
+    simposio_provider_status_api_v1_auth_simposio_status_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -9719,7 +9790,7 @@ export interface operations {
             };
         };
     };
-    logout_presenton_account_api_v1_auth_presenton_logout_post: {
+    logout_simposio_account_api_v1_auth_simposio_logout_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9739,7 +9810,7 @@ export interface operations {
             };
         };
     };
-    start_presenton_provider_connection_api_v1_auth_presenton_device_start_post: {
+    start_simposio_provider_connection_api_v1_auth_simposio_device_start_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9748,7 +9819,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PresentonDeviceStartRequest"];
+                "application/json": components["schemas"]["SimposioDeviceStartRequest"];
             };
         };
         responses: {
@@ -9772,7 +9843,7 @@ export interface operations {
             };
         };
     };
-    poll_presenton_provider_connection_api_v1_auth_presenton_device_poll_post: {
+    poll_simposio_provider_connection_api_v1_auth_simposio_device_poll_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9781,7 +9852,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PresentonDevicePollRequest"];
+                "application/json": components["schemas"]["SimposioDevicePollRequest"];
             };
         };
         responses: {
@@ -10432,6 +10503,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AsyncTaskModel"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_export_task_api_v1_async_tasks__id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID of the export task */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

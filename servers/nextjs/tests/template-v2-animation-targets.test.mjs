@@ -12,7 +12,7 @@ let temporaryDirectory;
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(
-    path.join(tmpdir(), "presenton-animation-targets-"),
+    path.join(tmpdir(), "simposio-animation-targets-"),
   );
   const outputFile = path.join(temporaryDirectory, "renderer.mjs");
 
@@ -218,5 +218,5 @@ test("a placeholder in the root elements is on top, as exports always drew it", 
 
 test("chart detection and scripts are exposed for the video composition", () => {
   assert.equal(renderer.templateV2UiHasChart(ui), false);
-  assert.match(renderer.templateV2ChartScripts(), /__PRESENTON_JSON_CHARTS__/);
+  assert.match(renderer.templateV2ChartScripts(), /__SIMPOSIO_JSON_CHARTS__/);
 });

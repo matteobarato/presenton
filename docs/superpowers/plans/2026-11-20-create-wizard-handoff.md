@@ -47,9 +47,9 @@ can jump from the editor back into the wizard at the next unfinished step.
 ## Calls made by Claude (user saw them, didn't object)
 
 Look requires a template; no persisted "preview accepted" flag; pipeline phase in
-`sessionStorage['slideshows.pipeline.<id>']`; no HeyGen confirm dialog in the wizard (Generate = confirm);
+`sessionStorage['simposio.pipeline.<id>']`; no HeyGen confirm dialog in the wizard (Generate = confirm);
 editor header "Continue: <step>" button; empty decks opened in the editor redirect to the Outline step
-(plan moved this from the library to EditorView); `/new` draft in `sessionStorage['slideshows.newDraft']`;
+(plan moved this from the library to EditorView); `/new` draft in `sessionStorage['simposio.newDraft']`;
 Alt+←/→ for Back/Next.
 
 ## Facts verified in code (don't re-investigate)

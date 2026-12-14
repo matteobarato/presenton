@@ -134,6 +134,10 @@
   },
   "export": {
     "format": "Formato di esportazione",
+    "status": {
+      "ready": "Già esportato",
+      "generating": "Generazione in corso"
+    },
     "formats": {
       "pptx": {
         "name": "PowerPoint",
@@ -163,6 +167,10 @@
       "couldNotStart": "Impossibile avviare l'esportazione del video",
       "couldNotDelete": "Impossibile eliminare il video",
       "animationsMissing": "Mancano le animazioni in {missing} diapositive su {total}.",
+      "previewSlide": "Prova questa slide",
+      "previewPrevious": "Anteprima precedente. Genera una nuova prova per le impostazioni correnti.",
+      "previousExport": "Export precedente",
+      "saveFailed": "Salva le modifiche alla presentazione prima di generare il video.",
       "renderAgain": "Genera di nuovo",
       "renderMp4": "Genera MP4",
       "queued": "In coda...",
@@ -220,7 +228,7 @@
     "closeTitle": "Chiudi (Ctrl+K)",
     "emptyHeadlineStart": "La tua idea.",
     "emptyHeadlineEnd": "Un po' più straordinaria.",
-    "emptyBody": "Chiedi a Slideshows di modificare la presentazione, riscrivere una diapositiva o rispondere a domande su di essa.",
+    "emptyBody": "Chiedi a Simposio di modificare la presentazione, riscrivere una diapositiva o rispondere a domande su di essa.",
     "placeholder": "Cosa hai in mente?",
     "messageAria": "Messaggio",
     "slideNumber": "Diapositiva {n}",

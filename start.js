@@ -19,7 +19,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from "fs";
-import { printPresentonStartupBanner } from "./scripts/presenton-terminal-banner.mjs";
+import { printSimposioStartupBanner } from "./scripts/simposio-terminal-banner.mjs";
 import userConfigEnv from "./scripts/user-config-env.cjs";
 
 const { buildUserConfigFromEnv, readUserConfigEnv } = userConfigEnv;
@@ -41,7 +41,7 @@ const args = process.argv.slice(2);
 const hasDevArg = args.includes("--dev") || args.includes("-d");
 const isDev = hasDevArg;
 // Production compose: nginx and Next.js run in their own containers.
-const splitServices = process.env.PRESENTON_SPLIT_SERVICES === "true";
+const splitServices = process.env.SIMPOSIO_SPLIT_SERVICES === "true";
 const canChangeKeys = process.env.CAN_CHANGE_KEYS !== "false";
 
 const fastapiPort = 8000;
@@ -718,7 +718,7 @@ const startServers = async (nginxReadyPromise) => {
   } else {
     try {
       await Promise.all([fastApiReadyPromise, nextjsReadyPromise, nginxReadyPromise]);
-      printPresentonStartupBanner({
+      printSimposioStartupBanner({
         mode: isDev ? "development" : "production",
         nextPort: nextjsPort,
         fastapiPort,

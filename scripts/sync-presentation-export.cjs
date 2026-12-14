@@ -1,5 +1,5 @@
 /**
- * Install the architecture-independent @presenton/export-core open-source
+ * Install the architecture-independent @simposio/export-core open-source
  * release into repo-root `presentation-export/`.
  *
  * CLI: --force       reinstall even when the pinned package is already valid
@@ -18,12 +18,12 @@ const targetRunner = path.join(targetRoot, "runner.mjs");
 const installedPackageJson = path.join(
   targetRoot,
   "node_modules",
-  "@presenton",
+  "@simposio",
   "export-core",
   "package.json",
 );
 const sourceRunner = path.join(repoRoot, "scripts", "run-presentation-export.mjs");
-const versionManifestPath = path.join(targetRoot, "presenton-export-version.json");
+const versionManifestPath = path.join(targetRoot, "simposio-export-version.json");
 const packageJsonFile = path.join(repoRoot, "package.json");
 const cacheDir = path.join(repoRoot, ".cache", "presentation-export");
 const exportRepoBase =
@@ -128,7 +128,7 @@ async function getTargetVersion() {
 }
 
 function assetNameForVersion(version) {
-  return `presenton-export-core-opensource-${normalizeVersion(version)}.tgz`;
+  return `simposio-export-core-opensource-${normalizeVersion(version)}.tgz`;
 }
 
 function requestClient(url) {
@@ -141,7 +141,7 @@ function requestJson(url, redirects = 5) {
       url,
       {
         headers: {
-          "User-Agent": "presenton-presentation-export-sync",
+          "User-Agent": "simposio-presentation-export-sync",
           Accept: "application/vnd.github+json",
         },
       },
@@ -185,7 +185,7 @@ function downloadFile(url, outputPath, redirects = 5) {
       url,
       {
         headers: {
-          "User-Agent": "presenton-presentation-export-sync",
+          "User-Agent": "simposio-presentation-export-sync",
           Accept: "application/octet-stream",
         },
       },
@@ -263,7 +263,7 @@ function installRuntime(version, archivePath) {
       {
         private: true,
         type: "module",
-        dependencies: { "@presenton/export-core": `file:${archivePath}` },
+        dependencies: { "@simposio/export-core": `file:${archivePath}` },
       },
       null,
       2,

@@ -10,9 +10,9 @@ import {
 } from "@/lib/tailwind-browser";
 
 export const TAILWIND_RUNTIME_READY_EVENT =
-  "presenton:tailwind-runtime-ready";
+  "simposio:tailwind-runtime-ready";
 export const TAILWIND_RUNTIME_REQUEST_EVENT =
-  "presenton:tailwind-runtime-request";
+  "simposio:tailwind-runtime-request";
 
 let runtimeReady = false;
 
@@ -42,12 +42,12 @@ export default function TailwindBrowserRuntime() {
   return (
     <>
       <style
-        data-presenton-tailwind-browser-style="true"
+        data-simposio-tailwind-browser-style="true"
         dangerouslySetInnerHTML={{ __html: TAILWIND_BROWSER_STYLE_CONTENT }}
         type="text/tailwindcss"
       />
       <Script
-        id="presenton-shared-tailwind-runtime"
+        id="simposio-shared-tailwind-runtime"
         onLoad={notifyRuntimeReady}
         onReady={notifyRuntimeReady}
         src={TAILWIND_BROWSER_SCRIPT_URL}

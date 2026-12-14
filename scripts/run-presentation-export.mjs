@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runTask } from "@presenton/export-core";
+import { runTask } from "@simposio/export-core";
 
 function parseCookieHeader(cookieHeader) {
   if (!cookieHeader) return undefined;

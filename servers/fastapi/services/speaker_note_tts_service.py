@@ -297,7 +297,7 @@ def set_deck_voice(presentation: PresentationModel, voice: Optional[str]) -> Non
 def _voice_samples_directory() -> str:
     # Shared by every user: a sample is the same sentence for everyone.
     directory = os.path.join(
-        get_app_data_directory_env() or "/tmp/presenton", "audio", "voice-samples"
+        get_app_data_directory_env() or "/tmp/simposio", "audio", "voice-samples"
     )
     os.makedirs(directory, exist_ok=True)
     return directory

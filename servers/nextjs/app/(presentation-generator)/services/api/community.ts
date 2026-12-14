@@ -84,7 +84,7 @@ async function fetchCommunity<T>(
       throw error;
     }
     throw new ApiResponseError(
-      "Could not reach the Presenton server while loading Community. Check your connection and try again.",
+      "Could not reach the Simposio server while loading Community. Check your connection and try again.",
       {
         status: 0,
         code: "community_backend_unreachable",
@@ -144,7 +144,7 @@ export function getCommunityPresentationTitle(
 export function getCommunityPresentationAuthor(
   presentation: CommunityPresentation
 ) {
-  return presentation.created_by?.trim() || "Presenton";
+  return presentation.created_by?.trim() || "Simposio";
 }
 
 export function getCommunityReferenceIds(

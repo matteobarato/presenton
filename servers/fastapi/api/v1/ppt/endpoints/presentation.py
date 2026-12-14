@@ -51,6 +51,7 @@ from services.speaker_guidance import (
     stored_guidance,
 )
 from utils.speaker_guidance import SpeakerGuidance
+from utils.speaker_script import Script, find_script, positional_ranges
 from models.presentation_outline_model import (
     PresentationOutlineModel,
     SlideOutlineModel,
@@ -159,6 +160,7 @@ from utils.llm_calls.generate_smart_presentation import (
     smart_slide_type,
 )
 from utils.llm_calls.generate_speaker_notes import generate_speaker_notes
+from utils.llm_calls.align_speaker_script import align_speaker_script
 from constants.tts_languages import (
     SUPPORTED_TTS_LANGUAGES,
     UnsupportedTTSLanguageError,
@@ -231,6 +233,7 @@ from services.presentation_video_service import (
     generate_presentation_video,
     list_presentation_videos,
     presentation_video_paths,
+    video_slide_range,
 )
 from utils.ffmpeg_utils import MISSING_FFMPEG_MESSAGE, ffmpeg_available
 from utils.get_env import is_community_enabled
@@ -932,7 +935,7 @@ def _repeated_child_for_index(
     if not isinstance(source, dict):
         return source
 
-    source.pop("__presenton_manual_position", None)
+    source.pop("__simposio_manual_position", None)
     if index >= len(children):
         _normalize_repeated_names(source, index)
     return source
@@ -2204,16 +2207,30 @@ async def save_presentation_speaker_guidance(
         narration.pop("guidance", None)
     elif not previous or (text, material) != (previous["text"], previous["material"]):
         source_notes = previous["source_notes"] if previous else {}
-        if presentation.source == PRESENTATION_SOURCE_PPTX and previous is None:
-            slides = await sql_session.scalars(
-                select(SlideModel)
-                .where(SlideModel.presentation == id)
-                .order_by(SlideModel.index)
+        same_material = previous is not None and material == previous["material"]
+        script_ranges = previous.get("script_ranges") if same_material else None
+        script = find_script(material) if script_ranges is None else None
+        imported = presentation.source == PRESENTATION_SOURCE_PPTX
+        slides = (
+            list(
+                await sql_session.scalars(
+                    select(SlideModel)
+                    .where(SlideModel.presentation == id)
+                    .order_by(SlideModel.index)
+                )
             )
+            if script or (imported and previous is None)
+            else []
+        )
+        if imported and previous is None:
             source_notes = {
                 str(slide.id): slide.speaker_note for slide in slides
                 if (slide.speaker_note or "").strip()
             }
+        if script and slides:
+            # Matched now, while an import has only the PowerPoint's own slides:
+            # presenter slides the wizard adds next never take the talk.
+            script_ranges = await _script_ranges(presentation, slides, script[1])
         narration["guidance"] = {
             "text": text,
             "material": material,
@@ -2221,6 +2238,7 @@ async def save_presentation_speaker_guidance(
             "pending_slide_ids": (
                 previous["pending_slide_ids"] if previous else list(source_notes)
             ),
+            **({"script_ranges": script_ranges} if script_ranges else {}),
         }
     presentation.narration = narration or None
     await sql_session.commit()
@@ -2687,35 +2705,60 @@ def _presentation_video_task_data(
 
 
 async def _prepare_guided_video_notes(
-    presentation: PresentationModel, slides: Sequence[SlideModel], sql_session: AsyncSession
+    presentation: PresentationModel, slides: Sequence[SlideModel], sql_session: AsyncSession,
+    *, indexes: Optional[Sequence[int]] = None,
 ) -> None:
-    if stored_guidance(presentation):
-        updated = await _apply_speaker_notes(
-            slides, presentation, deck_title=presentation.title or ""
-        )
-        if updated:
-            sql_session.add_all(updated)
-            await sql_session.commit()
+    if not stored_guidance(presentation):
+        return
+    original_guidance = stored_guidance(presentation)
+    original_notes = {slide.id: slide.speaker_note for slide in slides}
+    updated = await _apply_speaker_notes(
+        slides, presentation, deck_title=presentation.title or "", indexes=indexes,
+    )
+    if not updated:
+        return
+    if presentation in sql_session:
+        await sql_session.commit()
+        return
+    # The worker renders detached request-time inputs. Only write generated
+    # notes back to slides and guidance that still match those inputs.
+    live = await sql_session.get(PresentationModel, presentation.id, with_for_update=True)
+    if live is None or stored_guidance(live) != original_guidance:
+        await sql_session.commit()
+        return
+    completed = []
+    for slide in updated:
+        current = await sql_session.get(SlideModel, slide.id, with_for_update=True)
+        if (current is not None and current.speaker_note == original_notes[slide.id]
+                and current.ui == slide.ui and current.content == slide.content
+                and current.html_content == slide.html_content):
+            current.speaker_note = slide.speaker_note
+            completed.append(current)
+    if completed:
+        ranges = stored_guidance(presentation).get("script_ranges")
+        if ranges is not None:
+            live.narration = {**live.narration, "guidance": {**original_guidance, "script_ranges": ranges}}
+        _mark_guidance_notes_written(live, completed)
+    await sql_session.commit()
 
 
 async def run_generate_presentation_video_task(
     task_id: str,
-    presentation_id: uuid.UUID,
+    presentation: PresentationModel,
+    slides: Sequence[SlideModel],
     language: str,
     regenerate: bool,
     options: VideoRenderOptions,
     cookie_header: Optional[str],
     owner_id: Optional[uuid.UUID],
+    preview_slide_id: Optional[uuid.UUID] = None,
 ) -> None:
     """Render a deck's narrated video in the background, reporting progress on its async task."""
     owner_token = set_current_owner_id(owner_id)
     admin_token = set_current_owner_is_admin(False)
+    presentation_id = presentation.id
     try:
         async with async_session_maker() as sql_session:
-            presentation, slides = await _presentation_with_slides_for_speaker_notes(
-                presentation_id, sql_session
-            )
-
             async def on_progress(progress: dict[str, Any]) -> None:
                 async with async_session_maker() as progress_session:
                     task = await progress_session.get(AsyncTaskModel, task_id)
@@ -2740,7 +2783,10 @@ async def run_generate_presentation_video_task(
                     await progress_session.commit()
 
             if options.generate_missing_audio:
-                await _prepare_guided_video_notes(presentation, slides, sql_session)
+                await _prepare_guided_video_notes(
+                    presentation, slides, sql_session,
+                    indexes=video_slide_range(slides, preview_slide_id, options),
+                )
             result = await generate_presentation_video(
                 presentation=presentation,
                 slides=slides,
@@ -2750,6 +2796,7 @@ async def run_generate_presentation_video_task(
                 regenerate=regenerate,
                 cookie_header=cookie_header,
                 on_progress=on_progress,
+                **({"preview_slide_id": preview_slide_id} if preview_slide_id is not None else {}),
             )
 
             task = await sql_session.get(AsyncTaskModel, task_id)
@@ -2768,6 +2815,7 @@ async def run_generate_presentation_video_task(
                 "video": PresentationVideoResponse.from_model(
                     result.video
                 ).model_dump(mode="json"),
+                **({"preview": result.preview} if getattr(result, "preview", None) is not None else {}),
                 "reused": result.reused,
                 "skipped": result.skipped,
                 "animation": result.animation,
@@ -2812,17 +2860,15 @@ async def generate_presentation_video_endpoint(
 ):
     """Render a narrated video of a presentation, or return a cached one.
 
-    The deck is exported to PDF and rendered to frames through the same
-    Chromium pipeline as `/export`, so it needs the same authenticated cookie
-    that step relies on. Narration is generated for any slide missing it
+    Template V2 and Smart slides are captured from their browser scene.
+    Legacy layouts use the authenticated PDF renderer. Narration is generated for any slide missing it
     unless `generate_missing_audio` is turned off. A render whose inputs
     exactly match a previous one is returned as-is; pass `regenerate` to force
     a fresh render.
 
-    With `animate`, the elements of every Template-v2 slide animate in (an
-    LLM-planned entrance, rendered with HyperFrames) instead of the slide
-    appearing as a still. If that render is not possible the video is made
-    from stills and `animation.reason` says why.
+    With `animate`, HyperFrames plays the stored entrances for Template V2
+    elements. A failed requested animation reports a render error and
+    preserves the previous successful export.
 
     Narrated slides carry a small animated "speaker is talking" bubble in the
     top-right corner; `speaker_indicator: false` leaves it out.
@@ -2871,15 +2917,36 @@ async def generate_presentation_video_async(
     background_tasks: BackgroundTasks,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
-    """Queue a presentation video render and return a task that can be polled.
+    return await _queue_presentation_video(
+        id, request, request_http, background_tasks, sql_session
+    )
 
-    The request is validated up front - the deck, the language, the render
-    options, ffmpeg's availability and (when narration may need to be
-    generated) the speech provider's configuration - so a caller learns about
-    a bad request here rather than from a failed task later. The authenticated
-    cookie the render needs is captured now, at request time, because the task
-    itself runs after this response has already been sent.
-    """
+
+@PRESENTATION_ROUTER.post(
+    "/{id}/video-preview/{slide_id}/async", response_model=AsyncTaskModel
+)
+async def generate_presentation_video_preview_async(
+    id: uuid.UUID,
+    slide_id: uuid.UUID,
+    request: PresentationVideoRequest,
+    request_http: Request,
+    background_tasks: BackgroundTasks,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    return await _queue_presentation_video(
+        id, request, request_http, background_tasks, sql_session, preview_slide_id=slide_id
+    )
+
+
+async def _queue_presentation_video(
+    id: uuid.UUID,
+    request: PresentationVideoRequest,
+    request_http: Request,
+    background_tasks: BackgroundTasks,
+    sql_session: AsyncSession,
+    *,
+    preview_slide_id: Optional[uuid.UUID] = None,
+) -> AsyncTaskModel:
     presentation, slides = await _presentation_with_slides_for_speaker_notes(
         id, sql_session
     )
@@ -2888,6 +2955,8 @@ async def generate_presentation_video_async(
             status_code=400,
             detail="This presentation has no slides to render a video for",
         )
+    if preview_slide_id is not None and not any(slide.id == preview_slide_id for slide in slides):
+        raise HTTPException(status_code=404, detail="The selected slide is not in this presentation")
     options = _presentation_video_options_from_request(request)
     try:
         language = resolve_tts_language(request.language)
@@ -2903,7 +2972,7 @@ async def generate_presentation_video_async(
         raise _presentation_video_http_error(exc)
 
     task = AsyncTaskModel(
-        type=ASYNC_TASK_TYPE_PRESENTATION_VIDEO,
+        type=ASYNC_TASK_TYPE_PRESENTATION_VIDEO if preview_slide_id is None else "presentation.video.preview",
         status=AsyncTaskStatus.PENDING,
         message="Queued for presentation video generation",
         data=_presentation_video_task_data(
@@ -2914,18 +2983,24 @@ async def generate_presentation_video_async(
             total=len(slides),
         ),
     )
+    # BackgroundTasks runs after the response. Hand it the models actually
+    # read for this request, without retaining its session or re-reading edits.
+    for model in (presentation, *slides):
+        sql_session.expunge(model)
     sql_session.add(task)
     await sql_session.commit()
     await sql_session.refresh(task)
     background_tasks.add_task(
         run_generate_presentation_video_task,
         task.id,
-        id,
+        presentation,
+        slides,
         request.language,
         request.regenerate,
         options,
         build_export_cookie_header(request_http),
         get_current_owner_id(),
+        **({"preview_slide_id": preview_slide_id} if preview_slide_id is not None else {}),
     )
     return task
 
@@ -3569,7 +3644,8 @@ def _speaker_note_ui_text(slide: SlideModel) -> str:
     """Imported slides keep their copy only in ``ui``; others need no override."""
     if slide.html_content or slide.content:
         return ""
-    return slide_ui_text(slide.ui)
+    # An imported PowerPoint marks all of its text decorative.
+    return slide_ui_text(slide.ui, include_decorative=True)
 
 
 def _speaker_note_slide_title(slide: SlideModel) -> str:
@@ -3626,6 +3702,50 @@ def _mark_guidance_notes_written(
         }
 
 
+async def _script_ranges(
+    presentation: PresentationModel, slides: Sequence[SlideModel], script: Script
+) -> dict[str, list[int]]:
+    """The `[start, end)` sentences of the script each slide says, by slide ID.
+
+    An imported deck with one slide per part of the script is matched by
+    position; any other deck by content, with one AI call.
+    """
+    if presentation.source == PRESENTATION_SOURCE_PPTX and len(slides) == len(
+        script.parts
+    ):
+        positions = positional_ranges(script)
+    else:
+        positions = await align_speaker_script(
+            _speaker_note_deck_context(slides), script
+        )
+    return {str(slides[position].id): span for position, span in positions.items()}
+
+
+async def _slide_script_ranges(
+    presentation: PresentationModel, slides: Sequence[SlideModel], script: Script
+) -> dict[int, list[int]]:
+    """The script sentences each slide position says.
+
+    Kept by slide ID, so slides added later have none and a deleted slide's
+    talk is not spoken. Built when none of the deck's slides are in it yet
+    (guidance saved before a generated deck existed, or a rebuilt deck).
+    """
+    guidance = stored_guidance(presentation)
+    ids = [str(slide.id) for slide in slides]
+    ranges = guidance.get("script_ranges") or {}
+    if not any(slide_id in ranges for slide_id in ids):
+        ranges = await _script_ranges(presentation, slides, script)
+        presentation.narration = {
+            **presentation.narration,
+            "guidance": {**guidance, "script_ranges": ranges},
+        }
+    return {
+        position: ranges[slide_id]
+        for position, slide_id in enumerate(ids)
+        if slide_id in ranges
+    }
+
+
 async def _apply_speaker_notes(
     slides: Sequence[SlideModel],
     presentation: PresentationModel,
@@ -3658,8 +3778,10 @@ async def _apply_speaker_notes(
     if not pending:
         return []
     pending_set = set(pending)
+    deck = _speaker_note_deck_context(slides)
     guidance_options = {}
     if stored:
+        found = find_script(stored["material"])
         guidance_options["guidance"] = SpeakerGuidance(
             text=stored["text"],
             material=stored["material"],
@@ -3668,9 +3790,14 @@ async def _apply_speaker_notes(
                 for index, slide in enumerate(slides)
                 if str(slide.id) in source_notes
             },
+            script_ranges=(
+                await _slide_script_ranges(presentation, slides, found[1])
+                if found
+                else None
+            ),
         )
     notes = await generate_speaker_notes(
-        slides=_speaker_note_deck_context(slides),
+        slides=deck,
         deck_title=deck_title,
         language=presentation.language,
         tone=presentation.tone,

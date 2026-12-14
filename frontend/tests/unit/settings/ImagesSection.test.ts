@@ -240,9 +240,9 @@ describe('ImagesSection', () => {
     expect(w.emitted('set')).toEqual([['DISABLE_IMAGE_GENERATION', false]])
   })
 
-  it('shows only the managed notice for Presenton Cloud', () => {
-    const w = mountSection({ LLM: 'presenton', IMAGE_PROVIDER: 'pexels', DISABLE_IMAGE_GENERATION: false })
-    expect(w.text()).toContain('Managed by Presenton Cloud')
+  it('shows only the managed notice for Simposio Cloud', () => {
+    const w = mountSection({ LLM: 'simposio', IMAGE_PROVIDER: 'pexels', DISABLE_IMAGE_GENERATION: false })
+    expect(w.text()).toContain('Managed by Simposio Cloud')
     expect(w.find('[role="switch"]').exists()).toBe(false)
     expect(w.find('button[role="combobox"]').exists()).toBe(false)
     expect(w.find('input').exists()).toBe(false)

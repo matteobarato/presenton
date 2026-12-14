@@ -54,8 +54,7 @@ export function useDeckWizard(
   const narration = injectDeckNarration()
   const avatars = injectDeckAvatars()
 
-  // Same keys as the deck state's own queries, so nothing is fetched twice; these only say when the
-  // answers are in. Until then progress would read "nothing narrated, no videos" and lock steps that aren't.
+  // Use the deck state's query keys to tell when media status is ready for warnings and resume.
   const videosQuery = useQuery({ queryKey: () => videoKeys.all(id.value), queryFn: () => getVideos(id.value) })
   const ttsQuery = useTts(id, narration.language)
   // The deck's voice: the Presenter settings write the same query when it changes, so the summary follows.
@@ -64,9 +63,10 @@ export function useDeckWizard(
 
   const slideCount = computed(() => presentation.value.slides.length)
   const imported = computed(() => presentation.value.source === 'pptx')
-  const ready = computed(
-    () => slideCount.value === 0 || (videosQuery.isFetched.value && ttsQuery.isFetched.value),
+  const narrationReady = computed(() =>
+    narration.language.value ? ttsQuery.isFetched.value : narration.languagesFetched.value,
   )
+  const ready = computed(() => slideCount.value === 0 || (videosQuery.isFetched.value && narrationReady.value))
 
   const progress = computed(() => {
     const placeholders = avatars.placeholderSlides.value

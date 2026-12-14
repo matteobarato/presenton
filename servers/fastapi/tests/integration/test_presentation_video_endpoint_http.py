@@ -23,6 +23,7 @@ from services.presentation_video_service import (
     PresentationVideoResult,
 )
 from services.speaker_note_tts_service import SpeakerNoteTTSConfigurationError
+from utils.datetime_utils import get_current_utc_datetime
 
 
 def _configure_video(monkeypatch, tmp_path):
@@ -215,6 +216,70 @@ def test_async_post_returns_async_task_model(tmp_path, monkeypatch):
     assert response.status_code == 200, response.text
     task = response.json()
     assert task["type"] == "presentation.video"
+
+
+def test_queued_export_keeps_the_slides_accepted_by_the_endpoint(tmp_path, monkeypatch):
+    _configure_video(monkeypatch, tmp_path)
+    client, presentation_id, sessions = _build_client(tmp_path, monkeypatch)
+    worker = presentation_endpoint.run_generate_presentation_video_task
+
+    async def edit_then_run(*args, **kwargs):
+        async with sessions() as session:
+            slide = await session.scalar(select(SlideModel).where(SlideModel.index == 0))
+            slide.content = {"title": "Changed after queueing"}
+            await session.commit()
+        await worker(*args, **kwargs)
+
+    monkeypatch.setattr(presentation_endpoint, "run_generate_presentation_video_task", edit_then_run)
+    with _install_fake_generate(monkeypatch) as generate:
+        response = client.post(f"/api/v1/ppt/presentation/{presentation_id}/video-export/async",
+                               json={"language": "it", "generate_missing_audio": False})
+        assert response.status_code == 200
+        assert generate.await_args.kwargs["slides"][0].content == {"title": "Ricavi"}
+
+
+def test_preview_task_returns_the_requested_slide_window_without_export_row(tmp_path, monkeypatch):
+    _configure_video(monkeypatch, tmp_path)
+    client, presentation_id, sessions = _build_client(tmp_path, monkeypatch)
+    base = f"/api/v1/ppt/presentation/{presentation_id}"
+
+    async def first_slide_id():
+        async with sessions() as session:
+            return await session.scalar(
+                select(SlideModel.id).where(SlideModel.presentation == presentation_id).order_by(SlideModel.index)
+            )
+
+    slide_id = asyncio.run(first_slide_id())
+
+    async def fake_generate(*, presentation, preview_slide_id, **kwargs):
+        assert preview_slide_id == slide_id
+        video = _fake_video_model(presentation.id)
+        video.created_at = video.updated_at = get_current_utc_datetime()
+        return PresentationVideoResult(
+            video=video,
+            reused=False,
+            preview={"slide_id": str(slide_id), "start": 0.0, "end": 3.0},
+        )
+
+    monkeypatch.setattr(presentation_endpoint, "generate_presentation_video", fake_generate)
+    missing = client.post(f"{base}/video-preview/{uuid.uuid4()}/async", json={"language": "it"})
+    assert missing.status_code == 404
+    response = client.post(f"{base}/video-preview/{slide_id}/async", json={"language": "it"})
+    assert response.status_code == 200, response.text
+    task = response.json()
+    assert task["type"] == "presentation.video.preview"
+
+    async def task_data():
+        async with sessions() as session:
+            completed = await session.get(AsyncTaskModel, task["id"])
+            assert completed.status == "completed"
+            return completed.data
+
+    assert asyncio.run(task_data())["preview"] == {
+        "slide_id": str(slide_id), "start": 0.0, "end": 3.0,
+    }
+    assert client.get(f"{base}/video-export").status_code == 404
+
 
 
 def test_async_post_validates_before_queueing(tmp_path, monkeypatch):

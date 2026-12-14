@@ -62,7 +62,7 @@
 **Interfaces (in `options.ts`):**
 - `isVideoShare(value: string): boolean` — true only for `'30%' | '50%' | '80%' | '100%'`
 - `shareCount(share: string, base: number): number` — `base <= 0 ? 0 : min(base, max(1, round-half-up(base * pct / 100)))`
-- `rememberVideoShare(deckId: string, share: string): void` and `rememberedVideoShare(deckId: string): string | null` — localStorage key `slideshows.videoShare.<deckId>`, errors swallowed, non-share values read as null
+- `rememberVideoShare(deckId: string, share: string): void` and `rememberedVideoShare(deckId: string): string | null` — localStorage key `simposio.videoShare.<deckId>`, errors swallowed, non-share values read as null
 - `VIDEO_PRESETS`: `''`, `'0'`, `'30%'`, `'50%'`, `'80%'`, `{ value: '100%', label: t('create.options.all') }`
 
 - [ ] **Step 1: Write failing tests.**

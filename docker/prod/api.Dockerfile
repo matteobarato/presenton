@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install --python /opt/venv/bin/python \
     "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
 ENV HF_HOME=/root/.cache/huggingface \
-    PRESENTON_FASTEMBED_ICON_CACHE_DIR=/root/.cache/presenton/fastembed-icons
+    SIMPOSIO_FASTEMBED_ICON_CACHE_DIR=/root/.cache/simposio/fastembed-icons
 # Warm FastEmbed caches into the image (not a BuildKit cache mount, or HF weights would be missing).
 RUN /opt/venv/bin/python scripts/warm_fastembed_cache.py
 
@@ -71,11 +71,11 @@ ARG CHROMIUM_SNAPSHOT=20260625T180000Z
 
 # LiteParse uses Node + @llamaindex/liteparse; OCR uses Tesseract.
 ENV APP_DATA_DIRECTORY=/app_data \
-    TEMP_DIRECTORY=/tmp/presenton \
+    TEMP_DIRECTORY=/tmp/simposio \
     EXPORT_PACKAGE_ROOT=/app/presentation-export \
-    PRESENTON_APP_ROOT=/app \
+    SIMPOSIO_APP_ROOT=/app \
     HF_HOME=/root/.cache/huggingface \
-    PRESENTON_FASTEMBED_ICON_CACHE_DIR=/root/.cache/presenton/fastembed-icons \
+    SIMPOSIO_FASTEMBED_ICON_CACHE_DIR=/root/.cache/simposio/fastembed-icons \
     PATH="/opt/venv/bin:${PATH}" \
     NODE_ENV=production \
     START_OLLAMA=false \
@@ -117,7 +117,7 @@ RUN mkdir -p /app_data/exports /app_data/images /app_data/uploads /app_data/font
 COPY --from=fastapi-builder /opt/venv /opt/venv
 COPY --from=fastapi-builder /app/servers/fastapi /app/servers/fastapi
 COPY --from=fastapi-builder /root/.cache/huggingface /root/.cache/huggingface
-COPY --from=fastapi-builder /root/.cache/presenton/fastembed-icons /root/.cache/presenton/fastembed-icons
+COPY --from=fastapi-builder /root/.cache/simposio/fastembed-icons /root/.cache/simposio/fastembed-icons
 COPY templates /app/templates
 
 COPY --from=assets-builder /app/package.json /app/package.json
@@ -127,18 +127,18 @@ COPY --from=assets-builder /app/video-render-hyperframes /app/video-render-hyper
 COPY --from=assets-builder /app/scripts/sync-presentation-export.cjs /app/scripts/sync-presentation-export.cjs
 
 RUN test -f /app/presentation-export/runner.mjs \
-    && test -f /app/presentation-export/node_modules/@presenton/export-core/dist/index.js
+    && test -f /app/presentation-export/node_modules/@simposio/export-core/dist/index.js
 
 # Video export and asset resolution read /vendor files from disk; the Next.js
 # server itself runs in the renderer image.
 COPY servers/nextjs/public /app/servers/nextjs/public
 
 COPY start.js LICENSE NOTICE ./
-COPY scripts/presenton-terminal-banner.mjs /app/scripts/presenton-terminal-banner.mjs
+COPY scripts/simposio-terminal-banner.mjs /app/scripts/simposio-terminal-banner.mjs
 COPY scripts/user-config-env.cjs /app/scripts/user-config-env.cjs
 
-ENV PRESENTON_SPLIT_SERVICES=true \
-    PRESENTON_BIND_HOST=0.0.0.0
+ENV SIMPOSIO_SPLIT_SERVICES=true \
+    SIMPOSIO_BIND_HOST=0.0.0.0
 
 EXPOSE 8000 8001
 CMD ["node", "/app/start.js"]

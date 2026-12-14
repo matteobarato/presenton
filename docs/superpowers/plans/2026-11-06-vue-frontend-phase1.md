@@ -15,7 +15,7 @@
 - **Template-based generation only** (user decision, see `CLAUDE.md`): no Smart mode and no `slide/edit-html`. Existing smart slides render via SlideView but get no new features.
 
 - Modify nothing outside `frontend/`, `docker-compose.frontend.yml` and `docs/superpowers/`. `servers/`, `docker-compose.yml`, `nginx.conf` and `aera-frontend/` are read-only references.
-- UI product name: **Presenton**. Visual system from `aera-frontend/` (tokens, DM Sans + Manrope, glass, motion grammar).
+- UI product name: **Simposio**. Visual system from `aera-frontend/` (tokens, DM Sans + Manrope, glass, motion grammar).
 - Node 22; Vue ^3.5; TypeScript ^5.7; Vite ^6; Tailwind ^4 via `@tailwindcss/vite`; reka-ui ^2.
 - Components never call `fetch` directly: only `src/api/*` modules do.
 - Slide content is never copied into Pinia; the Query cache `['presentation', id]` is the single source.
@@ -87,28 +87,28 @@ test('proxies every backend prefix to BACKEND_URL', () => {
 `vite.config.ts` uses `vue()`, `tailwindcss()`, alias `@`, `server.proxy = proxyTargets(process.env.BACKEND_URL ?? 'http://localhost:5001')`, `server.host = '0.0.0.0'`, `server.port = 5173`, and `server.watch.usePolling` set from `CHOKIDAR_USEPOLLING`.
 
 - [ ] **Step 5: Tokens, fonts, base styles and shadcn components**
-Port `aera-frontend/src/style.css` and `motion.css` into `styles/` as Tailwind v4 `@theme` tokens plus utilities. Rename nothing visual, but replace "Aera" with "Presenton" wherever it appears as copy. Add the shadcn-vue components listed above (`npx shadcn-vue@latest add …`, style matched to the Aera button/dialog/slider in `aera-frontend/src/components/ui/`). `App.vue` renders `<RouterView/>` and `<Toaster/>` (a placeholder until Task 4 adds the router: render a "Presenton" heading).
+Port `aera-frontend/src/style.css` and `motion.css` into `styles/` as Tailwind v4 `@theme` tokens plus utilities. Rename nothing visual, but replace "Aera" with "Simposio" wherever it appears as copy. Add the shadcn-vue components listed above (`npx shadcn-vue@latest add …`, style matched to the Aera button/dialog/slider in `aera-frontend/src/components/ui/`). `App.vue` renders `<RouterView/>` and `<Toaster/>` (a placeholder until Task 4 adds the router: render a "Simposio" heading).
 
 - [ ] **Step 6: Smoke test** `tests/unit/smoke.test.ts` mounts a `Button` from `@/components/ui/button` and asserts that its text renders and that `cn('a', false && 'b', 'c') === 'a c'`.
 
 - [ ] **Step 7: docker-compose.frontend.yml**
 ```yaml
-name: presenton-frontend
+name: simposio-frontend
 services:
   frontend:
     image: node:22-alpine
     working_dir: /app
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
-    ports: ["${PRESENTON_FRONTEND_PORT:-5173}:5173"]
+    ports: ["${SIMPOSIO_FRONTEND_PORT:-5173}:5173"]
     extra_hosts: ["host.docker.internal:host-gateway"]
     environment:
-      - BACKEND_URL=${PRESENTON_BACKEND_URL:-http://host.docker.internal:5001}
+      - BACKEND_URL=${SIMPOSIO_BACKEND_URL:-http://host.docker.internal:5001}
       - CHOKIDAR_USEPOLLING=true
     volumes:
       - ./frontend:/app
-      - presenton_frontend_node_modules:/app/node_modules
+      - simposio_frontend_node_modules:/app/node_modules
 volumes:
-  presenton_frontend_node_modules:
+  simposio_frontend_node_modules:
 ```
 
 - [ ] **Step 8: Verify.** `npm run check` passes. `npm run build` succeeds. `docker compose -f docker-compose.frontend.yml config` is valid.
@@ -258,7 +258,7 @@ Spec §2 "Library".
 **Interfaces:**
 - Consumes: `presentations.ts` (Task 2), `SlideView`.
 
-- [ ] **Step 1: Write the failing test.** Mocked module: renders one card per presentation with its first slide in `SlideView` (lazy); search filters by title (case-insensitive); the grid/list toggle persists in `localStorage['presenton.library.view']`; duplicate invalidates `['presentations']`; delete asks for confirmation and removes the card optimistically, restoring it and showing a toast on error; the empty state links to `/new`.
+- [ ] **Step 1: Write the failing test.** Mocked module: renders one card per presentation with its first slide in `SlideView` (lazy); search filters by title (case-insensitive); the grid/list toggle persists in `localStorage['simposio.library.view']`; duplicate invalidates `['presentations']`; delete asks for confirmation and removes the card optimistically, restoring it and showing a toast on error; the empty state links to `/new`.
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement.** Sort by `updated_at` desc. The card shows title, slide count and relative date.
 - [ ] **Step 4: Run it.** Expected: PASS. Then `npm run check`.
@@ -426,7 +426,7 @@ Spec §2 "Narration".
 **Interfaces:**
 - Consumes: `speakerNotes.ts` and `tts.ts` (Task 2), `useAsyncTask`.
 
-- [ ] **Step 1: Write the failing test.** "Generate notes for all slides" calls `generateSpeakerNotes` and refreshes the presentation; the language select is filled from `listTtsLanguages`, and the choice persists in `localStorage['presenton.tts.lang']`; "Generate narration" starts the task, shows progress, persists `presenton.task.tts.<id>`, and refetches status when done; each slide row shows *missing*, *ready* or *stale* with a play button (an `<audio>` with `preload="none"`); *marks stale audio* (status `stale` → badge "Stale", and "Regenerate selected" sends `slide_indexes` with `regenerate: true`); delete narration asks for confirmation.
+- [ ] **Step 1: Write the failing test.** "Generate notes for all slides" calls `generateSpeakerNotes` and refreshes the presentation; the language select is filled from `listTtsLanguages`, and the choice persists in `localStorage['simposio.tts.lang']`; "Generate narration" starts the task, shows progress, persists `simposio.task.tts.<id>`, and refetches status when done; each slide row shows *missing*, *ready* or *stale* with a play button (an `<audio>` with `preload="none"`); *marks stale audio* (status `stale` → badge "Stale", and "Regenerate selected" sends `slide_indexes` with `regenerate: true`); delete narration asks for confirmation.
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run it.** Expected: PASS. Then `npm run check`.
@@ -469,7 +469,7 @@ Spec §2 "Export".
 **Interfaces:**
 - Produces: `exportPresentation(id, export_as: 'pptx' | 'pdf'): Promise<{ path: string }>` (map the real response field); `startVideoExport(id, req: components['schemas']['PresentationVideoRequest']): Promise<AsyncTask>`; `getVideoExport(id)`; `deleteVideoExport(id)`.
 
-- [ ] **Step 1: Write the failing test.** PPTX and PDF buttons call `exportPresentation`, then show a download link (`download` attribute, same-origin `/app_data/exports/…` path); both buttons are disabled while one runs. MP4: the basic options (language defaulting to the narration language, resolution, subtitles, avatars) are visible, and the rest (voice, fps, min slide seconds, padding, crossfade, generate missing audio, speaker indicator, animate, regenerate) sit under "Advanced". Start persists `presenton.task.mp4.<id>` and shows progress with the task `message`. When done, a video preview plus download and delete (with confirmation) appear. An existing export is loaded on mount via `getVideoExport`. A validation error from the endpoint (422 or 400) shows inline.
+- [ ] **Step 1: Write the failing test.** PPTX and PDF buttons call `exportPresentation`, then show a download link (`download` attribute, same-origin `/app_data/exports/…` path); both buttons are disabled while one runs. MP4: the basic options (language defaulting to the narration language, resolution, subtitles, avatars) are visible, and the rest (voice, fps, min slide seconds, padding, crossfade, generate missing audio, speaker indicator, animate, regenerate) sit under "Advanced". Start persists `simposio.task.mp4.<id>` and shows progress with the task `message`. When done, a video preview plus download and delete (with confirmation) appear. An existing export is loaded on mount via `getVideoExport`. A validation error from the endpoint (422 or 400) shows inline.
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement.** Default values come from the schema defaults.
 - [ ] **Step 4: Run it.** Expected: PASS. Then `npm run check`.

@@ -158,7 +158,7 @@ def require_community_enabled() -> None:
 
 def get_community_api_url() -> str:
     return (
-        os.getenv("PRESENTON_COMMUNITY_API_URL", DEFAULT_COMMUNITY_API_URL)
+        os.getenv("SIMPOSIO_COMMUNITY_API_URL", DEFAULT_COMMUNITY_API_URL)
         .strip()
         .rstrip("/")
     )
@@ -208,7 +208,7 @@ async def _cloud_get(path: str, params: dict[str, Any] | None = None) -> Any:
     try:
         async with aiohttp.ClientSession(
             timeout=timeout,
-            headers={"User-Agent": "Presenton-Open-Source/1.0"},
+            headers={"User-Agent": "Simposio-Open-Source/1.0"},
             trust_env=True,
         ) as session:
             async with session.get(url, params=params) as response:
@@ -222,7 +222,7 @@ async def _cloud_get(path: str, params: dict[str, Any] | None = None) -> Any:
                             if path
                             else (
                                 "The Community gallery endpoint was not found. "
-                                "Check PRESENTON_COMMUNITY_API_URL."
+                                "Check SIMPOSIO_COMMUNITY_API_URL."
                             )
                         ),
                     )
@@ -247,7 +247,7 @@ async def _cloud_get(path: str, params: dict[str, Any] | None = None) -> Any:
             code="community_service_url_invalid",
             message=(
                 "The Community service URL is invalid. "
-                "Check PRESENTON_COMMUNITY_API_URL."
+                "Check SIMPOSIO_COMMUNITY_API_URL."
             ),
             retryable=False,
         ) from exc

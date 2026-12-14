@@ -2,7 +2,7 @@ import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { ApiError, BackendUnreachableError, extractApiErrorMessage } from '@/api/errors'
 import { checkStockImageKey, listOllamaModels } from '@/api/providerModels'
-import { getCodexAuthStatus, getPresentonLinkStatus, saveProviderSettings } from '@/api/providerSettings'
+import { getCodexAuthStatus, getSimposioLinkStatus, saveProviderSettings } from '@/api/providerSettings'
 import { migrateLegacyAzure, normaliseConfig } from '@/settings/normalise'
 import { OAUTH_MANAGED_FIELDS, type ProviderConfig, type SettingsSection } from '@/settings/types'
 import { validateConfig } from '@/settings/validate'
@@ -116,9 +116,9 @@ export function useSettingsDraft(): {
       })
       return { ok: false }
     }
-    if (config.LLM === 'presenton' && !(await getPresentonLinkStatus())) {
-      toast.warning(i18n.global.t('settings.draft.presentonConnect'), {
-        description: i18n.global.t('settings.draft.presentonConnectDescription'),
+    if (config.LLM === 'simposio' && !(await getSimposioLinkStatus())) {
+      toast.warning(i18n.global.t('settings.draft.simposioConnect'), {
+        description: i18n.global.t('settings.draft.simposioConnectDescription'),
       })
       return { ok: false }
     }
@@ -133,7 +133,7 @@ export function useSettingsDraft(): {
     try {
       const provider = normalised.IMAGE_PROVIDER
       if (
-        normalised.LLM !== 'presenton' &&
+        normalised.LLM !== 'simposio' &&
         !normalised.DISABLE_IMAGE_GENERATION &&
         (provider === 'pexels' || provider === 'pixabay')
       ) {

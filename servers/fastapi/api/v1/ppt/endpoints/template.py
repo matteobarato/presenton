@@ -62,7 +62,7 @@ from services.template_presenter.models import (
     PresenterPhaseResult,
 )
 from services.template_presenter.pipeline import run_presenter_phase
-from utils.get_env import get_presenton_public_url
+from utils.get_env import get_simposio_public_url
 from utils.mcp_public_urls import is_mcp_request
 from templates.preview import (
     FontsUploadAndSlidesPreviewResponse,
@@ -113,7 +113,7 @@ MCP_TEMPLATE_UPLOAD_MAX_BASE64_CHARS = (
 
 
 def _build_template_preview_url(request: Request, template_id: str) -> str:
-    public_url = get_presenton_public_url() if is_mcp_request(request) else None
+    public_url = get_simposio_public_url() if is_mcp_request(request) else None
     if not public_url:
         forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(
             ",", 1
@@ -136,7 +136,7 @@ class InitTemplateRequest(BaseModel):
     pptx_url: str = Field(
         min_length=1,
         description=(
-            "Presenton-hosted PPTX URL returned as pptx_url by "
+            "Simposio-hosted PPTX URL returned as pptx_url by "
             "upload_template_assets. External client attachment IDs are not valid."
         ),
     )
@@ -208,7 +208,7 @@ class McpTemplateUploadRequest(BaseModel):
 class McpTemplateUploadResponse(BaseModel):
     pptx_url: str = Field(
         description=(
-            "Ready-to-use Presenton PPTX URL. Pass this exact value to "
+            "Ready-to-use Simposio PPTX URL. Pass this exact value to "
             "start_template_generation."
         )
     )
@@ -384,7 +384,7 @@ class TemplateListItem(BaseModel):
     thumbnail: Optional[str] = None
     preview_url: Optional[str] = Field(
         default=None,
-        description="Absolute URL for viewing this template in the Presenton UI",
+        description="Absolute URL for viewing this template in the Simposio UI",
     )
     is_default: bool = False
     created_at: datetime
@@ -1801,7 +1801,7 @@ async def create_template(
     request: CreateTemplateRequest = Body(...),
     sql_session: AsyncSession = Depends(get_async_session),
 ):
-    # Reject foreign attachment IDs before persisting an async task. Presenton can
+    # Reject foreign attachment IDs before persisting an async task. Simposio can
     # only process files uploaded into its own user-scoped app-data directory.
     pptx_path = resolve_app_path_to_filesystem(request.pptx_url)
     if not pptx_path or not os.path.isfile(pptx_path):

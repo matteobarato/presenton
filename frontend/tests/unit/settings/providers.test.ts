@@ -44,7 +44,7 @@ describe('TEXT_PROVIDERS', () => {
   it('has 15 rows in picker order, without sign-in providers', () => {
     expect(TEXT_PROVIDERS).toHaveLength(15)
     expect(TEXT_PROVIDERS.map((r) => r.value)).toEqual(EXPECTED.map((e) => e[0]))
-    expect(TEXT_PROVIDERS.some((r) => r.value === 'presenton' || r.value === 'codex')).toBe(false)
+    expect(TEXT_PROVIDERS.some((r) => r.value === 'simposio' || r.value === 'codex')).toBe(false)
   })
 
   it.each(EXPECTED)('%s row', (value, keyField, modelField, urlField, discovery, preferredModel) => {
@@ -112,7 +112,7 @@ describe('other tables', () => {
     expect(WEB_SEARCH_PROVIDERS.map((p) => p.value)).toEqual(['auto', 'searxng', 'tavily', 'exa', 'brave'])
   })
   it('defines sign-in providers and constants', () => {
-    expect(Object.keys(SIGN_IN_PROVIDERS).sort()).toEqual(['codex', 'presenton'])
+    expect(Object.keys(SIGN_IN_PROVIDERS).sort()).toEqual(['codex', 'simposio'])
     expect(SIGN_IN_PROVIDERS.codex.label).toBe('ChatGPT')
     expect(DEFAULT_OLLAMA_URL).toBe('http://host.docker.internal:11434')
     expect(LOCALHOST_OLLAMA_URL).toBe('http://localhost:11434')
@@ -122,7 +122,7 @@ describe('other tables', () => {
     expect(SETTINGS_SECTIONS).toEqual(['text', 'images', 'web-search', 'users', 'api-keys', 'ai-activity', 'account'])
     expect(OAUTH_MANAGED_FIELDS).toEqual([
       'CODEX_ACCESS_TOKEN', 'CODEX_REFRESH_TOKEN', 'CODEX_TOKEN_EXPIRES',
-      'CODEX_ACCOUNT_ID', 'PRESENTON_CONNECTED', 'PRESENTON_EMAIL',
+      'CODEX_ACCOUNT_ID', 'SIMPOSIO_CONNECTED', 'SIMPOSIO_EMAIL',
     ])
   })
 })

@@ -32,7 +32,7 @@ def _harden_existing_config_permissions(config_path: str) -> None:
             # Permission hardening must never make a readable credential file
             # appear empty to callers and trigger destructive re-initialization.
             print(
-                f"[Presenton] Failed to secure "
+                f"[Simposio] Failed to secure "
                 f"{os.path.basename(file_path)} permissions: {error}"
             )
 
@@ -148,7 +148,7 @@ def _user_config_lock(config_path: str) -> Iterator[None]:
         except FileNotFoundError:
             pass
         except Exception as error:
-            print(f"[Presenton] Failed to release user config lock: {error}")
+            print(f"[Simposio] Failed to release user config lock: {error}")
 
 
 def _copy_backup_if_possible(config_path: str, primary_valid: bool) -> None:
@@ -167,7 +167,7 @@ def _copy_backup_if_possible(config_path: str, primary_valid: bool) -> None:
         if os.path.exists(config_backup_path):
             os.chmod(config_backup_path, 0o600)
     except Exception as error:
-        print(f"[Presenton] Failed to update user config backup: {error}")
+        print(f"[Simposio] Failed to update user config backup: {error}")
 
 
 def _write_atomic_json(config_path: str, config: dict, primary_valid: bool) -> None:

@@ -19,7 +19,7 @@ const { t } = useI18n()
  * Step 6: the export card on the page. Its own button is the action, so the footer only goes Back. Export is
  * never blocked by missing narration or presenter videos: it says what is missing and links back to Narration.
  */
-const props = defineProps<{ presentation: Presentation; progress: DeckProgress }>()
+const props = defineProps<{ presentation: Presentation; progress: DeckProgress; mediaReady: boolean }>()
 
 const route = useRoute()
 const initialFormat = computed(() => exportFormats.find((format) => format === route.query.format))
@@ -29,6 +29,7 @@ const heading = computed(() =>
 )
 /** e.g. "1 presenter slide has no video · 1 slide has no narration"; empty when nothing is missing. */
 const gaps = computed(() => {
+  if (!props.mediaReady) return ''
   const { presenterVideos, narration } = props.progress.missing
   return [
     presenterVideos > 0 && t('create.export.presenterSlidesNoVideo', { count: presenterVideos }, presenterVideos),

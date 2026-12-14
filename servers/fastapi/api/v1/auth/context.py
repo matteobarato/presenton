@@ -3,10 +3,10 @@ import uuid
 
 
 _CURRENT_OWNER_ID: ContextVar[uuid.UUID | None] = ContextVar(
-    "presenton_current_owner_id", default=None
+    "simposio_current_owner_id", default=None
 )
 _CURRENT_OWNER_IS_ADMIN: ContextVar[bool] = ContextVar(
-    "presenton_current_owner_is_admin", default=False
+    "simposio_current_owner_is_admin", default=False
 )
 
 

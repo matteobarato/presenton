@@ -105,6 +105,8 @@ def targets_signature(elements: Sequence[dict[str, Any]]) -> str:
 
 
 def _entry_html(entry: dict[str, Any]) -> Optional[str]:
+    if entry.get("animatable") is False:
+        return None
     html = entry.get("html")
     return html if isinstance(html, str) and html else None
 

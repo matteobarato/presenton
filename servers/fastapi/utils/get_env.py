@@ -4,8 +4,8 @@ from typing import Literal
 
 PresentationGenerationMode = Literal["both", "standard", "smart"]
 
-DEFAULT_PRESENTON_OAUTH_ISSUER = "https://api.presenton.ai"
-DEFAULT_PRESENTON_OAUTH_CLIENT_ID = "ptc_presenton_open_source"
+DEFAULT_SIMPOSIO_OAUTH_ISSUER = "https://api.presenton.ai"
+DEFAULT_SIMPOSIO_OAUTH_CLIENT_ID = "ptc_simposio_open_source"
 
 
 def _is_truthy(value: str | None) -> bool:
@@ -18,8 +18,8 @@ def get_can_change_keys_env():
     return os.getenv("CAN_CHANGE_KEYS")
 
 
-def get_presenton_public_url() -> str | None:
-    value = (os.getenv("PRESENTON_PUBLIC_URL") or "").strip().rstrip("/")
+def get_simposio_public_url() -> str | None:
+    value = (os.getenv("SIMPOSIO_PUBLIC_URL") or "").strip().rstrip("/")
     if value.startswith(("http://", "https://")):
         return value
     return None
@@ -35,7 +35,7 @@ def get_presentation_generation_mode() -> PresentationGenerationMode:
 
 def is_community_enabled() -> bool:
     """Return whether cloud-backed community features are available."""
-    value = (os.getenv("PRESENTON_COMMUNITY_ENABLED") or "").strip().lower()
+    value = (os.getenv("SIMPOSIO_COMMUNITY_ENABLED") or "").strip().lower()
     if not value:
         return True
     return value not in {"0", "false", "no", "off"}
@@ -80,12 +80,12 @@ def get_disable_auth_env():
     return os.getenv("DISABLE_AUTH")
 
 
-def get_presenton_oauth_issuer() -> str:
-    return DEFAULT_PRESENTON_OAUTH_ISSUER
+def get_simposio_oauth_issuer() -> str:
+    return DEFAULT_SIMPOSIO_OAUTH_ISSUER
 
 
-def get_presenton_oauth_client_id() -> str:
-    return DEFAULT_PRESENTON_OAUTH_CLIENT_ID
+def get_simposio_oauth_client_id() -> str:
+    return DEFAULT_SIMPOSIO_OAUTH_CLIENT_ID
 
 
 def is_disable_auth_enabled():
