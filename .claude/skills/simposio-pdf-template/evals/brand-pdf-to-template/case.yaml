@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: brand-pdf-to-template
+expected_outcome: |
+  A new bundled-shape template (in the output folder, not under templates/) built from tests/fixtures/brand.pdf: theme background #F5F1E8, text #1B2A41 and accents #2A9D8F / #E4572E taken from the PDF; Lato fonts wired as static weight-named families; one layout per distinct page design (split cover/closing, bullets with side panel, three KPI cards) using the PDF's own text as sample text, plus gap-fill layouts including an avatar layout. All layouts use native elements only (no raster images cropped from the PDF), validate with 0 errors, render with no measured issues on sample/max/avatar, and the verify loop ran with an independent reviewer scorecard and a passing pdftpl.py gate (or a report of what still fails after round 5).

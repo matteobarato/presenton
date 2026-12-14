@@ -20,7 +20,8 @@
 // Exit code 1 when any measured problem (overflow, off-stage text, broken asset,
 // text covering the presenter) is found.
 //
-// Uses frontend/src/render/legacy/lib/template-v2-json-to-html.ts through Vite SSR,
+// Uses the shared renderer (servers/nextjs/shared/slide-renderer, the frontend's
+// @/render/legacy alias) lib/template-v2-json-to-html.ts through Vite SSR,
 // and Playwright's Chromium from frontend/node_modules. Assets are served from
 // disk (servers/fastapi/static, frontend/public, app_data, the template's static/)
 // and anything else falls through to --base (default $SIMPOSIO_BASE_URL or
@@ -224,12 +225,18 @@ function namedBoxes(layout) {
 const vite = await createServer({
   root: FRONTEND,
   configFile: false,
-  resolve: { alias: { '@': path.join(FRONTEND, 'src') } },
+  // Same aliases as frontend/vite.config.ts: the Template V2 renderer is shared with Next.js.
+  resolve: {
+    alias: [
+      { find: '@/render/legacy', replacement: path.join(REPO, 'servers/nextjs/shared/slide-renderer') },
+      { find: '@', replacement: path.join(FRONTEND, 'src') },
+    ],
+  },
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: 'custom',
   logLevel: 'error',
 });
-const renderer = await vite.ssrLoadModule('/src/render/legacy/lib/template-v2-json-to-html.ts');
+const renderer = await vite.ssrLoadModule('@/render/legacy/lib/template-v2-json-to-html.ts');
 const themeMod = await vite.ssrLoadModule('/src/render/theme.ts');
 
 // A theme font URL that is a stylesheet (Google Fonts css2) must be <link>ed: used as an

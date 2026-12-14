@@ -41,3 +41,4 @@ frontend/scripts/.theme/
 
 # simposio-decks skill run folders (decks, renders, exports)
 .claude/skills/simposio-decks-workspace/
+.claude/skills/simposio-pdf-template-workspace/
