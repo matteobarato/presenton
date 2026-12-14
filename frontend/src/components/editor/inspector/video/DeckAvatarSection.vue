@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { slideKey } from '@/stores/editor'
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, useTemplateRef } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
@@ -88,7 +89,7 @@ const summary = computed(() =>
           size="sm"
           :disabled="deckRunBlocker !== null"
           aria-describedby="avatar-reason"
-          @click="requestGenerate(eligibleSlides.map((s) => s.index))"
+          @click="requestGenerate(eligibleSlides.map(slideKey))"
         >
           {{ t('editorInspector.avatar.deck.generate') }}
         </Button>

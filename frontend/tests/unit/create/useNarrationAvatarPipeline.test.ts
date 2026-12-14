@@ -86,7 +86,7 @@ function fakes(opts: { slides?: FakeSlide[]; generationAvailable?: boolean; port
     taskError: computed(() => avatarsError.value),
     placeholderSlides,
     eligibleSlides: computed(() => placeholderSlides.value.filter((s) => stateOf(s) === 'ready')),
-    pendingIndices: ref<number[]>([]),
+    pendingSlideIds: ref<string[]>([]),
     generate: {
       isPending: ref(false),
       mutate: vi.fn((_force: boolean, cb?: Cb) => {
@@ -161,7 +161,7 @@ describe('useNarrationAvatarPipeline', () => {
     await flushPromises()
     expect(t.refetch).toHaveBeenCalledWith({ queryKey: ttsKeys.status('p1', 'en-US') })
     expect(t.pipeline.phase.value).toBe('avatars')
-    expect(t.avatars.pendingIndices.value).toEqual([1])
+    expect(t.avatars.pendingSlideIds.value).toEqual(['s1'])
     expect(t.avatars.generate.mutate).toHaveBeenCalledWith(false, expect.anything())
     expect(stored()?.phase).toBe('avatars')
 
@@ -188,7 +188,7 @@ describe('useNarrationAvatarPipeline', () => {
     expect(t.narration.startTts.mutate).toHaveBeenCalledWith({ regenerate: true }, expect.anything())
     t.finishTts()
     await flushPromises()
-    expect(t.avatars.pendingIndices.value).toEqual([1])
+    expect(t.avatars.pendingSlideIds.value).toEqual(['s1'])
     expect(t.avatars.generate.mutate).toHaveBeenCalledWith(true, expect.anything())
     t.avatarsRunning.value = false
     await flushPromises()

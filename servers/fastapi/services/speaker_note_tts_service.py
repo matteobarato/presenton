@@ -1023,16 +1023,22 @@ async def _load_existing_audios(
     presentation_id: uuid.UUID,
     language_code: Optional[str] = None,
 ) -> list[SpeakerNoteAudioModel]:
-    statement = select(SpeakerNoteAudioModel).where(
-        SpeakerNoteAudioModel.presentation == presentation_id
+    # An audio belongs to its slide row; the stored `slide_index` is only a copy that
+    # slide inserts and deletes do not touch, so report the slide's current position.
+    statement = (
+        select(SpeakerNoteAudioModel, SlideModel.index)
+        .join(SlideModel, SlideModel.id == SpeakerNoteAudioModel.slide)
+        .where(SpeakerNoteAudioModel.presentation == presentation_id)
     )
     if language_code is not None:
         statement = statement.where(SpeakerNoteAudioModel.language == language_code)
-    return list(
-        await sql_session.scalars(
-            statement.order_by(SpeakerNoteAudioModel.slide_index)
-        )
-    )
+    audios = []
+    for audio, slide_index in await sql_session.execute(
+        statement.order_by(SlideModel.index)
+    ):
+        audio.slide_index = slide_index
+        audios.append(audio)
+    return audios
 
 
 async def list_speaker_note_audios(

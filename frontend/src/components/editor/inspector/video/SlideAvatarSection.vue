@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { AudioLines, Film, Trash2, Upload, Video } from 'lucide-vue-next'
 import type { Slide } from '@/api/types'
-import { useEditorStore } from '@/stores/editor'
+import { slideKey, useEditorStore } from '@/stores/editor'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { injectDeckNarration } from '../narration/useDeckNarration'
@@ -44,7 +44,7 @@ const narration = computed(() => stateOf(props.slide))
 const video = computed(() => videoBySlide.value.get(props.slide.id))
 const plan = computed(() => planBySlide.value.get(props.slide.id))
 const chip = computed(() => chipOf(props.slide))
-const busy = computed(() => busySet.value.has(props.slide.index))
+const busy = computed(() => busySet.value.has(slideKey(props.slide)))
 const blocker = computed(() => blockerFor(props.slide))
 /** Set when the video was recorded for another narration language: Present and the export then hide it. */
 const videoLanguageName = computed(() => {
@@ -143,7 +143,7 @@ const note = 'text-[10px] leading-[1.6]'
         variant="secondary"
         :disabled="blocker !== null || busy"
         :aria-describedby="reason ? 'slide-avatar-reason' : undefined"
-        @click="requestGenerate([slide.index])"
+        @click="requestGenerate([slideKey(slide)])"
       >
         <Video class="size-3.5" aria-hidden="true" />{{ t('editorInspector.avatar.slide.generate') }}
       </Button>

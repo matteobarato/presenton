@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { Check, Circle, Loader, TriangleAlert } from 'lucide-vue-next'
 import type { Slide } from '@/api/types'
-import { useEditorStore } from '@/stores/editor'
+import { slideKey, useEditorStore } from '@/stores/editor'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { injectDeckNarration } from '../narration/useDeckNarration'
@@ -65,7 +65,7 @@ function run(action: CellAction) {
   else if (action === 'add-portrait') emit('add-portrait')
   else if (props.slide) togglePlaceholder(props.slide, true)
 }
-const disabled = (c: OverviewCell) => c.action === 'add-placeholder' && Boolean(props.slide && busy.value.has(props.slide.index))
+const disabled = (c: OverviewCell) => c.action === 'add-placeholder' && Boolean(props.slide && busy.value.has(slideKey(props.slide)))
 const ICON = { ok: Check, todo: Circle, warn: TriangleAlert, busy: Loader, none: null } as const
 const TONE = { ok: 'text-accent', todo: 'text-muted', warn: 'text-danger-text', busy: 'text-accent', none: 'text-faint' } as const
 </script>

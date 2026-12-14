@@ -25,7 +25,7 @@ const { t } = useI18n()
 const props = defineProps<{ presentationId: string; presentation: Presentation; activeSlide: Slide | null }>()
 
 const { language } = injectDeckNarration()
-const { videos, videoBySlide, portraitMut, confirming, pendingIndices, generate } = injectDeckAvatars()
+const { videos, videoBySlide, portraitMut, confirming, pendingSlideIds, generate } = injectDeckAvatars()
 /** The bubble hands over to the presenter only where the slide has the presenter on and a video to play. */
 const presenterHere = computed(() => {
   const s = props.activeSlide
@@ -79,7 +79,7 @@ const note = 'text-[10px] leading-[1.6] text-tx-a0abb1'
 
     <GenerateAvatarsDialog
       v-model:open="confirming"
-      :count="pendingIndices.length"
+      :count="pendingSlideIds.length"
       :language="language"
       :pending="generate.isPending.value"
       @confirm="generate.mutate($event)"

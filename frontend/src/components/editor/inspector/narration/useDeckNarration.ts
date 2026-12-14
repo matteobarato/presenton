@@ -8,6 +8,8 @@ import { playbackKeys } from '@/api/playback'
 import { deleteTts, generateTtsAsync, listTtsLanguages, useTts } from '@/api/tts'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 import { useTtsLanguage } from '@/composables/useTtsLanguage'
+import { deckSaveSettled, settledSlideIndexes } from '@/composables/useSlideMutations'
+import { slideKey } from '@/stores/editor'
 import { toast } from '@/components/ui/sonner'
 import { audioForSlide, narrationState, type NarrationState } from './narration-state'
 
@@ -92,13 +94,22 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
     const d = task.value?.data as { completed_slides?: number; total_slides?: number } | null | undefined
     return d?.total_slides ? Math.round(((d.completed_slides ?? 0) / d.total_slides) * 100) : 0
   })
-  /** Which slides the running task records; null = the whole deck. */
-  const runningIndexes = ref<number[] | null>(null)
+  /** Which slides the running task records, by `slideKey`; null = the whole deck. */
+  const runningSlideIds = ref<string[] | null>(null)
   const startTts = useMutation({
-    mutationFn: (body: { slide_indexes?: number[]; regenerate?: boolean }) =>
-      generateTtsAsync(presentationId.value, { language: language.value, ...body }),
+    // The server reads the stored deck and addresses slides by index: wait for queued slide adds
+    // and deletes to land first, then send the slides' indexes as they are then.
+    mutationFn: async ({ slideIds, regenerate }: { slideIds?: string[]; regenerate?: boolean }) => {
+      let slide_indexes: number[] | undefined
+      if (slideIds) {
+        slide_indexes = await settledSlideIndexes(presentation, slideIds)
+        if (!slide_indexes.length) return null // deleted meanwhile
+      } else await deckSaveSettled(presentationId.value)
+      return generateTtsAsync(presentationId.value, { language: language.value, slide_indexes, regenerate })
+    },
     onSuccess: (t, body) => {
-      runningIndexes.value = body.slide_indexes ?? null
+      if (!t) return
+      runningSlideIds.value = body.slideIds ?? null
       lastFailed.value = []
       if (t.id) start(t.id)
     },
@@ -106,9 +117,9 @@ export function useDeckNarration(presentationId: Ref<string>, presentation: Ref<
   })
   const canStart = computed(() => Boolean(language.value) && !running.value && !startTts.isPending.value)
   const generateAll = () => startTts.mutate({})
-  const generateSlide = (index: number) => startTts.mutate({ slide_indexes: [index], regenerate: true })
+  const generateSlide = (s: Slide) => startTts.mutate({ slideIds: [slideKey(s)], regenerate: true })
   /** Is this slide's voice being recorded right now? (A resumed task does not say which slides, so assume all.) */
-  const isRecording = (index: number) => running.value && (runningIndexes.value === null || runningIndexes.value.includes(index))
+  const isRecording = (s: Slide) => running.value && (runningSlideIds.value === null || runningSlideIds.value.includes(slideKey(s)))
 
   const removeTts = useMutation({
     mutationFn: () => deleteTts(presentationId.value, language.value),

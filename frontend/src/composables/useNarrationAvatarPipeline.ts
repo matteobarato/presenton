@@ -6,6 +6,7 @@ import { pendingGuidanceSlides } from '@/api/speakerGuidance'
 import { ttsKeys } from '@/api/tts'
 import { videoKeys } from '@/api/videos'
 import type { DeckNarration } from '@/components/editor/inspector/narration/useDeckNarration'
+import { slideKey } from '@/stores/editor'
 import type { DeckAvatars } from '@/components/editor/inspector/video/useDeckAvatars'
 import { isFreshVideo } from '@/components/editor/inspector/video/avatar-state'
 import { i18n } from '@/i18n'
@@ -227,11 +228,11 @@ export function useNarrationAvatarPipeline(
       // Only what a run could render at all: presenter slides, the service set up, a portrait.
       if (!avatarsAvailable.value || !avatars.placeholderSlides.value.length || !avatars.videos.value?.portrait) return setPhase('done')
     } else if (plan.value.avatars === 0) return setPhase('done')
-    const indices = avatars.eligibleSlides.value.map((s) => s.index)
-    if (!indices.length) return fail('avatars', i18n.global.t('editor.pipeline.needsNarration'))
+    const slideIds = avatars.eligibleSlides.value.map(slideKey)
+    if (!slideIds.length) return fail('avatars', i18n.global.t('editor.pipeline.needsNarration'))
     setPhase('avatars', false)
     avatarsStarted = true
-    avatars.pendingIndices.value = indices
+    avatars.pendingSlideIds.value = slideIds
     avatars.generate.mutate(force, {
       onSuccess: () => confirm(mine),
       onError: (e) => {

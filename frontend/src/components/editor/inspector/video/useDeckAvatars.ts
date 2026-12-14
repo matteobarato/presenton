@@ -23,6 +23,8 @@ import {
   type SlideVideo,
 } from '@/api/videos'
 import { useAsyncTask } from '@/composables/useAsyncTask'
+import { settledSlideIndexes } from '@/composables/useSlideMutations'
+import { slideKey } from '@/stores/editor'
 import { failToast, type DeckNarration } from '../narration/useDeckNarration'
 import { chipFor, hasVideoPlaceholder, slideBlocker, type AvatarChipKind } from './avatar-state'
 
@@ -130,15 +132,16 @@ export function useDeckAvatars(presentationId: Ref<string>, presentation: Ref<Pr
 
   // Confirmation, then the run
   const confirming = ref(false)
-  const pendingIndices = ref<number[]>([])
-  function requestGenerate(indices: number[]) {
-    pendingIndices.value = indices
+  /** Slide keys (`slideKey`), not indexes: slides can be added or deleted while the confirmation is open. */
+  const pendingSlideIds = ref<string[]>([])
+  function requestGenerate(slideIds: string[]) {
+    pendingSlideIds.value = slideIds
     confirming.value = true
   }
   const generate = useMutation({
-    mutationFn: (force: boolean) =>
+    mutationFn: async (force: boolean) =>
       startAvatarGeneration(presentationId.value, {
-        slide_indices: pendingIndices.value,
+        slide_indices: await settledSlideIndexes(presentation, pendingSlideIds.value),
         language: language.value || undefined,
         force,
       }),
@@ -168,35 +171,38 @@ export function useDeckAvatars(presentationId: Ref<string>, presentation: Ref<Pr
     onError: failToast,
   })
 
-  // Per-slide actions
-  const busy = ref(new Set<number>())
-  async function withBusy(index: number, run: () => Promise<unknown>) {
-    busy.value = new Set(busy.value).add(index)
+  // Per-slide actions, keyed by slide id. The endpoints address a slide by index, so each one
+  // runs on the slide's index after queued slide adds and deletes have landed.
+  const busy = ref(new Set<string>())
+  async function withBusy(s: Slide, run: (index: number) => Promise<unknown>) {
+    const key = slideKey(s)
+    busy.value = new Set(busy.value).add(key)
     try {
-      await run()
+      const [index] = await settledSlideIndexes(presentation, [key])
+      if (index !== undefined) await run(index)
     } catch (e) {
       failToast(e)
     } finally {
       const next = new Set(busy.value)
-      next.delete(index)
+      next.delete(key)
       busy.value = next
     }
   }
   // Placeholders are a layer of the slide's `ui`, so the canvas needs the new presentation.
   const togglePlaceholder = (s: Slide, on: boolean) =>
-    withBusy(s.index, async () => {
-      if (on) await addPlaceholder(presentationId.value, s.index)
-      else await removePlaceholder(presentationId.value, s.index)
+    withBusy(s, async (index) => {
+      if (on) await addPlaceholder(presentationId.value, index)
+      else await removePlaceholder(presentationId.value, index)
       await Promise.all([refreshPresentation(), refreshVideos()])
     })
   const uploadVideo = (s: Slide, file: File) =>
-    withBusy(s.index, async () => {
-      await uploadSlideVideo(presentationId.value, s.index, file)
+    withBusy(s, async (index) => {
+      await uploadSlideVideo(presentationId.value, index, file)
       await Promise.all([refreshPresentation(), refreshVideos()])
     })
   const removeVideo = (s: Slide) =>
-    withBusy(s.index, async () => {
-      await deleteSlideVideo(presentationId.value, s.index)
+    withBusy(s, async (index) => {
+      await deleteSlideVideo(presentationId.value, index)
       await refreshVideos()
     })
 
@@ -215,7 +221,7 @@ export function useDeckAvatars(presentationId: Ref<string>, presentation: Ref<Pr
     eligibleSlides,
     deckRunBlocker,
     confirming,
-    pendingIndices,
+    pendingSlideIds,
     requestGenerate,
     generate,
     portraitMut,

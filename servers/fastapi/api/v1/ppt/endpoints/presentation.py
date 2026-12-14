@@ -23,7 +23,7 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy import delete, func, update
+from sqlalchemy import delete, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 from sqlmodel import select
@@ -4529,12 +4529,6 @@ async def update_presentation(
             if stored_slide is None:
                 sql_session.add(slide)
                 continue
-            if stored_slide.index != slide.index:
-                await sql_session.execute(
-                    update(SpeakerNoteAudioModel)
-                    .where(SpeakerNoteAudioModel.slide == slide.id)
-                    .values(slide_index=slide.index)
-                )
             stored_slide.sqlmodel_update(
                 slide.model_dump(exclude={"id", "presentation", "animation"})
             )

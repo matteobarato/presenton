@@ -473,8 +473,12 @@ def test_update_reorder_keeps_videos_and_audio(tmp_path, monkeypatch):
     assert response.status_code == 200, response.text
     videos = _rows(sessions, SlideVideoModel)
     assert [video.slide for video in videos] == [slide_ids[0]]
-    audio_indexes = {audio.slide: audio.slide_index for audio in _rows(sessions, SpeakerNoteAudioModel)}
-    assert audio_indexes == {slide_ids[0]: 1, slide_ids[1]: 0}
+    audios = client.get(
+        f"/api/v1/ppt/presentation/{presentation_id}/speaker-notes/tts",
+        params={"language": "it"},
+    ).json()["audios"]
+    audio_indexes = {audio["slide_id"]: audio["slide_index"] for audio in audios}
+    assert audio_indexes == {str(slide_ids[0]): 1, str(slide_ids[1]): 0}
     listed = client.get(f"/api/v1/ppt/presentation/{presentation_id}/videos").json()
     assert [video["slide_index"] for video in listed["videos"]] == [1]
     one_audio = client.get(

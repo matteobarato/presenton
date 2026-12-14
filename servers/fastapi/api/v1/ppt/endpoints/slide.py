@@ -89,9 +89,7 @@ async def edit_slide(
             warning.get("detail"),
         )
 
-    # Always assign a new unique id to the slide
-    slide.id = uuid.uuid4()
-
+    # Keep the slide id: its narration audio and avatar video belong to this row.
     sql_session.add(slide)
     slide.content = edited_slide_content
     slide.layout = slide_layout.id

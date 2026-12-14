@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { slideKey } from '@/stores/editor'
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { Video } from 'lucide-vue-next'
@@ -70,7 +71,7 @@ const note = 'text-[10px] leading-[1.6] text-tx-a0abb1'
       </p>
     </div>
     <div v-if="running" role="status"><Progress :model-value="progress" :aria-label="t('editorInspector.avatar.deck.progressAria')" /></div>
-    <Button size="sm" :disabled="deckRunBlocker !== null" :aria-describedby="deckRunBlocker ? 'avatar-reason' : undefined" @click="requestGenerate(eligibleSlides.map((s) => s.index))">
+    <Button size="sm" :disabled="deckRunBlocker !== null" :aria-describedby="deckRunBlocker ? 'avatar-reason' : undefined" @click="requestGenerate(eligibleSlides.map(slideKey))">
       <Video class="size-3.5" aria-hidden="true" />{{ label }}
     </Button>
     <p v-if="deckRunBlocker" id="avatar-reason" :class="note" data-testid="avatar-reason" :data-state="videos && !videos.generation_available ? 'off' : undefined">

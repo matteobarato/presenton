@@ -57,6 +57,19 @@ export function deckSaveSettled(deckId: string): Promise<void> {
   return queues.get(deckId)?.tail ?? Promise.resolve()
 }
 
+/**
+ * The server-side indexes of these slides, in deck order. The cache reindexes slides as soon as one
+ * is added or deleted but the server only once that save lands, so an index read earlier could
+ * address a different slide: wait for every queued save, then read each slide's index by `slideKey`.
+ * Slides deleted meanwhile are dropped.
+ */
+export async function settledSlideIndexes(deck: Ref<Presentation>, keys: readonly string[]): Promise<number[]> {
+  await deckSaveSettled(deck.value.id)
+  const slides = deck.value.slides
+  const wanted = new Set(keys)
+  return slides.filter((s) => wanted.has(slideKey(s))).map((s) => s.index).sort((a, b) => a - b)
+}
+
 /** Wait for the persisted state an export can safely read. */
 export async function deckSaveSucceeded(deckId: string): Promise<boolean> {
   const queue = queues.get(deckId)

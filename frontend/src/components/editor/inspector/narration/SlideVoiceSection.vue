@@ -23,10 +23,10 @@ const translatedHint = computed(() => t('editorInspector.narration.slide.transla
 const audio = computed(() => audioOf(props.slide))
 const state = computed(() => stateOf(props.slide))
 const label = computed(() => t(`editorInspector.narration.slide.state.${state.value}`))
-const recording = computed(() => isRecording(props.slide.index))
+const recording = computed(() => isRecording(props.slide))
 
 function onGenerate() {
-  generateSlide(props.slide.index) // the Notes tab flushes its draft when it unmounts
+  generateSlide(props.slide) // the Notes tab flushes its draft when it unmounts
 }
 </script>
 

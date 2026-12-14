@@ -1149,7 +1149,6 @@ class PresentationChatMemoryLayer:
                     warning.get("detail"),
                 )
 
-            existing_slide.id = uuid.uuid4()
             existing_slide.layout = layout_id
             existing_slide.layout_group = layout_group
             existing_slide.content = updated_content

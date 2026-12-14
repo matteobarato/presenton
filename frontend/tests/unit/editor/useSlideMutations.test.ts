@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { QueryClient } from '@tanstack/vue-query'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { Presentation } from '@/api/types'
 import { presentationKeys } from '@/api/presentations'
 import { animationKeys } from '@/api/animations'
@@ -23,7 +23,7 @@ const toastInfo = vi.hoisted(() => vi.fn())
 vi.mock('@/components/ui/sonner', () => ({ toast: { error: toastError, warning: vi.fn(), info: toastInfo } }))
 
 import { i18n } from '@/i18n'
-import { deckSaveSettled, deckSaveSucceeded, useSlideMutations } from '@/composables/useSlideMutations'
+import { deckSaveSettled, deckSaveSucceeded, settledSlideIndexes, useSlideMutations } from '@/composables/useSlideMutations'
 import { useHistoryStore } from '@/stores/history'
 
 const slide = (id: string, index: number) => ({ id, index, presentation: 'p1', layout: 'modern:a', layout_group: 'modern', content: {}, properties: null })
@@ -96,6 +96,23 @@ describe('useSlideMutations', () => {
     await moved
     await vi.waitFor(() => expect(settled).toBe(true))
     await expect(deckSaveSettled('other')).resolves.toBeUndefined()
+  })
+
+  it('settledSlideIndexes resolves a slide to its index once a pending delete has landed', async () => {
+    let release!: () => void
+    update.mockImplementationOnce(() => new Promise<void>((r) => (release = r)))
+    const m = useSlideMutations(ref('p1'))
+    const removed = m.removeSlide('a')
+    await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    let indexes: number[] | null = null
+    const deckRef = computed(() => cached())
+    // 'a' is deleted meanwhile, so it drops out; 'c' moves from 2 to 1.
+    void settledSlideIndexes(deckRef, ['c', 'a']).then((i) => (indexes = i))
+    await Promise.resolve()
+    expect(indexes).toBeNull()
+    release()
+    await removed
+    await vi.waitFor(() => expect(indexes).toEqual([1]))
   })
 
   it('shows the optimistic change immediately while an earlier PATCH is pending', async () => {
