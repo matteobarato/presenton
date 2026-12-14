@@ -1,5 +1,5 @@
 /**
- * Install the architecture-independent @simposio/export-core open-source
+ * Install the architecture-independent @presenton/export-core open-source
  * release into repo-root `presentation-export/`.
  *
  * CLI: --force       reinstall even when the pinned package is already valid
@@ -18,7 +18,7 @@ const targetRunner = path.join(targetRoot, "runner.mjs");
 const installedPackageJson = path.join(
   targetRoot,
   "node_modules",
-  "@simposio",
+  "@presenton",
   "export-core",
   "package.json",
 );
@@ -128,7 +128,7 @@ async function getTargetVersion() {
 }
 
 function assetNameForVersion(version) {
-  return `simposio-export-core-opensource-${normalizeVersion(version)}.tgz`;
+  return `presenton-export-core-opensource-${normalizeVersion(version)}.tgz`;
 }
 
 function requestClient(url) {
@@ -263,7 +263,7 @@ function installRuntime(version, archivePath) {
       {
         private: true,
         type: "module",
-        dependencies: { "@simposio/export-core": `file:${archivePath}` },
+        dependencies: { "@presenton/export-core": `file:${archivePath}` },
       },
       null,
       2,

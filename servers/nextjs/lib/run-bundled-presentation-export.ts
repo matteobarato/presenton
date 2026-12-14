@@ -47,7 +47,7 @@ export async function bundledExportPackageAvailable(): Promise<boolean> {
     const root = getExportPackageRoot();
     await resolveExportEntrypoint(root);
     await fs.access(
-      path.join(root, "node_modules", "@simposio", "export-core", "dist", "index.js")
+      path.join(root, "node_modules", "@presenton", "export-core", "dist", "index.js")
     );
     return true;
   } catch {
@@ -132,7 +132,7 @@ async function ensureExportFileReadable(filePath: string): Promise<void> {
 }
 
 /**
- * Runs the bundled @simposio/export-core task runner in an isolated process.
+ * Runs the bundled @presenton/export-core task runner in an isolated process.
  */
 export async function runBundledPresentationExport(params: {
   presentationId: string;
