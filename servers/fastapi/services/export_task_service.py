@@ -198,7 +198,7 @@ class ExportTaskService:
         package_entrypoint = os.path.join(
             self.export_dir,
             "node_modules",
-            "@simposio",
+            "@presenton",
             "export-core",
             "dist",
             "index.js",

@@ -140,7 +140,7 @@ COPY --from=assets-builder /app/video-render-hyperframes /app/video-render-hyper
 COPY --from=assets-builder /app/scripts/sync-presentation-export.cjs /app/scripts/sync-presentation-export.cjs
 
 RUN test -f /app/presentation-export/runner.mjs \
-    && test -f /app/presentation-export/node_modules/@simposio/export-core/dist/index.js
+    && test -f /app/presentation-export/node_modules/@presenton/export-core/dist/index.js
 
 COPY --from=nextjs-builder /app/servers/nextjs/.next-build/standalone/ /app/servers/nextjs/
 COPY --from=nextjs-builder /app/servers/nextjs/public /app/servers/nextjs/public

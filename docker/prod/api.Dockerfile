@@ -127,7 +127,7 @@ COPY --from=assets-builder /app/video-render-hyperframes /app/video-render-hyper
 COPY --from=assets-builder /app/scripts/sync-presentation-export.cjs /app/scripts/sync-presentation-export.cjs
 
 RUN test -f /app/presentation-export/runner.mjs \
-    && test -f /app/presentation-export/node_modules/@simposio/export-core/dist/index.js
+    && test -f /app/presentation-export/node_modules/@presenton/export-core/dist/index.js
 
 # Video export and asset resolution read /vendor files from disk; the Next.js
 # server itself runs in the renderer image.
