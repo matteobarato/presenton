@@ -10,7 +10,7 @@ const clamp = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Mat
 
 /** The element after swapping its picture: re-centred, uncropped, and no longer a tinted decorative mask. */
 export function replaceImageElement(el: Record<string, any>, src: string): Record<string, any> {
-  const next = { ...el, data: src, focus_x: 50, focus_y: 50, crop_scale: null }
+  const next: Record<string, any> = { ...el, data: src, focus_x: 50, focus_y: 50, crop_scale: null }
   // A tinted decorative SVG draws as a colour mask; a swapped-in photo would show as a flat silhouette.
   if (next.tint) {
     delete next.tint

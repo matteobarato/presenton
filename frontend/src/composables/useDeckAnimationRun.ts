@@ -83,7 +83,7 @@ export function createDeckAnimationRun(presentationId: Ref<string>): DeckAnimati
     const id = presentationId.value
     try {
       const task = await (starter ? starter() : generateAnimationsAsync(id, {}))
-      if (presentationId.value === id) start(task.id)
+      if (presentationId.value === id && task.id) start(task.id)
     } catch (e) {
       // A run for this deck is already pending (POST /animations/async answers 409): follow that one.
       const pendingId = runningTaskId(e)

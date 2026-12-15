@@ -54,7 +54,6 @@ export const VIDEO_PRESETS: { value: string; label: string }[] = [
   { value: '10%', label: '10%' },
   { value: '30%', label: '30%' },
   { value: '50%', label: '50%' },
-  { value: '80%', label: '80%' },
   {
     value: '100%',
     get label() {
@@ -141,7 +140,7 @@ export const VERBOSITIES: { value: CreateBody['verbosity']; label: string; hint:
  */
 export const animateFlagKey = (presentationId: string) => `simposio.animate.${presentationId}`
 
-const VIDEO_SHARES = ['10%', '30%', '50%', '80%', '100%']
+const VIDEO_SHARES = ['10%', '30%', '50%', '100%']
 
 /** A presenter video choice that is a part of the deck rather than a count of slides. */
 export const isVideoShare = (value: string) => VIDEO_SHARES.includes(value)
